@@ -1,0 +1,36 @@
+---
+title: "[PLACEHOLDER] First Principles for Scroll-Driven Interfaces at 60 FPS"
+date: "2026-09-24"
+author: "[PLACEHOLDER] Kabir Verma"
+authorRole: "Webmaster, IEEE x GLEC"
+cover: "/images/articles/article-02.svg"
+tags: ["Web Engineering", "Motion", "Accessibility"]
+excerpt: "[PLACEHOLDER] Balancing Lenis smooth scrolling, GSAP ScrollTrigger pinning, and Canvas particle budgets on student laptops and mid-range phones."
+featured: false
+---
+
+> **[PLACEHOLDER]** Sample article stored in `/content/articles/scroll-driven-interfaces.mdx`. Edit or add `.mdx` files under `/content/articles` to publish immediately.
+
+Expressive motion breaks down quickly when every scroll pixel triggers layout recalculation. When building the IEEE x GLEC site, we set a simple engineering budget: animate **only** `transform`, `opacity`, and `clip-path`, keep particle loops paused off-screen, and treat `prefers-reduced-motion` as a first-class experience.
+
+## Keeping Smooth Scroll Predictable
+
+Combining a smooth-scroll library like Lenis with GSAP `ScrollTrigger` requires one shared clock. Driving Lenis inside `gsap.ticker` prevents two separate `requestAnimationFrame` loops from drifting out of sync during rapid trackpad flings.
+
+```ts
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time) => lenis.raf(time * 1000));
+gsap.ticker.lagSmoothing(0);
+```
+
+## Scaling Particle Canvases Safely
+
+Dot-matrix hero graphics look crisp on wide retina monitors, yet sampling 10,000 particles on a mobile GPU drains battery fast. Three constraints keep frame times flat:
+
+1. Cap sampled particle density based on viewport width and DPR.
+2. Pause the `requestAnimationFrame` loop with `IntersectionObserver` once the hero leaves view.
+3. Short-circuit cursor repulsion on coarse touch pointers.
+
+## Respecting Motion Preferences
+
+Every pinned scene and particle transition should degrade gracefully to semantic, readable sections. When `prefers-reduced-motion: reduce` matches, we render a static dotted mark and simple opacity fades with zero pinning.

@@ -1,0 +1,30 @@
+---
+title: "[PLACEHOLDER] Inside Our ROS 2 & Sensor Fusion Starter Lab"
+date: "2026-08-11"
+author: "[PLACEHOLDER] Siddharth Rao"
+authorRole: "RAS Chapter Chair"
+cover: "/images/articles/article-03.svg"
+tags: ["Robotics", "DSP", "Workshops"]
+excerpt: "[PLACEHOLDER] How we structured a reproducible six-hour autonomy workshop so every team reached a working indoor SLAM map by afternoon."
+featured: false
+---
+
+> **[PLACEHOLDER]** Sample article stored in `/content/articles/ros2-starter-lab.mdx`. Replace with your chapter's workshop notes and competition retrospectives.
+
+Nothing stalls a robotics workshop faster than spending the first two hours troubleshooting mismatched C++ compilers. For our autumn autonomy lab, we shipped a pre-warmed Docker workspace and focused the room on perception, transform trees, and filter tuning.
+
+## One Shared Coordinate Contract
+
+Before launching Gazebo, every pair sketched the `map → odom → base_link → laser` tree on paper. Understanding why a single flipped yaw sign ruins loop closure saves hours of blind parameter tweaking later.
+
+## Tuning Odometry Without Overthinking It
+
+Students compared raw wheel encoder drift against fused IMU orientation inside a simple square corridor:
+
+- Raw wheel odometry drifted noticeably at every 90-degree turn due to slip.
+- Adding gyroscope angular rates stabilized corner headings immediately.
+- Slowing down the scan-matcher update interval reduced CPU spikes on thin laptops.
+
+## Continuing Beyond the Lab
+
+The starter workspace and recorded bag files remain open to all IEEE x GLEC members. Join the Wednesday open-bench hours if you would like to test your navigation parameters on our differential-drive chassis.

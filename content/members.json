@@ -1,0 +1,108 @@
+[
+  {
+    "id": "chair",
+    "order": 1,
+    "name": "[PLACEHOLDER] Aarav Nair",
+    "role": "Chair",
+    "department": "Computer Science & Engineering",
+    "year": "Final Year",
+    "photo": "/images/members/member-01.svg",
+    "bio": "[PLACEHOLDER] Leads branch strategy, faculty liaison, and flagship cross-society technical initiatives.",
+    "focus": ["Distributed Systems", "Branch Governance", "Open Source"],
+    "links": [
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/", "platform": "linkedin" },
+      { "label": "GitHub", "href": "https://github.com/", "platform": "github" },
+      { "label": "Email", "href": "mailto:chair.glec@example.edu", "platform": "email" }
+    ]
+  },
+  {
+    "id": "vice-chair",
+    "order": 2,
+    "name": "[PLACEHOLDER] Meera Krishnan",
+    "role": "Vice Chair",
+    "department": "Electronics & Communication",
+    "year": "Final Year",
+    "photo": "/images/members/member-02.svg",
+    "bio": "[PLACEHOLDER] Coordinates chapter operations, industry partnerships, and student mentorship programs.",
+    "focus": ["Embedded DSP", "Mentorship", "Event Operations"],
+    "links": [
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/", "platform": "linkedin" },
+      { "label": "Email", "href": "mailto:vicechair.glec@example.edu", "platform": "email" }
+    ]
+  },
+  {
+    "id": "secretary",
+    "order": 3,
+    "name": "[PLACEHOLDER] Rohan Deshmukh",
+    "role": "Secretary",
+    "department": "Electrical & Electronics",
+    "year": "Third Year",
+    "photo": "/images/members/member-03.svg",
+    "bio": "[PLACEHOLDER] Manages IEEE vTools reporting, official records, and inter-branch collaborations.",
+    "focus": ["IEEE vTools", "Documentation", "Power Grids"],
+    "links": [
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/", "platform": "linkedin" },
+      { "label": "Email", "href": "mailto:secretary.glec@example.edu", "platform": "email" }
+    ]
+  },
+  {
+    "id": "treasurer",
+    "order": 4,
+    "name": "[PLACEHOLDER] Ananya Iyer",
+    "role": "Treasurer",
+    "department": "Information Technology",
+    "year": "Third Year",
+    "photo": "/images/members/member-04.svg",
+    "bio": "[PLACEHOLDER] Oversees chapter budgeting, sponsorship proposals, and transparent grant allocation.",
+    "focus": ["Budget Planning", "Sponsorships", "Data Analytics"],
+    "links": [
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/", "platform": "linkedin" },
+      { "label": "Email", "href": "mailto:treasurer.glec@example.edu", "platform": "email" }
+    ]
+  },
+  {
+    "id": "technical-lead",
+    "order": 5,
+    "name": "[PLACEHOLDER] Vikram Rao",
+    "role": "Technical Lead",
+    "department": "Computer Science & AI",
+    "year": "Third Year",
+    "photo": "/images/members/member-05.svg",
+    "bio": "[PLACEHOLDER] Curates hands-on workshops, hackathon problem statements, and open research reading groups.",
+    "focus": ["Machine Learning", "Robotics", "Workshops"],
+    "links": [
+      { "label": "GitHub", "href": "https://github.com/", "platform": "github" },
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/", "platform": "linkedin" }
+    ]
+  },
+  {
+    "id": "design-lead",
+    "order": 6,
+    "name": "[PLACEHOLDER] Diya Menon",
+    "role": "Design Lead",
+    "department": "Human-Centered Engineering",
+    "year": "Second Year",
+    "photo": "/images/members/member-06.svg",
+    "bio": "[PLACEHOLDER] Shapes visual identity, editorial systems, and accessible web experiences for every chapter event.",
+    "focus": ["Design Systems", "Editorial Type", "Accessibility"],
+    "links": [
+      { "label": "Instagram", "href": "https://www.instagram.com/", "platform": "instagram" },
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/", "platform": "linkedin" }
+    ]
+  },
+  {
+    "id": "webmaster",
+    "order": 7,
+    "name": "[PLACEHOLDER] Kabir Verma",
+    "role": "Webmaster",
+    "department": "Computer Science & Engineering",
+    "year": "Second Year",
+    "photo": "/images/members/member-07.svg",
+    "bio": "[PLACEHOLDER] Maintains the branch website, event registration tooling, and open-source starter kits.",
+    "focus": ["Next.js", "Web Performance", "Tooling"],
+    "links": [
+      { "label": "GitHub", "href": "https://github.com/", "platform": "github" },
+      { "label": "Email", "href": "mailto:web.glec@example.edu", "platform": "email" }
+    ]
+  }
+]

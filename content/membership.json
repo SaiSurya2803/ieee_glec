@@ -1,0 +1,115 @@
+{
+  "headline": "Build alongside engineers who ship.",
+  "intro": "[PLACEHOLDER] Joining IEEE connects you to global standards, research publications, and technical communities — while joining IEEE x GLEC anchors that network in hands-on campus chapters, mentors, and labs.",
+  "officialJoinUrl": "https://www.ieee.org/membership/join/index.html",
+  "branchFormNote": "[PLACEHOLDER] This demo form validates locally. Connect its submit handler to Formspree, Resend, or a Vercel Route Handler before launch.",
+  "benefits": [
+    {
+      "number": "01",
+      "title": "Global research & standards access",
+      "detail": "[PLACEHOLDER] Read IEEE Xplore summaries, Spectrum magazines, and conference digests that anchor your capstone and thesis work."
+    },
+    {
+      "number": "02",
+      "title": "Hands-on labs & hardware kits",
+      "detail": "[PLACEHOLDER] Priority seats at workshops, lab benches, and hackathon hardware checkouts across all five branch chapters."
+    },
+    {
+      "number": "03",
+      "title": "Mentorship that actually lasts",
+      "detail": "[PLACEHOLDER] Direct pairings with senior students, faculty advisors, and IEEE alumni working in systems, energy, and silicon."
+    },
+    {
+      "number": "04",
+      "title": "Leadership & publishing credentials",
+      "detail": "[PLACEHOLDER] Run chapter initiatives, review technical articles, and build a verifiable record in IEEE vTools and Collabratec."
+    }
+  ],
+  "tiers": [
+    {
+      "id": "student",
+      "name": "Student Member",
+      "audience": "Undergraduate students",
+      "priceNote": "[PLACEHOLDER] Check ieee.org for current regional student rate",
+      "highlight": true,
+      "features": [
+        "Full access to IEEE x GLEC chapters & labs",
+        "Discounted hackathon & conference registration",
+        "IEEE Spectrum & IEEE Collabratec access",
+        "Eligible for student leadership & scholarships"
+      ],
+      "ctaLabel": "Join as Student",
+      "ctaUrl": "https://www.ieee.org/membership/join/index.html"
+    },
+    {
+      "id": "graduate",
+      "name": "Graduate Student",
+      "audience": "Master's & PhD researchers",
+      "priceNote": "[PLACEHOLDER] Check ieee.org for current graduate rate",
+      "highlight": false,
+      "features": [
+        "All Student Member benefits plus thesis circles",
+        "Reduced society add-on fees for research tracks",
+        "Opportunity to mentor undergraduate teams",
+        "Conference travel grant & paper review eligibility"
+      ],
+      "ctaLabel": "Join as Graduate",
+      "ctaUrl": "https://www.ieee.org/membership/join/index.html"
+    },
+    {
+      "id": "professional",
+      "name": "Professional",
+      "audience": "Faculty, alumni & industry engineers",
+      "priceNote": "[PLACEHOLDER] Standard annual rate on ieee.org",
+      "highlight": false,
+      "features": [
+        "Full IEEE voting & chapter advisory privileges",
+        "Serve as IEEE x GLEC mentor, judge, or speaker",
+        "Full professional networking via Collabratec",
+        "IEEE Standards & continuing education access"
+      ],
+      "ctaLabel": "Join as Professional",
+      "ctaUrl": "https://www.ieee.org/membership/join/index.html"
+    }
+  ],
+  "steps": [
+    {
+      "step": "01",
+      "title": "Create your IEEE account",
+      "description": "[PLACEHOLDER] Register on ieee.org using your institutional email address to qualify for student verification."
+    },
+    {
+      "step": "02",
+      "title": "Select Student Branch & societies",
+      "description": "[PLACEHOLDER] Choose the GLEC Student Branch code during checkout and optionally add CS, PES, RAS, SPS, or WIE."
+    },
+    {
+      "step": "03",
+      "title": "Share your member ID with us",
+      "description": "[PLACEHOLDER] Submit the branch onboarding form below so coordinators can add you to chapter channels and lab schedules."
+    },
+    {
+      "step": "04",
+      "title": "Attend your first open session",
+      "description": "[PLACEHOLDER] Drop into any weekly chapter meeting or reading group — bring a question, a project, or just curiosity."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need prior coding or hardware experience to join?",
+      "answer": "[PLACEHOLDER] No. First-year students from every engineering branch are welcome. Most workshops assume zero prior setup and walk through tooling from scratch."
+    },
+    {
+      "question": "Can I join non-CS chapters like RAS or PES if I study Computer Science?",
+      "answer": "[PLACEHOLDER] Yes. Chapter participation is open across departments — interdisciplinary teams are encouraged on every branch project."
+    },
+    {
+      "question": "How often does the branch meet during the semester?",
+      "answer": "[PLACEHOLDER] Individual chapters meet weekly or bi-weekly, with branch-wide talks and hackathons scheduled once or twice per month outside exam weeks."
+    },
+    {
+      "question": "Can I attend an event before buying an official IEEE membership?",
+      "answer": "[PLACEHOLDER] Selected open talks and orientation nights are open to all campus students. Official membership unlocks discounted fees, hardware checkouts, and officer roles."
+    }
+  ]
+}

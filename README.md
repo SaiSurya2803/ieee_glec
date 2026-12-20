@@ -1,0 +1,116 @@
+# IEEE x GLEC — Student Branch Website
+
+A scroll-driven, editorial Next.js website for the **IEEE x GLEC** Student Branch, featuring an interactive particle-dot IEEE logo hero, smooth Lenis scrolling, GSAP ScrollTrigger scenes, a slide-over event case viewer, light/dark modes, and editable JSON/MDX content under `/content`.
+
+---
+
+## Quick Start
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+> **Windows PowerShell note:** If script execution policy blocks `npm`, run `npm.cmd install` and `npm.cmd run dev`.
+
+For a production build:
+
+```bash
+npm run build
+npm run start
+```
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js (App Router) + TypeScript
+- **Styling:** Tailwind CSS v4 + CSS custom properties (`--bg`, `--ink`, `--accent`, Light/Dark toggle)
+- **Motion:** GSAP + ScrollTrigger + Lenis smooth scroll (`prefers-reduced-motion` supported)
+- **Hero Canvas:** HTML5 2D Canvas pixel-sampling `/public/brand/ieee-logo.svg` into interactive dots
+- **Typography:** `Archivo` (variable condensed display + grotesque body) & `JetBrains Mono`
+- **Content:** Typed JSON & MDX files under `/content`
+
+---
+
+## Editing Content (`/content`)
+
+Non-developers can update the entire site without touching React components. Every sample entry is clearly labelled `[PLACEHOLDER]` so you can find and replace it easily.
+
+| File | Controls |
+| :--- | :--- |
+| `content/site.json` | Branch name, tagline, mission copy, stats, campus address, email, socials, footer credit |
+| `content/members.json` | Ordered executive committee members shown in the `/about` pinned scroll sequence |
+| `content/events.json` | Upcoming & past events, filters (`year`, `type`), schedule, speakers, gallery, and register URLs |
+| `content/societies.json` | IEEE Technical Societies & Affinity Groups (CS, PES, RAS, SPS, WIE) on `/societies` |
+| `content/membership.json` | Benefits, comparison tiers, step-by-step onboarding timeline, FAQ, and official IEEE join URL |
+| `content/articles/*.mdx` | Articles index & reader pages with frontmatter (`title`, `date`, `author`, `authorRole`, `cover`, `tags`, `excerpt`) |
+
+### Adding a New Article
+
+Create a new `.mdx` file under `content/articles/my-article.mdx`:
+
+```mdx
+---
+title: "My Article Title"
+date: "2027-01-15"
+author: "Your Name"
+authorRole: "Chapter Chair"
+cover: "/images/articles/article-01.svg"
+tags: ["Systems", "IEEE"]
+excerpt: "One-line summary shown on the Articles index."
+---
+
+Write standard Markdown or MDX content here. `##` headings automatically populate the reading-progress side rail.
+```
+
+---
+
+## Swapping the Official IEEE Logo & Placeholder Images
+
+### IEEE Logo
+
+The repository ships with an unaltered copy of the official IEEE logo vector sourced from Wikimedia Commons (`File:IEEE_logo.svg`) at:
+
+```text
+public/brand/ieee-logo.svg
+```
+
+To replace it with your official branch-issued asset from the [IEEE Brand Experience](https://brand-experience.ieee.org/) portal:
+
+1. Overwrite `public/brand/ieee-logo.svg` with your official SVG file (keep clear space intact).
+2. Reload the page — both the Home particle-dot canvas and the Open Graph image automatically read `/public/brand/ieee-logo.svg`.
+
+### Member Portraits, Event & Article Covers
+
+Sample placeholder SVGs live under:
+
+- `public/images/members/member-01.svg` … `member-07.svg`
+- `public/images/events/event-01.svg` … `event-06.svg`
+- `public/images/articles/article-01.svg` … `article-03.svg`
+
+Replace them with `.jpg`, `.webp`, or `.png` images and update the matching paths in `/content/*.json` or MDX frontmatter.
+
+### Wiring the Membership Form
+
+The `"Join our branch"` form on `/membership` (`src/components/membership/MembershipExperience.tsx`) currently runs client-side validation only and displays a local confirmation message. Connect its `handleSubmit` handler to Formspree, Resend, Google Forms, or a Next.js Route Handler (`src/app/api/join/route.ts`) before launch.
+
+### Updating Domain for SEO & OG Tags
+
+Replace `https://ieee-glec.example.edu` in:
+
+- `src/app/layout.tsx` (`metadataBase`)
+- `src/app/sitemap.ts`
+- `src/app/robots.ts`
+- `src/app/opengraph-image.tsx`
+
+---
+
+## Deploying to Vercel
+
+1. Push the repository to GitHub, GitLab, or Bitbucket.
+2. Import the project at [vercel.com/new](https://vercel.com/new).
+3. Vercel automatically detects Next.js (`npm run build`). Click **Deploy**.
+4. Add your custom domain in **Project Settings → Domains** and update `metadataBase` accordingly.

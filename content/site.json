@@ -1,0 +1,54 @@
+{
+  "name": "IEEE x GLEC",
+  "shortName": "IEEE x GLEC",
+  "tagline": "[PLACEHOLDER] Student Branch · Engineering, research, and community at GLEC.",
+  "heroHint": "Scroll down or swipe up ↓",
+  "missionHeadline": "Advancing technology for humanity — starting on our campus.",
+  "missionBody": "[PLACEHOLDER] IEEE x GLEC is a student-led technical chapter bringing together engineers, designers, and researchers across computing, power systems, robotics, signal processing, and inclusive STEM leadership. Replace this copy in /content/site.json with your official Student Branch mission statement.",
+  "foundedYear": 2019,
+  "location": "[PLACEHOLDER] GLEC Campus, Engineering Block",
+  "email": "ieee.glec@example.edu",
+  "parentOrg": "Part of IEEE",
+  "parentOrgUrl": "https://www.ieee.org/",
+  "officialJoinUrl": "https://www.ieee.org/membership/join/index.html",
+  "stats": [
+    {
+      "label": "Active members",
+      "value": 240,
+      "suffix": "+"
+    },
+    {
+      "label": "Events held",
+      "value": 68,
+      "suffix": ""
+    },
+    {
+      "label": "Years active",
+      "value": 7,
+      "suffix": ""
+    }
+  ],
+  "socials": [
+    {
+      "label": "Email",
+      "href": "mailto:ieee.glec@example.edu",
+      "platform": "email"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/",
+      "platform": "linkedin"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://github.com/",
+      "platform": "github"
+    },
+    {
+      "label": "Instagram",
+      "href": "https://www.instagram.com/",
+      "platform": "instagram"
+    }
+  ],
+  "footerNote": "[PLACEHOLDER] IEEE Student Branch at GLEC. Sample data marked [PLACEHOLDER] can be edited in /content."
+}
