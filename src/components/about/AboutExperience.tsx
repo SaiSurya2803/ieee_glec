@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -287,8 +288,11 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
                         transition: 'clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
                       }}
                     >
-                      <img
+                      <Image
                         src={member.photo}
+                        width={800}
+                        height={1000}
+                        sizes="400px"
                         alt={`Portrait of ${member.name}, ${member.role}`}
                         className="h-full w-full object-cover"
                       />
@@ -360,8 +364,11 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
               <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center">
                 <div className="md:col-span-5">
                   <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden border border-[var(--line)] bg-[var(--surface)]">
-                    <img
+                    <Image
                       src={member.photo}
+                      width={800}
+                      height={1000}
+                      sizes="400px"
                       alt={`Portrait of ${member.name}, ${member.role}`}
                       loading="lazy"
                       className="h-full w-full object-cover"

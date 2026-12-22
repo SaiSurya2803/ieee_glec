@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
 import type { ArticleSummary } from '@/lib/types';
@@ -117,10 +118,12 @@ export function ArticlesExplorer({ articles }: { articles: ArticleSummary[] }) {
                 >
                   <Link href={`/articles/${article.slug}`} className="flex h-full flex-col">
                     <div className="overflow-hidden border-b border-[var(--line)] bg-[var(--bg)]">
-                      <img
+                      <Image
                         src={article.cover}
+                        width={1200}
+                        height={675}
+                        sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"
                         alt={`Cover visual for ${article.title}`}
-                        loading="lazy"
                         className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     </div>

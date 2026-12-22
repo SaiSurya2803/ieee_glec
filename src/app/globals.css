@@ -12,6 +12,7 @@
   --grid-line: rgba(236, 233, 227, 0.085);
   --accent: #00629B;
   --accent-text: #4ea5db;
+  --danger: #ff9a8f;
   --accent-contrast: #ffffff;
   --pill-bg: #ece9e3;
   --pill-ink: #0c0c0d;
@@ -42,6 +43,7 @@
   --grid-line: rgba(12, 12, 13, 0.075);
   --accent: #00629B;
   --accent-text: #005487;
+  --danger: #a81e12;
   --accent-contrast: #ffffff;
   --pill-bg: #0c0c0d;
   --pill-ink: #f3f3f0;

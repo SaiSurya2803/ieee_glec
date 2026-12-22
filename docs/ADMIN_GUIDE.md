@@ -90,6 +90,8 @@ They appear on the Membership page.
 
 **Site settings** holds the contact email, social links, branch numbers, campus address and the words on the home page globe.
 
+- **Contact email** also receives the messages from the contact form.
+- **Join form** is the link to the club's Google Form. While it is empty, the Membership page says that sign-up is not open yet.
 - For a number you do not know yet, keep `[PLACEHOLDER]`. The site shows a dash.
 - The number of years is counted from the founding year.
 - **Campus latitude** and **longitude** decide where the globe lands. In Google Maps, right-click the campus to see both: latitude comes first.

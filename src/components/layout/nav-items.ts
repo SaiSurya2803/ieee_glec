@@ -6,4 +6,5 @@ export const NAV_ITEMS = [
   { href: '/societies', label: 'Societies' },
   { href: '/membership', label: 'Membership' },
   { href: '/articles', label: 'Articles' },
+  { href: '/contact', label: 'Contact' },
 ];

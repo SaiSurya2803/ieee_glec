@@ -1,6 +1,7 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
@@ -22,22 +23,16 @@ const MEMBERSHIP_RAIL: RailItem[] = [
 export function MembershipExperience({
   data,
   faqs,
+  joinFormUrl,
 }: {
   data: MembershipContent;
   faqs: FaqItem[];
+  /** The club's Google Form, once there is one. */
+  joinFormUrl?: string;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const { reducedMotion } = useLenisScroll();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [submitted, setSubmitted] = useState(false);
-  const [formError, setFormError] = useState('');
-  const [formState, setFormState] = useState({
-    fullName: '',
-    email: '',
-    department: '',
-    interest: 'CS — Computer Society',
-    ieeeId: '',
-  });
 
   // A layout effect, so that nothing shows for a moment before its reveal hides it.
   useLayoutEffect(() => {
@@ -78,16 +73,6 @@ export function MembershipExperience({
     }, rootRef);
     return () => ctx.revert();
   }, [reducedMotion]);
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!formState.fullName.trim() || !formState.email.trim()) {
-      setFormError('Please enter your full name and email address.');
-      return;
-    }
-    setFormError('');
-    setSubmitted(true);
-  };
 
   return (
     <div ref={rootRef} className="relative pt-[var(--header-h)]">
@@ -350,149 +335,34 @@ export function MembershipExperience({
               </a>
             </div>
 
-            <div className="lg:col-span-7">
-              {submitted ? (
-                <div className="border border-[var(--accent)] bg-[var(--bg)] p-8">
-                  <p className="font-meta uppercase text-[var(--accent-text)]">
-                    [PLACEHOLDER] Interest recorded locally
+            <div className="flex flex-col items-start justify-center gap-5 border border-[var(--line)] bg-[var(--bg)] p-6 md:p-10 lg:col-span-7">
+              {joinFormUrl ? (
+                <>
+                  <p className="text-base text-[var(--dim)] md:text-lg">
+                    The form opens in a new tab.
                   </p>
-                  <h3 className="font-display mt-3 text-3xl uppercase text-[var(--ink)]">
-                    Welcome, {formState.fullName}.
-                  </h3>
-                  <p className="mt-3 text-sm text-[var(--dim)]">
-                    This preview form does not transmit data externally yet. Wire its submit handler to your branch backend or Formspree endpoint before publishing.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormState({
-                        fullName: '',
-                        email: '',
-                        department: '',
-                        interest: 'CS — Computer Society',
-                        ieeeId: '',
-                      });
-                    }}
-                    className="mt-6 rounded-full border border-[var(--line)] px-5 py-2.5 font-meta text-[11px] uppercase hover:border-[var(--ink)]"
+                  <a
+                    href={joinFormUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
                   >
-                    Submit another response
-                  </button>
-                </div>
+                    <span>Open the join form</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </>
               ) : (
-                <form
-                  onSubmit={handleSubmit}
-                  noValidate
-                  className="grid grid-cols-1 gap-5 border border-[var(--line)] bg-[var(--bg)] p-6 sm:grid-cols-2 md:p-8"
-                >
-                  <div>
-                    <label
-                      htmlFor="fullName"
-                      className="font-meta mb-2 block text-[11px] uppercase text-[var(--dim)]"
-                    >
-                      Full name *
-                    </label>
-                    <input
-                      id="fullName"
-                      type="text"
-                      required
-                      value={formState.fullName}
-                      onChange={(e) => setFormState({ ...formState, fullName: e.target.value })}
-                      placeholder="Your name"
-                      className="w-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--faint)] focus:border-[var(--accent-text)] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="font-meta mb-2 block text-[11px] uppercase text-[var(--dim)]"
-                    >
-                      Campus email *
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      required
-                      value={formState.email}
-                      onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      placeholder="name@glec.example.edu"
-                      className="w-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--faint)] focus:border-[var(--accent-text)] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="department"
-                      className="font-meta mb-2 block text-[11px] uppercase text-[var(--dim)]"
-                    >
-                      Department & year
-                    </label>
-                    <input
-                      id="department"
-                      type="text"
-                      value={formState.department}
-                      onChange={(e) => setFormState({ ...formState, department: e.target.value })}
-                      placeholder="e.g. CSE · 2nd Year"
-                      className="w-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--faint)] focus:border-[var(--accent-text)] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="interest"
-                      className="font-meta mb-2 block text-[11px] uppercase text-[var(--dim)]"
-                    >
-                      Primary chapter interest
-                    </label>
-                    <select
-                      id="interest"
-                      value={formState.interest}
-                      onChange={(e) => setFormState({ ...formState, interest: e.target.value })}
-                      className="w-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--accent-text)] focus:outline-none"
-                    >
-                      <option>CS — Computer Society</option>
-                      <option>CIS — Computational Intelligence Society</option>
-                      <option>RAS — Robotics & Automation Society</option>
-                      <option>WIE — Women in Engineering</option>
-                    </select>
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="ieeeId"
-                      className="font-meta mb-2 block text-[11px] uppercase text-[var(--dim)]"
-                    >
-                      IEEE Member Number (optional)
-                    </label>
-                    <input
-                      id="ieeeId"
-                      type="text"
-                      value={formState.ieeeId}
-                      onChange={(e) => setFormState({ ...formState, ieeeId: e.target.value })}
-                      placeholder="If you have already registered on ieee.org"
-                      className="w-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--faint)] focus:border-[var(--accent-text)] focus:outline-none"
-                    />
-                  </div>
-
-                  {formError && (
-                    <p role="alert" className="font-meta text-xs text-red-400 sm:col-span-2">
-                      {formError}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-2 sm:col-span-2">
-                    <span className="font-meta text-[11px] text-[var(--faint)]">
-                      Client-side preview · No data leaves browser
-                    </span>
-                    <button
-                      type="submit"
-                      className="rounded-full bg-[var(--accent)] px-7 py-3 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
-                    >
-                      Send branch interest
-                    </button>
-                  </div>
-                </form>
+                <>
+                  <p className="text-base text-[var(--dim)] md:text-lg">
+                    Branch sign-up is not open yet. Send us a message and ask when it starts.
+                  </p>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
+                  >
+                    Contact us
+                  </Link>
+                </>
               )}
             </div>
           </div>

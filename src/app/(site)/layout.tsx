@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { getSiteConfig } from '@/lib/content';
+import { SITE_ICONS } from '@/lib/site-icons';
 import { SITE_URL } from '@/lib/site-url';
 import { SiteDocument } from '@/components/layout/SiteDocument';
 
@@ -13,20 +14,18 @@ export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: `${site.name} — Student Branch`,
+      default: `${site.name} — IEEE Student Branch`,
       template: `%s · ${site.name}`,
     },
     description: site.tagline,
+    icons: SITE_ICONS,
+    // Without a title or description here, each page's own ones are used when it is shared.
     openGraph: {
-      title: `${site.name} — Student Branch`,
-      description: site.tagline,
       type: 'website',
       siteName: site.name,
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${site.name} — Student Branch`,
-      description: site.tagline,
     },
   };
 }

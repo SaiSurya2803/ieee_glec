@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Analytics } from '@vercel/analytics/next';
 import { Archivo, JetBrains_Mono } from 'next/font/google';
 import { getSiteConfig } from '@/lib/content';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
@@ -57,6 +58,7 @@ export function SiteDocument({ children }: { children: ReactNode }) {
             <Footer site={site} />
           </LenisProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

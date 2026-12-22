@@ -1,17 +1,22 @@
 import type { Metadata } from 'next';
 import { isValidElement, type ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
+import rehypeSanitize from 'rehype-sanitize';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { rehypeJsxToHtml } from '@/lib/article-html';
 import {
   getAllArticleSlugs,
   getArticleBySlug,
+  getSiteConfig,
   slugifyHeading,
 } from '@/lib/content';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { ShareLinks } from '@/components/articles/ShareLinks';
 import { PageTitle } from '@/components/ui/PageTitle';
+import { getPhotoSize } from '../../../../../scripts/photo-sizes.mjs';
 
 export function generateStaticParams() {
   return getAllArticleSlugs().map((slug) => ({ slug }));
@@ -25,9 +30,17 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = getArticleBySlug(slug);
   if (!article) return { title: 'Article not found' };
+  // The preview image comes from opengraph-image.tsx beside this file.
   return {
     title: article.title,
     description: article.excerpt,
+    openGraph: {
+      title: article.title,
+      description: article.excerpt,
+      type: 'article',
+      url: `/articles/${slug}`,
+      siteName: getSiteConfig().name,
+    },
   };
 }
 
@@ -36,6 +49,13 @@ function plainText(node: ReactNode): string {
   if (Array.isArray(node)) return node.map(plainText).join('');
   if (isValidElement<{ children?: ReactNode }>(node)) return plainText(node.props.children);
   return typeof node === 'string' || typeof node === 'number' ? String(node) : '';
+}
+
+async function ArticleImage({ src, alt = '' }: React.ImgHTMLAttributes<HTMLImageElement>) {
+  const size = typeof src === 'string' ? await getPhotoSize(src) : null;
+  // Only pictures in this website's own folders have a size.
+  if (typeof src !== 'string' || !size) return <img src={src} alt={alt} />;
+  return <Image src={src} alt={alt} {...size} sizes="(min-width: 768px) 768px, 100vw" />;
 }
 
 function createMdxComponents() {
@@ -48,6 +68,7 @@ function createMdxComponents() {
         </h2>
       );
     },
+    img: ArticleImage,
   };
 }
 
@@ -108,9 +129,13 @@ export default async function ArticleDetailPage({
           </div>
 
           <div className="mt-10 max-w-4xl overflow-hidden border border-[var(--line)] bg-[var(--surface)]">
-            <img
+            <Image
               src={article.cover}
               alt={`Cover visual for ${article.title}`}
+              width={1200}
+              height={675}
+              sizes="(min-width: 960px) 896px, 100vw"
+              preload
               className="aspect-video w-full object-cover"
             />
           </div>
@@ -120,7 +145,11 @@ export default async function ArticleDetailPage({
       <div className="container-page has-side-rail py-14 md:py-20">
         <div className="max-w-3xl">
           <div className="mdx-body">
-            <MDXRemote source={article.content} components={createMdxComponents()} />
+            <MDXRemote
+              source={article.content}
+              components={createMdxComponents()}
+              options={{ mdxOptions: { rehypePlugins: [rehypeJsxToHtml, rehypeSanitize] } }}
+            />
           </div>
 
           {/* Author Card & Share Links */}

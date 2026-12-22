@@ -379,6 +379,11 @@ export default config({
         parentOrg: text('IEEE label'),
         parentOrgUrl: link('IEEE website'),
         officialJoinUrl: link('IEEE join page'),
+        joinFormUrl: fields.url({
+          label: 'Join form',
+          description:
+            'The Google Form for joining the branch. While this is empty, the Membership page says that sign-up is not open yet.',
+        }),
         footerNote: longText('Footer note'),
       },
     }),

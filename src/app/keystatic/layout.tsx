@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { isAdminReady } from '@/lib/admin-access';
+import { SITE_ICONS } from '@/lib/site-icons';
 import AdminApp from './AdminApp';
 
 export const metadata: Metadata = {
   title: 'IEEE GLEC admin',
+  icons: SITE_ICONS,
   robots: { index: false, follow: false },
 };
 

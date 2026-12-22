@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
 /**
- * The photo grid needs every photo's size. `npm run build` runs this file first to write them
+ * Photo grids and articles need every photo's size. `npm run build` runs this file first to write them
  * down, because the live server rebuilds pages without having the photos themselves.
  */
 const sizesFile = () => path.join(process.cwd(), '.photo-sizes.json');
@@ -17,14 +17,14 @@ const sizesFile = () => path.join(process.cwd(), '.photo-sizes.json');
  * @returns {Promise<PhotoSize>}
  */
 async function measure(src) {
-  const file = path.join(/* turbopackIgnore: true */ process.cwd(), 'public', src);
+  const file = path.join(/* turbopackIgnore: true */ process.cwd(), 'public', decodeURI(src));
   // autoOrient follows the rotation that phones store in the photo.
   const { autoOrient } = await sharp(file).metadata();
   return { width: autoOrient.width, height: autoOrient.height };
 }
 
 /**
- * The size of a gallery photo, or null when it is missing or not a picture.
+ * The size of a photo in a gallery or article, or null when it is missing or not a picture.
  * @param {string} src
  * @returns {Promise<PhotoSize | null>}
  */
@@ -36,22 +36,30 @@ export async function getPhotoSize(src) {
 }
 
 async function writeSizes() {
-  const eventsDir = path.join(process.cwd(), 'content', 'events');
   /** @type {Record<string, PhotoSize>} */
   const sizes = {};
+  /** @param {string} src @param {string} name */
+  const add = async (src, name) => {
+    try {
+      sizes[src] = await measure(src);
+    } catch {
+      console.warn(`This photo cannot be read: ${src} (${name})`);
+    }
+  };
+  const eventsDir = path.join(process.cwd(), 'content', 'events');
   for (const name of fs.existsSync(eventsDir) ? fs.readdirSync(eventsDir) : []) {
     if (!name.endsWith('.json')) continue;
     const event = JSON.parse(fs.readFileSync(path.join(eventsDir, name), 'utf8'));
-    for (const { src } of event.gallery ?? []) {
-      try {
-        sizes[src] = await measure(src);
-      } catch {
-        console.warn(`Left out of the gallery, because it cannot be read: ${src} (${name})`);
-      }
-    }
+    for (const { src } of event.gallery ?? []) await add(src, name);
+  }
+  const articlesDir = path.join(process.cwd(), 'content', 'articles');
+  for (const name of fs.existsSync(articlesDir) ? fs.readdirSync(articlesDir) : []) {
+    if (!name.endsWith('.mdx')) continue;
+    const text = fs.readFileSync(path.join(articlesDir, name), 'utf8');
+    for (const [src] of text.matchAll(/\/images\/[^\s)>"']+/g)) await add(src, name);
   }
   fs.writeFileSync(sizesFile(), JSON.stringify(sizes));
-  console.log(`Measured ${Object.keys(sizes).length} gallery photos.`);
+  console.log(`Measured ${Object.keys(sizes).length} photos.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

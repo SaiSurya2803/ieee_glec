@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/societies',
     '/membership',
     '/articles',
+    '/contact',
   ].map((route) => ({
     url: `${SITE_URL}${route}`,
     lastModified: new Date(),

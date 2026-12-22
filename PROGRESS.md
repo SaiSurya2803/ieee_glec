@@ -1,6 +1,6 @@
 # Progress
 
-See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full brief.
+See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full brief and [TODO.md](TODO.md) for what the club still has to add.
 
 - [x] Part 1: Data and content structure
 - [x] Part 2: Sidebar navigation, logo, footer
@@ -9,5 +9,5 @@ See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full brief.
 - [x] Part 5: 3D falling letters
 - [x] Part 6: Fallbacks, page wipe, heading animations
 - [x] Part 7: Admin panel (Keystatic)
-- [ ] Part 8: Contact form, analytics, SEO, security
+- [x] Part 8: Contact form, analytics, SEO, security
 - [ ] Part 9: Final quality pass and handover

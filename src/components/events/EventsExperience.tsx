@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -215,10 +216,12 @@ export function EventsExperience({ events, societies }: EventsExperienceProps) {
 
                     <div className="flex items-center justify-between gap-4 md:col-span-2 md:justify-end">
                       <div className="h-14 w-24 shrink-0 overflow-hidden border border-[var(--line)] bg-[var(--surface)] md:hidden">
-                        <img
+                        <Image
                           src={ev.cover}
                           alt=""
-                          loading="lazy"
+                          width={96}
+                          height={56}
+                          sizes="96px"
                           className="h-full w-full object-cover"
                         />
                       </div>
@@ -282,9 +285,13 @@ export function EventsExperience({ events, societies }: EventsExperienceProps) {
             top: Math.max(80, hoveredEvent.y - 95),
           }}
         >
-          <img
+          <Image
             src={hoveredEvent.event.cover}
             alt=""
+            width={300}
+            height={169}
+            sizes="300px"
+            loading="eager"
             className="aspect-video w-full object-cover"
           />
           <div className="flex items-center justify-between px-3 py-2 font-meta text-[10px] text-[var(--dim)]">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -230,10 +231,12 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
                     href={`/events/${event.id}`}
                     className="group flex h-full flex-col border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent-text)]"
                   >
-                    <img
+                    <Image
                       src={event.cover}
                       alt=""
-                      loading="lazy"
+                      width={1200}
+                      height={675}
+                      sizes="(min-width: 768px) 30vw, 100vw"
                       className="aspect-video w-full border-b border-[var(--line)] object-cover"
                     />
                     <div className="flex flex-1 flex-col p-5">

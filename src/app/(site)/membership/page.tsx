@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getFaqs, getMembershipContent } from '@/lib/content';
+import { getFaqs, getMembershipContent, getSiteConfig } from '@/lib/content';
 import { MembershipExperience } from '@/components/membership/MembershipExperience';
 
 export const metadata: Metadata = {
@@ -11,5 +11,6 @@ export const metadata: Metadata = {
 export default function MembershipPage() {
   const data = getMembershipContent();
   const faqs = getFaqs();
-  return <MembershipExperience data={data} faqs={faqs} />;
+  const { joinFormUrl } = getSiteConfig();
+  return <MembershipExperience data={data} faqs={faqs} joinFormUrl={joinFormUrl} />;
 }

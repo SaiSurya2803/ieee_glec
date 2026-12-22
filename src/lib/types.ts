@@ -40,6 +40,8 @@ export interface SiteConfig {
   parentOrg: string;
   parentOrgUrl: string;
   officialJoinUrl: string;
+  /** The club's Google Form for joining. Missing until there is one. */
+  joinFormUrl?: string;
   stats: SiteStat[];
   socials: SocialLink[];
   footerNote: string;

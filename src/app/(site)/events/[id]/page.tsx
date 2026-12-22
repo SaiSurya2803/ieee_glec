@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Calendar, MapPin, Users, UsersRound } from 'lucide-react';
@@ -87,9 +88,13 @@ export default async function EventPage({ params }: EventPageProps) {
 
           <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             {/* Holds 16:9 until the poster loads, then takes the poster's own shape. */}
-            <img
+            <Image
               src={event.cover}
               alt={event.coverAlt}
+              width={1200}
+              height={675}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              preload
               style={{ aspectRatio: 'auto 16 / 9' }}
               className="max-h-[85svh] w-full border border-[var(--line)] bg-[var(--surface)] object-contain lg:col-span-7"
             />

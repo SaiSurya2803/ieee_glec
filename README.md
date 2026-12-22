@@ -115,12 +115,18 @@ Every file in `content/events` gets its own page at `/events/<file name>`. Keep 
 
 ## Swapping the Official IEEE Logo & Placeholder Images
 
-### Club Logo
+### Club Logo and Tab Icon
 
 The logo beside the menu is a placeholder. Replace both files, keeping the names:
 
 - `public/brand/club-logo-dark.svg`: shown on the dark theme, so use light artwork
 - `public/brand/club-logo-light.svg`: shown on the light theme, so use dark artwork
+
+The icon in the browser tab is a placeholder too. Replace these files, keeping the names:
+
+- `public/brand/club-icon-dark.svg` and `club-icon-light.svg`: square, for dark and light browsers
+- `public/brand/club-icon.png`: 48 × 48 pixels, for browsers that cannot show the SVG ones
+- `public/brand/club-icon-apple.png`: 180 × 180 pixels without transparency, for iPhone home screens
 
 ### IEEE Logo
 
@@ -139,15 +145,51 @@ To replace it with your official branch-issued asset from the [IEEE Brand Experi
 
 The sample SVGs are in `public/images/members`, `public/images/events` and `public/images/articles`, in one folder for each entry. Replace them in the admin panel, which saves the new picture and updates its path.
 
-### Wiring the Membership Form
+New photos can be large files straight from a camera. The site makes smaller WebP copies for each screen size and turns phone photos the right way up. It leaves SVG pictures as they are.
 
-The `"Join our branch"` form on `/membership` (`src/components/membership/MembershipExperience.tsx`) currently runs client-side validation only and displays a local confirmation message. Connect its `handleSubmit` handler to Formspree, Resend, Google Forms, or a Next.js Route Handler (`src/app/api/join/route.ts`) before launch.
+- Only pictures under `public/images/` get smaller copies.
+- Vercel counts each copy. The free Hobby plan [includes 5,000 a month](https://vercel.com/docs/plans/hobby); above that, new pictures can stop loading until the limit resets. You can follow the number in Vercel under **Usage**.
+
+### Join Form
+
+The button on `/membership` opens the club's Google Form. Paste the form's link in the admin panel under **Site settings → Join form** (`joinFormUrl` in `content/site.json`). While it is empty, the page says that sign-up is not open yet and links to the contact page.
 
 ### Setting the Site Address
 
 Set `NEXT_PUBLIC_SITE_URL` to the public address of the site, for example in your hosting provider's environment variables. Page metadata, `sitemap.xml`, `robots.txt` and the social share image all use it. Without it they point to `http://localhost:3000`.
 
 The value is read at build time, so redeploy after changing it. For local use, copy `.env.example` to `.env.local`.
+
+---
+
+## Contact Form
+
+The form on `/contact` sends each message to the **Contact email** in the site settings. Replying to that email answers the visitor. [Resend](https://resend.com/) delivers it, and [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) keeps bots out.
+
+The form appears once all four variables below are set and the contact email is a real address. Until then the page shows the email address instead.
+
+1. Make a Resend account **with the club's contact email**. Create an API key that can only send emails.
+2. In Resend, add a domain name that the club owns and follow the steps to verify it. A free `vercel.app` address does not work here.
+3. In Cloudflare, open **Turnstile** and add a widget for the site's address. It gives you a site key and a secret key.
+4. In Vercel, open **Settings → Environment Variables**, add all four variables for **Production**, and redeploy.
+5. Send a message on the live site and check that it arrives.
+
+| Variable | What it is |
+| :--- | :--- |
+| `RESEND_API_KEY` | **Secret.** Lets the site send email |
+| `CONTACT_FROM_EMAIL` | The sender, such as `IEEE GLEC website <website@your-domain>`. It must use the verified domain |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Shows the bot check. Not secret |
+| `TURNSTILE_SECRET_KEY` | **Secret.** Lets the server check the answer |
+
+- **No domain yet?** Resend's test sender, `onboarding@resend.dev`, [only delivers to the address of the Resend account](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). If that is also the contact email, you can try the form with it. Resend offers it for testing only.
+- **On your computer:** put the variables in `.env.local`. Cloudflare's [test keys](https://developers.cloudflare.com/turnstile/reference/testing/) work on `localhost`.
+- **Limit:** each visitor can try five times in ten minutes. The count is kept in the server's memory, so it starts again after a deploy, and Vercel can run several copies that count separately.
+
+## Security
+
+- **Headers:** `next.config.ts` sends a Content-Security-Policy and other security headers with every page. The policy lists every other website that the pages may load from. If you add a video, map or outside script, the browser blocks it until you add its address there. The admin panel has its own policy.
+- **Articles:** HTML typed into an article is filtered. Scripts, frames, styles and code never reach the page.
+- **Secrets:** keep them in `.env.local` and in Vercel, never in the repository. `npm audit` lists known problems in the packages.
 
 ---
 
@@ -206,4 +248,8 @@ Vercel's free Hobby plan can block a deployment from a **private** repository wh
 2. Import the project at [vercel.com/new](https://vercel.com/new).
 3. Vercel automatically detects Next.js (`npm run build`). Click **Deploy**.
 4. Add your custom domain in **Project Settings → Domains** and set `NEXT_PUBLIC_SITE_URL` to match.
-5. Set up the admin panel for the live site: see [Admin Panel](#admin-panel).
+5. Set up the contact form: see [Contact Form](#contact-form).
+6. Set up the admin panel for the live site: see [Admin Panel](#admin-panel).
+7. Open **Analytics** in the project and turn it on, then redeploy to start counting visits.
+
+[TODO.md](TODO.md) lists everything that the site still needs.
