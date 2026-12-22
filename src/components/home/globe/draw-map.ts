@@ -120,6 +120,8 @@ export interface Scene {
   theme: Theme;
   progress: number;
   view: View;
+  /** The round edge of the map. */
+  rim: { x: number; y: number; radius: number };
   layers: MapLayers;
   routes: Route[];
   countries: Country[];
@@ -131,7 +133,7 @@ export interface Scene {
 }
 
 export function drawMap(scene: Scene) {
-  const { context, width, height, pixelRatio, progress, view, layers } = scene;
+  const { context, width, height, pixelRatio, progress, view, rim, layers } = scene;
   const colors = COLORS[scene.theme];
   const flat = view.radius > FLAT_FROM;
   const reset = () => context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -141,28 +143,11 @@ export function drawMap(scene: Scene) {
   context.lineJoin = 'round';
   context.lineCap = 'round';
 
-  const corner = Math.hypot(
-    Math.max(view.x, width - view.x),
-    Math.max(view.y, height - view.y),
-  );
-  const globeEdge = view.radius < corner;
-
   // The sea
   if (flat) {
     context.fillStyle = colors.land;
     context.fillRect(0, 0, width, height);
   } else {
-    if (globeEdge) {
-      const glow = context.createRadialGradient(
-        view.x, view.y, view.radius * 0.94,
-        view.x, view.y, view.radius * 1.22,
-      );
-      glow.addColorStop(0, colors.glow);
-      // Fading to transparent black would turn the halo grey on the way.
-      glow.addColorStop(1, colors.glow.replace(/[\d.]+\)$/, '0)'));
-      context.fillStyle = glow;
-      context.fillRect(0, 0, width, height);
-    }
     const sea = context.createRadialGradient(view.x, view.y, 0, view.x, view.y, view.radius);
     sea.addColorStop(0, colors.sea);
     sea.addColorStop(1, colors.seaEdge);
@@ -307,9 +292,49 @@ export function drawMap(scene: Scene) {
     trace(layers.grounds, ramp(progress, 0.855, 0.915), 1, 2);
   }
 
-  // The lines around the world
+  context.globalAlpha = 1;
+  if (view.radius > rim.radius || view.y > rim.y) {
+    // Trims the map to its round edge in one go. A clip would slow down every layer above.
+    context.globalCompositeOperation = 'destination-out';
+    context.fillStyle = '#000';
+    context.beginPath();
+    context.rect(0, 0, width, height);
+    context.arc(rim.x, rim.y, rim.radius, 0, Math.PI * 2);
+    context.fill('evenodd');
+  }
+  context.globalCompositeOperation = 'destination-over';
+  const halo = Math.min(110, rim.radius * 0.24);
+  const glow = context.createRadialGradient(
+    rim.x, rim.y, rim.radius - halo * 0.25,
+    rim.x, rim.y, rim.radius + halo,
+  );
+  glow.addColorStop(0, colors.glow);
+  // Fading to transparent black would turn the halo grey on the way.
+  glow.addColorStop(1, colors.glow.replace(/[\d.]+\)$/, '0)'));
+  context.fillStyle = glow;
+  context.fillRect(0, 0, width, height);
+  context.globalCompositeOperation = 'source-over';
+  context.globalAlpha = 0.55;
+  context.strokeStyle = colors.trace;
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.arc(rim.x, rim.y, rim.radius, 0, Math.PI * 2);
+  context.stroke();
+
+  // The lines around the world, which rise above its edge
   const lines = during(progress, 0.2, 0.22, 0.49, 0.54);
   if (lines <= 0.003 || flat) return;
+  const edge = view.radius / rim.radius;
+  // Zoomed in, the globe's edge is nearer than the horizon, so places can lie outside it.
+  const inside = (x: number, y: number) => Math.hypot(x - rim.x, y - rim.y) <= rim.radius * 1.01;
+  // A whole globe shows the lines rising above its edge, but not over the table. Zoomed in, they
+  // end at the edge.
+  context.save();
+  context.beginPath();
+  const outside = Math.max(0, 0.2 - 5 * (edge - 1));
+  const room = rim.radius * (1 + outside);
+  context.arc(rim.x, rim.y + rim.radius - room, room, 0, Math.PI * 2);
+  context.clip();
   scene.routes.forEach(({ points }, index) => {
     const share = routeShare(progress, index, scene.routes.length);
     if (share <= 0) return;
@@ -352,9 +377,10 @@ export function drawMap(scene: Scene) {
       : ramp(progress, 0.3 + (index % 9) * 0.01, 0.34 + (index % 9) * 0.01);
     if (shown <= 0) return;
     const point = sphere.placeAt(country);
-    if (point.depth <= 0) return;
+    if (point.depth <= 0 || !inside(point.x, point.y)) return;
     const alpha = lines * shown * Math.min(1, point.depth * 5);
     if (index === scene.picked) dot(point.x, point.y, 9, colors.marker, alpha * 0.35);
     dot(point.x, point.y, index === scene.picked ? 4 : 2.6, colors.marker, alpha);
   });
+  context.restore();
 }

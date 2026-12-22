@@ -8,8 +8,10 @@ import type { SiteConfig } from '@/lib/types';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 import { PageTitle } from '@/components/ui/PageTitle';
 import { LettersStage } from '../letters/LettersStage';
-import { StillStage } from '../letters/StillStage';
-import { GlobeStage, type GlobeStageHandle } from './GlobeStage';
+import { StillLetters } from '../letters/StillLetters';
+import { Table } from '../letters/Table';
+import { controlsHeight } from '../letters/stage-box';
+import { GlobeStage, STILL_BELOW, type GlobeStageHandle } from './GlobeStage';
 import { ARRIVED_FROM, JOURNEY_START, stopAt } from './journey';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -40,6 +42,8 @@ const FIRST_MOVES = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scrol
 
 /** Nearly constant speed, with a soft start and finish. */
 const playEasing = (t: number) => 0.7 * t + 0.3 * t * t * (3 - 2 * t);
+
+const stillBelow = () => STILL_BELOW;
 
 const within = (progress: number, [from, to]: readonly [number, number]) =>
   progress > from && progress < to;
@@ -248,8 +252,9 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
       <section id="hero" aria-label="From New York to GLEC" className="globe-hero relative pb-20 pt-[var(--header-h)]">
         <div className="container-page grid justify-items-center pt-10 text-center">{intro}</div>
         <div className="relative mt-4 h-[min(82svh,820px)]">
+          <Table below={stillBelow} />
           {stage}
-          <StillStage below={() => 16} />
+          <StillLetters below={stillBelow} />
         </div>
         <div className="container-page has-side-rail">
           <ol
@@ -281,13 +286,13 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
       style={{ height: `${100 + JOURNEY_SCREENS * 100}svh` }}
     >
       <div ref={screenRef} className="letters-area sticky top-0 h-dvh overflow-hidden">
+        <Table below={controlsHeight} />
         {stage}
 
         {/* Keeps the section list readable over the map */}
         <div className="rail-scrim absolute inset-y-0 right-0 w-[calc(var(--rail-space)*1.6)]" />
 
-        <div className="hero-scrim hero-scrim-top" />
-        <div className="hero-scrim hero-scrim-bottom" />
+        <div className="hero-scrim" />
 
         <LettersStage
           areaRef={screenRef}

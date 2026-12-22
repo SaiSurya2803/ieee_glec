@@ -1,66 +1,35 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef } from 'react';
 import { CuboidCollider, CylinderCollider, RigidBody, useRapier } from '@react-three/rapier';
-import { BufferGeometry, Vector3, type LineLoop } from 'three';
-import { BOUNCE, FRICTION, PLATFORM_RADIUS, PLATFORM_THICKNESS, RING_RADII } from './tuning';
+import { BOUNCE, FRICTION, LETTERS_FROM_Z, PLATFORM_RADIUS } from './tuning';
 
 const RIM_PARTS = 32;
 /** Higher than any throw can reach. */
 const RIM_HEIGHT = 40;
 const RIM_THICKNESS = 2;
 
-function Ring({ radius, color, solid }: { radius: number; color: string; solid?: boolean }) {
-  const ref = useRef<LineLoop | null>(null);
-  const geometry = useMemo(() => {
-    const points = Array.from({ length: 200 }, (_, index) => {
-      const angle = (index / 200) * Math.PI * 2;
-      return new Vector3(Math.cos(angle) * radius, 0.006, Math.sin(angle) * radius);
-    });
-    return new BufferGeometry().setFromPoints(points);
-  }, [radius]);
-
-  // Dashes need to know how far along the line each point is.
-  useLayoutEffect(() => {
-    ref.current?.computeLineDistances();
-  }, [geometry]);
-
-  return (
-    <lineLoop ref={ref} geometry={geometry}>
-      {solid ? (
-        <lineBasicMaterial color={color} />
-      ) : (
-        <lineDashedMaterial color={color} dashSize={0.05} gapSize={0.14} transparent opacity={0.8} />
-      )}
-    </lineLoop>
-  );
-}
-
-interface PlatformProps {
-  color: string;
-  sideColor: string;
-  rimColor: string;
-  ringColor: string;
-}
-
-/** The round stage with its rings, and the invisible rim that keeps the letters on it. */
-export function Platform({ color, sideColor, rimColor, ringColor }: PlatformProps) {
+/**
+ * What the letters stand on. Table.tsx draws the table itself, behind the globe, so here are only
+ * the shadows on it and the invisible walls: the rim, and one that keeps letters off the globe.
+ */
+export function Platform({ shadow }: { shadow: number }) {
   const { rapier } = useRapier();
   const rimDistance = PLATFORM_RADIUS + RIM_THICKNESS / 2;
   const rimHalfWidth = Math.tan(Math.PI / RIM_PARTS) * (PLATFORM_RADIUS + RIM_THICKNESS);
+  const wall = {
+    // Slippery, so that letters slide down it instead of hanging in the air.
+    friction: 0,
+    frictionCombineRule: rapier.CoefficientCombineRule.Min,
+    restitution: 0.2,
+  };
 
   return (
     <>
-      <mesh position={[0, -PLATFORM_THICKNESS / 2, 0]} receiveShadow>
-        <cylinderGeometry args={[PLATFORM_RADIUS, PLATFORM_RADIUS, PLATFORM_THICKNESS, 160]} />
-        <meshStandardMaterial attach="material-0" color={sideColor} roughness={0.55} metalness={0.4} />
-        <meshLambertMaterial attach="material-1" color={color} />
-        <meshStandardMaterial attach="material-2" color={sideColor} />
+      {/* The front half, because the globe covers the rest */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[PLATFORM_RADIUS, 80, Math.PI, Math.PI]} />
+        <shadowMaterial transparent opacity={shadow} />
       </mesh>
-      <Ring radius={PLATFORM_RADIUS} color={rimColor} solid />
-      {RING_RADII.map((radius) => (
-        <Ring key={radius} radius={radius} color={ringColor} />
-      ))}
 
       <RigidBody type="fixed" colliders={false}>
         {/* Thicker than it looks, so that a letter pushed down hard cannot pass through. */}
@@ -69,6 +38,11 @@ export function Platform({ color, sideColor, rimColor, ringColor }: PlatformProp
           position={[0, -1, 0]}
           friction={FRICTION}
           restitution={BOUNCE}
+        />
+        <CuboidCollider
+          args={[PLATFORM_RADIUS, RIM_HEIGHT / 2, RIM_THICKNESS / 2]}
+          position={[0, RIM_HEIGHT / 2, LETTERS_FROM_Z - RIM_THICKNESS / 2]}
+          {...wall}
         />
         {Array.from({ length: RIM_PARTS }, (_, index) => {
           const angle = (index / RIM_PARTS) * Math.PI * 2;
@@ -82,10 +56,7 @@ export function Platform({ color, sideColor, rimColor, ringColor }: PlatformProp
                 Math.cos(angle) * rimDistance,
               ]}
               rotation={[0, angle, 0]}
-              // Slippery, so that letters slide down it instead of hanging in the air.
-              friction={0}
-              frictionCombineRule={rapier.CoefficientCombineRule.Min}
-              restitution={0.2}
+              {...wall}
             />
           );
         })}

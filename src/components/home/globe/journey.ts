@@ -16,7 +16,7 @@ export interface View extends GeoPoint {
   y: number;
 }
 
-/** The map's size, and the part of it between the words at the top and the letters' stage. */
+/** The map's size, and the part of it between the words at the top and the bottom of the globe. */
 export interface Frame {
   width: number;
   height: number;
@@ -61,13 +61,16 @@ export function stopAt(progress: number): number {
 /** Shows `km` across that many pixels. */
 const across = (km: number, pixels: number) => (EARTH_KM * pixels) / km;
 
+/** The largest whole globe that fits between the top of the window and the table. */
+const wholeGlobe = (width: number, bottom: number) => Math.min(width * 0.485, bottom * 0.51);
+
 /** `y` is where the place itself is on the screen, in pixels from the top. */
 type Place = GeoPoint & { radius: number; y: number };
 
 function stopViews(campus: GeoPoint, { width, height, top, bottom }: Frame) {
   const middle = (top + bottom) / 2;
   const short = Math.min(width, (bottom - top) * 1.2);
-  const globe = height > width ? Math.min(width * 0.62, height * 0.4) : height * 0.56;
+  const globe = wholeGlobe(width, bottom);
   const start: Place = { ...NEW_YORK, radius: across(430, short), y: mix(top, bottom, 0.65) };
   const america: Place = {
     lat: 38.5,
@@ -75,11 +78,11 @@ function stopViews(campus: GeoPoint, { width, height, top, bottom }: Frame) {
     radius: across(5300, Math.min(width, (bottom - top) * 1.7)),
     y: middle,
   };
-  const world: Place = { lat: 20, lng: 38, radius: globe, y: middle + globe * 0.12 };
+  const world: Place = { lat: 20, lng: 38, radius: globe, y: bottom - globe };
   const india: Place = { lat: 22, lng: 82.5, radius: across(4000, short), y: middle };
   const telangana: Place = { lat: 17.9, lng: 79.25, radius: across(640, short), y: middle };
   const city: Place = { lat: 17.52, lng: 78.55, radius: across(84, short), y: middle };
-  const college: Place = { ...campus, radius: across(1.4, short), y: mix(top, bottom, 0.68) };
+  const college: Place = { ...campus, radius: across(1.4, short), y: mix(top, bottom, 0.62) };
   return { start, america, world, india, telangana, city, college };
 }
 
@@ -114,9 +117,19 @@ export function viewAt(progress: number, campus: GeoPoint, frame: Frame): View {
   return { ...view, x: frame.width / 2, y: view.y };
 }
 
+/**
+ * The round edge of the map, which rests on the table. Close up it is wider than the window, so
+ * that the map still fills it.
+ */
+export function globeRim({ x, radius }: View, { width, bottom }: Frame) {
+  const reachesCorners = ((width / 2) ** 2 + bottom ** 2) / (2 * bottom);
+  const rim = Math.min(radius, Math.max(width, reachesCorners * 1.05));
+  return { x, y: bottom - rim, radius: rim };
+}
+
 /** The one picture used in place of the journey when the visitor prefers reduced motion. */
 export const STILL_PROGRESS = 0.44;
-export function stillView(width: number, height: number): View {
-  const radius = Math.min(width * 0.43, height * 0.45);
-  return { lat: 22, lng: 3, radius, x: width / 2, y: height * 0.47 };
+export function stillView({ width, bottom }: Frame): View {
+  const radius = Math.min(width * 0.43, bottom * 0.48);
+  return { lat: 22, lng: 3, radius, x: width / 2, y: bottom - radius };
 }

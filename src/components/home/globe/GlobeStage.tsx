@@ -2,12 +2,13 @@
 
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { useTheme } from '@/components/providers/ThemeProvider';
-import { mapRoom } from '../letters/stage-box';
+import { controlsHeight, mapRoom } from '../letters/stage-box';
 import { drawMap, routeShare, routeTo } from './draw-map';
 import {
   NEW_YORK,
   STILL_PROGRESS,
   during,
+  globeRim,
   ramp,
   stillView,
   viewAt,
@@ -30,6 +31,9 @@ interface GlobeStageProps {
   still: boolean;
 }
 
+/** The room below the table in the still picture, which has no button there. */
+export const STILL_BELOW = 16;
+
 type PinId = 'newYork' | 'college' | 'country';
 
 const MAX_PIXEL_RATIO = 2;
@@ -44,6 +48,8 @@ const PICK_TOUCH = 30;
 /** Between these the globe can be turned, and lights run along the lines. */
 const WORLD_FROM = 0.2;
 const WORLD_TO = 0.52;
+/** While the visitor can choose a country. */
+const worldShows = (progress: number) => progress >= WORLD_FROM && progress <= 0.5;
 /** The fastest the globe spins when it is thrown, in degrees per millisecond. */
 const FASTEST = 0.12;
 /** The space between a pin's label and the edge of the map, in pixels. */
@@ -54,6 +60,7 @@ const DEGREES = 180 / Math.PI;
 export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const keysRef = useRef<HTMLDivElement | null>(null);
   const pinRefs = useRef<Partial<Record<PinId, HTMLDivElement | null>>>({});
   const progressRef = useRef(0);
   const requestDrawRef = useRef<() => void>(() => {});
@@ -128,7 +135,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
 
     /** The journey's view, plus however far the visitor has turned it. */
     const currentView = (progress: number): View => {
-      if (still) return stillView(size.width, size.height);
+      if (still) return stillView(frameSize);
       const base = viewAt(progress, place, frameSize);
       // Close up there is only so much map to look at, so turning stops at half a screen.
       const most = progress > WORLD_FROM && progress < WORLD_TO
@@ -164,7 +171,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
       const progress = still ? STILL_PROGRESS : progressRef.current;
       view = currentView(progress);
       drawMap({
-        context, pixelRatio, progress, view, layers, routes, countries, picked,
+        context, pixelRatio, progress, view, rim: globeRim(view, frameSize), layers, routes, countries, picked,
         width: size.width,
         height: size.height,
         theme: themeRef.current,
@@ -173,6 +180,8 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
       });
       setPin('newYork', NEW_YORK, still ? 1 : 1 - ramp(progress, 0.46, 0.5));
       setPin('college', place, still ? 1 : ramp(progress, 0.79, 0.81));
+      // The country buttons are only there while the countries are
+      if (keysRef.current) keysRef.current.style.visibility = worldShows(progress) ? '' : 'hidden';
       pinRefs.current.college?.toggleAttribute('data-named', still || progress > 0.87);
       if (picked >= 0) setPin('country', countries[picked], during(progress, 0.2, 0.22, 0.49, 0.52));
     };
@@ -250,7 +259,8 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
 
     const fit = () => {
       size = { width: stage.clientWidth, height: stage.clientHeight };
-      frameSize = { ...size, ...mapRoom(size.width, size.height) };
+      const below = still ? STILL_BELOW : controlsHeight(size.width, size.height);
+      frameSize = { ...size, ...mapRoom(size.width, size.height, below) };
       canvas.width = Math.round(size.width * pixelRatio);
       canvas.height = Math.round(size.height * pixelRatio);
     };
@@ -288,8 +298,10 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
 
     const countryAt = (x: number, y: number, near: number) => {
       const progress = progressRef.current;
-      if (!view || progress < WORLD_FROM || progress > 0.5) return -1;
+      if (!view || !worldShows(progress)) return -1;
       const sphere = new Sphere(view, size.width, size.height);
+      const rim = globeRim(view, frameSize);
+      if (Math.hypot(x - rim.x, y - rim.y) > rim.radius + near) return -1;
       let best = -1;
       let shortest = near;
       countries.forEach((country, index) => {
@@ -429,7 +441,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
         </div>
       </div>
       {!still && (
-        <div className="focus-keys">
+        <div ref={keysRef} className="focus-keys">
           <button type="button" onClick={() => stepCountryRef.current(-1)}>
             Previous country
           </button>

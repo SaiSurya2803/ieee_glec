@@ -117,6 +117,11 @@
   display: none;
 }
 
+/* On the home page the list ends above the round table */
+body:has(.globe-hero) .side-rail {
+  top: 42%;
+}
+
 @media (min-width: 1280px) {
   :root[data-rail="off"] .side-rail-pill {
     display: inline-flex;
@@ -244,8 +249,8 @@ body {
   background-size: 16px 16px;
 }
 
-/* Home page globe. The map fills the window. The words are at the top, and the letters' round
-   stage and the button at the bottom. */
+/* Home page globe. The map fills the window. The words are at the top, and the round
+   table and the button at the bottom. */
 .globe-hero {
   --globe-title: clamp(1.7rem, min(5vw, 5svh), 2.6rem);
 }
@@ -262,25 +267,18 @@ body {
 
 .hero-scrim {
   position: absolute;
-  inset-inline: 0;
-  pointer-events: none;
-}
-
-.hero-scrim-top {
   top: 0;
-  height: calc(var(--header-h) + 13rem);
+  inset-inline: 0;
+  height: calc(var(--header-h) + 11.5rem);
   background: linear-gradient(to bottom, var(--bg) 35%, transparent);
   opacity: 0.86;
-}
-
-.hero-scrim-bottom {
-  bottom: 0;
-  height: 34%;
-  background: linear-gradient(to top, var(--bg) 40%, transparent);
+  pointer-events: none;
 }
 
 .rail-scrim {
   background: linear-gradient(to left, var(--bg) 45%, transparent);
+  /* Ends above the table */
+  mask-image: linear-gradient(to bottom, #000 48%, transparent 58%);
   opacity: 0.82;
   pointer-events: none;
 }
@@ -345,43 +343,70 @@ body {
   opacity: 0;
 }
 
-.still-stage {
-  --stage-top: #17191c;
-  --stage-side: #3c4147;
-  --stage-rim: #8d949c;
+/* The round table that the globe and the letters stand on, in IEEE's blue */
+.hero-table {
+  --table-lit: #00629b;
+  --table-edge: #063a5c;
+  --table-side-lit: #0b7cc0;
+  --table-side-edge: #04395a;
+  --table-rim: #7cc4ee;
+}
+
+:root[data-theme="light"] .hero-table {
+  --table-lit: #1a7fbc;
+  --table-edge: #00629b;
+  --table-side-lit: #0072b5;
+  --table-side-edge: #00466f;
+  --table-rim: #a9d8f5;
+}
+
+.table-top-lit {
+  stop-color: var(--table-lit);
+}
+
+.table-top-edge {
+  stop-color: var(--table-edge);
+}
+
+.table-side-lit {
+  stop-color: var(--table-side-lit);
+}
+
+.table-side-mid {
+  stop-color: color-mix(in srgb, var(--table-side-lit) 55%, var(--table-side-edge));
+}
+
+.table-side-edge {
+  stop-color: var(--table-side-edge);
+}
+
+.table-rim {
+  stroke: var(--table-rim);
+  stroke-width: 1.5px;
+}
+
+.table-ring {
+  fill: none;
+  stroke: var(--table-rim);
+  stroke-dasharray: 2 6;
+  opacity: 0.45;
+}
+
+.still-letters {
   --silver-bright: #f4f6f8;
   --silver-mid: #c3c9cf;
   --silver-dark: #8b939b;
 }
 
-:root[data-theme="light"] .still-stage {
-  --stage-top: #e6eaee;
-  --stage-side: #aab3bc;
-  --stage-rim: #7f8a95;
-  --silver-bright: #c6cdd4;
-  --silver-mid: #8e98a2;
-  --silver-dark: #5f6973;
-}
-
-.still-stage-top {
-  fill: var(--stage-top);
-  stroke: var(--stage-rim);
-  stroke-width: 1.5px;
-}
-
-.still-stage-side {
-  fill: var(--stage-side);
-}
-
-.still-stage-bright {
+.still-letters-bright {
   stop-color: var(--silver-bright);
 }
 
-.still-stage-mid {
+.still-letters-mid {
   stop-color: var(--silver-mid);
 }
 
-.still-stage-dark {
+.still-letters-dark {
   stop-color: var(--silver-dark);
 }
 
@@ -404,7 +429,7 @@ body {
     justify-items: start;
   }
 
-  .hero-scrim-top {
+  .hero-scrim {
     height: calc(var(--header-h) + 2rem);
   }
 

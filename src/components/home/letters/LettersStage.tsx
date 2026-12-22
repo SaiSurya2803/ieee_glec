@@ -13,7 +13,7 @@ import dynamic from 'next/dynamic';
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { rememberSlowDevice, turnOffLetters, useLettersOff } from '../scene-support';
 import type { LettersHandle } from './Letters';
-import { StillStage } from './StillStage';
+import { StillLetters } from './StillLetters';
 import { controlsHeight } from './stage-box';
 import { WORD } from './tuning';
 import { loadScene } from './load-scene';
@@ -51,7 +51,7 @@ interface LettersStageProps {
   onMovable: (movable: boolean) => void;
 }
 
-/** The silver letters on their round stage, in front of the map. */
+/** The silver letters that stand on the table, in front of the globe. */
 export function LettersStage({ areaRef, load, demo, onMovable }: LettersStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const ghostRef = useRef<HTMLDivElement | null>(null);
@@ -106,7 +106,7 @@ export function LettersStage({ areaRef, load, demo, onMovable }: LettersStagePro
         className="pointer-events-none absolute inset-0 select-none [-webkit-touch-callout:none]"
       >
         {still ? (
-          <StillStage below={controlsHeight} />
+          <StillLetters below={controlsHeight} />
         ) : (
           <>
             <h2 className="sr-only">{WORD}</h2>

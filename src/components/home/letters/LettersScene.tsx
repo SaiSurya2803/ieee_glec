@@ -63,7 +63,7 @@ function Stage({
     const { middle, distance } = stageBox(width, height, controlsHeight(width, height));
     camera.position.copy(LOOK_FROM).multiplyScalar(distance);
     camera.lookAt(0, 0, 0);
-    // The camera looks at the middle of the stage. This moves it down the screen, and updates
+    // The camera looks at the middle of the table. This moves it down the screen, and updates
     // the projection too.
     camera.setViewOffset(width, height, 0, height / 2 - middle, width, height);
     invalidate();
@@ -115,12 +115,7 @@ function Stage({
         <orthographicCamera attach="shadow-camera" args={[-11, 11, 11, -11, 1, 34]} />
       </directionalLight>
 
-      <Platform
-        color={colors.platform}
-        sideColor={colors.side}
-        rimColor={colors.rim}
-        ringColor={colors.ring}
-      />
+      <Platform shadow={colors.shadow} />
       <Letters
         ref={lettersRef}
         areaRef={areaRef}

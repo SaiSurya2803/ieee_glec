@@ -1,20 +1,22 @@
-/** How the 3D letters look and feel. Distances are in scene units: a letter is 1.95 tall. */
+/** How the 3D letters look and feel. Distances are in scene units: a letter is 1.6 tall. */
 
 export const WORD = 'IEEE GLEC';
 
-export const LETTER_HEIGHT = 1.95;
-export const LETTER_DEPTH = 0.7;
-export const LETTER_GAP = 0.27;
-export const WORD_GAP = 0.85;
-/** A wide font is made smaller so that the word still fits on the stage. */
-export const MAX_WORD_WIDTH = 13;
+export const LETTER_HEIGHT = 1.6;
+export const LETTER_DEPTH = 0.62;
+export const LETTER_GAP = 0.22;
+export const WORD_GAP = 0.7;
+/** A wide font is made smaller so that the word still fits on the table. */
+export const MAX_WORD_WIDTH = 11;
 export const BEVEL_THICKNESS = 0.045;
 export const BEVEL_SIZE = 0.032;
 
 /** The word stands in a curve. This is the angle from its middle to either end, in radians. */
-export const CURVE = 0.62;
-/** How far in front of the middle of the stage the word stands. */
-export const WORD_FORWARD = 5.9;
+export const CURVE = 0.55;
+/** How far in front of the middle of the table the word stands. */
+export const WORD_FORWARD = 6.3;
+/** Behind this the globe stands, and an invisible wall keeps the letters away from it. */
+export const LETTERS_FROM_Z = 2.4;
 
 export const PLATFORM_RADIUS = 8.6;
 export const PLATFORM_THICKNESS = 0.55;
@@ -22,7 +24,7 @@ export const RING_RADII = [2.6, 4.6, 7.9];
 
 /** The camera's angle of view in degrees, and how far it looks down in radians. */
 export const FIELD_OF_VIEW = 35;
-export const CAMERA_TILT = 0.18;
+export const CAMERA_TILT = 0.24;
 
 export const GRAVITY = -22;
 export const FRICTION = 0.6;
@@ -53,22 +55,6 @@ export const DEMO_EVERY_MS = 12_000;
 export const DEMO_TIMES = 3;
 
 export const COLORS = {
-  dark: {
-    letter: '#eef1f4',
-    platform: '#1d2023',
-    side: '#5a6067',
-    rim: '#8d949c',
-    ring: '#7d858e',
-    ground: '#2a2d31',
-    light: 1.6,
-  },
-  light: {
-    letter: '#ccd2d9',
-    platform: '#ccd3da',
-    side: '#aab3bc',
-    rim: '#7f8a95',
-    ring: '#7f8a95',
-    ground: '#b4bcc4',
-    light: 1.7,
-  },
+  dark: { letter: '#eef1f4', ground: '#2a4a66', light: 1.6, shadow: 0.5 },
+  light: { letter: '#e2e7ec', ground: '#5f8fb3', light: 1.7, shadow: 0.35 },
 } as const;

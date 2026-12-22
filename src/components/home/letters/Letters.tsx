@@ -191,9 +191,10 @@ export function Letters({
       return raycaster.intersectObjects(targets, false)[0] ?? null;
     };
 
-    /** The stage hides the map, so nothing behind it should react. Call after `pick`. */
+    /** The front of the table is not part of the map, so the map must not react. Call after `pick`. */
     const onStage = () =>
       raycaster.ray.intersectPlane(floor, planeHit) !== null &&
+      planeHit.z > 0 &&
       Math.hypot(planeHit.x, planeHit.z) < PLATFORM_RADIUS;
 
     const onControl = (event: Event) =>
