@@ -2,14 +2,13 @@
   {
     "id": "gridcraft-hackathon-2027",
     "title": "[PLACEHOLDER] GridCraft 24-Hour Hackathon",
-    "status": "upcoming",
     "year": 2027,
     "date": "2027-02-14",
     "displayDate": "14 Feb 2027",
     "time": "09:00 – 09:00 (+1 day)",
     "venue": "[PLACEHOLDER] Innovation Hall, Block C",
     "type": "hackathon",
-    "society": "PES & CS",
+    "society": "CS",
     "cover": "/images/events/event-01.svg",
     "summary": "[PLACEHOLDER] Build software and hardware prototypes for resilient microgrids, smart campuses, and clean energy telemetry.",
     "description": [
@@ -27,8 +26,18 @@
       { "name": "[PLACEHOLDER] Nikhil Kulkarni", "role": "Energy Analytics Engineer" }
     ],
     "gallery": [
-      "/images/events/event-01.svg",
-      "/images/events/event-03.svg"
+      {
+        "src": "/images/events/event-01.svg",
+        "alt": "[PLACEHOLDER] GridCraft 24-Hour Hackathon, photo 1 of 2",
+        "width": 1200,
+        "height": 675
+      },
+      {
+        "src": "/images/events/event-03.svg",
+        "alt": "[PLACEHOLDER] GridCraft 24-Hour Hackathon, photo 2 of 2",
+        "width": 1200,
+        "height": 675
+      }
     ],
     "registerUrl": "https://www.ieee.org/",
     "seats": "120 seats · Teams of 2–4"
@@ -36,7 +45,6 @@
   {
     "id": "ros2-autonomy-workshop",
     "title": "[PLACEHOLDER] Hands-On ROS 2 & Sensor Fusion Lab",
-    "status": "upcoming",
     "year": 2027,
     "date": "2027-01-23",
     "displayDate": "23 Jan 2027",
@@ -60,8 +68,18 @@
       { "name": "[PLACEHOLDER] Siddharth Rao", "role": "Robotics Chapter Chair" }
     ],
     "gallery": [
-      "/images/events/event-02.svg",
-      "/images/events/event-04.svg"
+      {
+        "src": "/images/events/event-02.svg",
+        "alt": "[PLACEHOLDER] Hands-On ROS 2 & Sensor Fusion Lab, photo 1 of 2",
+        "width": 1200,
+        "height": 675
+      },
+      {
+        "src": "/images/events/event-04.svg",
+        "alt": "[PLACEHOLDER] Hands-On ROS 2 & Sensor Fusion Lab, photo 2 of 2",
+        "width": 1200,
+        "height": 675
+      }
     ],
     "registerUrl": "https://www.ieee.org/",
     "seats": "45 seats · Individual"
@@ -69,7 +87,6 @@
   {
     "id": "wie-research-colloquium",
     "title": "[PLACEHOLDER] Women in Engineering Research Colloquium",
-    "status": "upcoming",
     "year": 2027,
     "date": "2027-03-08",
     "displayDate": "08 Mar 2027",
@@ -94,7 +111,12 @@
       { "name": "[PLACEHOLDER] Dr. Farah Khan", "role": "Assistant Professor, Signal Processing" }
     ],
     "gallery": [
-      "/images/events/event-03.svg"
+      {
+        "src": "/images/events/event-03.svg",
+        "alt": "[PLACEHOLDER] Women in Engineering Research Colloquium, photo 1 of 1",
+        "width": 1200,
+        "height": 675
+      }
     ],
     "registerUrl": "https://www.ieee.org/",
     "seats": "200 seats · Open to all"
@@ -102,14 +124,13 @@
   {
     "id": "signal-sprint-2026",
     "title": "[PLACEHOLDER] Signal Sprint: Audio & Bio-DSP Challenge",
-    "status": "past",
     "year": 2026,
     "date": "2026-10-18",
     "displayDate": "18 Oct 2026",
     "time": "09:30 – 18:00",
     "venue": "[PLACEHOLDER] Seminar Hall A",
     "type": "competition",
-    "society": "SPS",
+    "society": "CIS",
     "cover": "/images/events/event-04.svg",
     "summary": "[PLACEHOLDER] A one-day algorithm competition denoising ECG streams and classifying acoustic anomalies on edge constraints.",
     "description": [
@@ -122,18 +143,27 @@
       { "time": "17:00", "title": "Final Evaluation & Top-3 Reviews" }
     ],
     "speakers": [
-      { "name": "[PLACEHOLDER] Dr. Farah Khan", "role": "SPS Chapter Advisor" }
+      { "name": "[PLACEHOLDER] Dr. Farah Khan", "role": "CIS Chapter Advisor" }
     ],
     "gallery": [
-      "/images/events/event-04.svg",
-      "/images/events/event-02.svg"
+      {
+        "src": "/images/events/event-04.svg",
+        "alt": "[PLACEHOLDER] Signal Sprint: Audio & Bio-DSP Challenge, photo 1 of 2",
+        "width": 1200,
+        "height": 675
+      },
+      {
+        "src": "/images/events/event-02.svg",
+        "alt": "[PLACEHOLDER] Signal Sprint: Audio & Bio-DSP Challenge, photo 2 of 2",
+        "width": 1200,
+        "height": 675
+      }
     ],
     "registerUrl": "https://www.ieee.org/"
   },
   {
     "id": "systems-from-scratch-2026",
     "title": "[PLACEHOLDER] Web Systems & Performance Clinic",
-    "status": "past",
     "year": 2026,
     "date": "2026-08-29",
     "displayDate": "29 Aug 2026",
@@ -156,25 +186,29 @@
       { "name": "[PLACEHOLDER] Kabir Verma", "role": "Webmaster, IEEE x GLEC" }
     ],
     "gallery": [
-      "/images/events/event-05.svg"
+      {
+        "src": "/images/events/event-05.svg",
+        "alt": "[PLACEHOLDER] Web Systems & Performance Clinic, photo 1 of 1",
+        "width": 1200,
+        "height": 675
+      }
     ],
     "registerUrl": "https://www.ieee.org/"
   },
   {
     "id": "ieee-day-keynote-2025",
     "title": "[PLACEHOLDER] IEEE Day Open Keynote & Demo Fair",
-    "status": "past",
     "year": 2025,
     "date": "2025-10-07",
     "displayDate": "07 Oct 2025",
     "time": "15:00 – 18:30",
     "venue": "[PLACEHOLDER] Central Courtyard & Atrium",
     "type": "talk",
-    "society": "All Chapters",
+    "society": "All",
     "cover": "/images/events/event-06.svg",
     "summary": "[PLACEHOLDER] Annual campus showcase featuring 18 student hardware prototypes, poster tracks, and an alumni keynote.",
     "description": [
-      "[PLACEHOLDER] Our flagship autumn gathering brought together all five technical societies and affinity groups under one roof.",
+      "[PLACEHOLDER] Our flagship autumn gathering brought together all four societies under one roof.",
       "[PLACEHOLDER] Freshers explored live demos across PCB design, autonomous rovers, grid forecasting, and accessible web interfaces."
     ],
     "schedule": [
@@ -186,8 +220,18 @@
       { "name": "[PLACEHOLDER] Arjun Sethi", "role": "Branch Alumnus & Systems Architect" }
     ],
     "gallery": [
-      "/images/events/event-06.svg",
-      "/images/events/event-01.svg"
+      {
+        "src": "/images/events/event-06.svg",
+        "alt": "[PLACEHOLDER] IEEE Day Open Keynote & Demo Fair, photo 1 of 2",
+        "width": 1200,
+        "height": 675
+      },
+      {
+        "src": "/images/events/event-01.svg",
+        "alt": "[PLACEHOLDER] IEEE Day Open Keynote & Demo Fair, photo 2 of 2",
+        "width": 1200,
+        "height": 675
+      }
     ],
     "registerUrl": "https://www.ieee.org/"
   }

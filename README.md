@@ -41,12 +41,19 @@ Non-developers can update the entire site without touching React components. Eve
 
 | File | Controls |
 | :--- | :--- |
-| `content/site.json` | Branch name, tagline, mission copy, stats, campus address, email, socials, footer credit |
-| `content/members.json` | Ordered executive committee members shown in the `/about` pinned scroll sequence |
-| `content/events.json` | Upcoming & past events, filters (`year`, `type`), schedule, speakers, gallery, and register URLs |
-| `content/societies.json` | IEEE Technical Societies & Affinity Groups (CS, PES, RAS, SPS, WIE) on `/societies` |
-| `content/membership.json` | Benefits, comparison tiers, step-by-step onboarding timeline, FAQ, and official IEEE join URL |
-| `content/articles/*.mdx` | Articles index & reader pages with frontmatter (`title`, `date`, `author`, `authorRole`, `cover`, `tags`, `excerpt`) |
+| `content/site.json` | Branch name, tagline, mission copy, founded year, stats, campus address and coordinates (`campusLat`, `campusLng`), email, socials, footer credit |
+| `content/members.json` | Executive committee members, each with a `tenure` such as `2025–26`. `/about` shows the latest tenure, sorted by `order`; keep earlier teams in the file |
+| `content/events.json` | Events: `date` (`YYYY-MM-DD`), `type`, `society` (`CS`, `CIS`, `RAS`, `WIE` or `All`), schedule, speakers, gallery (`src`, `alt`, `width`, `height`), and register URLs |
+| `content/societies.json` | The four societies (CS, CIS, RAS, WIE) on `/societies` |
+| `content/membership.json` | Benefits, comparison tiers, step-by-step onboarding timeline, and official IEEE join URL |
+| `content/faqs.json` | FAQ questions and answers on `/membership` |
+| `content/articles/*.mdx` | Articles index & reader pages with frontmatter (`title`, `date`, `author`, `authorRole`, `cover`, `tags`, `excerpt`, optional `draft`) |
+
+Some values are worked out for you:
+
+- **Upcoming or past:** set by the event's `date`, using today's date in India. An event stays upcoming through its own day. Pages rebuild at most once a day, on a visit, so the live site can take a day or so to catch up.
+- **Years active:** counted from `foundedYear`.
+- **Unknown numbers:** leave a stat's `value` as `"[PLACEHOLDER]"` and the site shows a dash. Replace it with a plain number, without quotes, when you have it.
 
 ### Adding a New Article
 
@@ -65,6 +72,8 @@ excerpt: "One-line summary shown on the Articles index."
 
 Write standard Markdown or MDX content here. `##` headings automatically populate the reading-progress side rail.
 ```
+
+Add `draft: true` to the frontmatter to hide an unfinished article from the live site. Drafts still show when you run `npm run dev`.
 
 ---
 
@@ -97,14 +106,11 @@ Replace them with `.jpg`, `.webp`, or `.png` images and update the matching path
 
 The `"Join our branch"` form on `/membership` (`src/components/membership/MembershipExperience.tsx`) currently runs client-side validation only and displays a local confirmation message. Connect its `handleSubmit` handler to Formspree, Resend, Google Forms, or a Next.js Route Handler (`src/app/api/join/route.ts`) before launch.
 
-### Updating Domain for SEO & OG Tags
+### Setting the Site Address
 
-Replace `https://ieee-glec.example.edu` in:
+Set `NEXT_PUBLIC_SITE_URL` to the public address of the site, for example in your hosting provider's environment variables. Page metadata, `sitemap.xml`, `robots.txt` and the social share image all use it. Without it they point to `http://localhost:3000`.
 
-- `src/app/layout.tsx` (`metadataBase`)
-- `src/app/sitemap.ts`
-- `src/app/robots.ts`
-- `src/app/opengraph-image.tsx`
+The value is read at build time, so redeploy after changing it. For local use, copy `.env.example` to `.env.local`.
 
 ---
 
@@ -113,4 +119,4 @@ Replace `https://ieee-glec.example.edu` in:
 1. Push the repository to GitHub, GitLab, or Bitbucket.
 2. Import the project at [vercel.com/new](https://vercel.com/new).
 3. Vercel automatically detects Next.js (`npm run build`). Click **Deploy**.
-4. Add your custom domain in **Project Settings → Domains** and update `metadataBase` accordingly.
+4. Add your custom domain in **Project Settings → Domains** and set `NEXT_PUBLIC_SITE_URL` to match.

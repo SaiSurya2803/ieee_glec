@@ -8,6 +8,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Member, SiteConfig } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { SocialGlyph } from '@/components/ui/SocialGlyph';
+import { StatValue } from '@/components/ui/StatValue';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -221,10 +222,11 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
             {site.stats.map((stat) => (
               <div key={stat.label} className="flex flex-col">
                 <p className="font-display text-[clamp(3rem,6vw,5rem)] text-[var(--ink)]">
-                  <span className="about-stat-value" data-target={stat.value}>
-                    {stat.value}
-                  </span>
-                  <span className="text-[var(--accent-text)]">{stat.suffix}</span>
+                  <StatValue
+                    value={stat.value}
+                    suffix={stat.suffix}
+                    countUpClassName="about-stat-value"
+                  />
                 </p>
                 <p className="font-meta mt-2 uppercase text-[var(--dim)]">{stat.label}</p>
               </div>

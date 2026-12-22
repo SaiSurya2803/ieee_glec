@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Calendar, MapPin, Users, X } from 'lucide-react';
-import type { BranchEvent, EventType } from '@/lib/types';
+import type { BranchEvent, EventSociety, EventType } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 
@@ -17,6 +17,8 @@ const EVENT_TYPES: Array<'all' | EventType> = [
   'talk',
   'competition',
 ];
+
+const societyLabel = (society: EventSociety) => (society === 'All' ? 'All societies' : society);
 
 const EVENTS_RAIL: RailItem[] = [
   { id: 'events-overview', label: 'Overview', sublabel: 'Filters' },
@@ -157,7 +159,7 @@ export function EventsExperience({ events }: { events: BranchEvent[] }) {
                         {ev.type}
                       </span>
                       <span className="font-meta text-[11px] text-[var(--faint)]">
-                        {ev.society}
+                        {societyLabel(ev.society)}
                       </span>
                     </div>
                     <h3 className="font-display mt-2.5 text-2xl uppercase leading-[0.95] text-[var(--ink)] md:text-3xl">
@@ -363,7 +365,7 @@ export function EventsExperience({ events }: { events: BranchEvent[] }) {
                   </p>
                   <p className="mt-1.5 text-sm font-medium">{activeEvent.venue}</p>
                   <p className="font-meta mt-0.5 text-[11px] text-[var(--dim)]">
-                    {activeEvent.society}
+                    {societyLabel(activeEvent.society)}
                   </p>
                 </div>
                 <div>
@@ -433,12 +435,14 @@ export function EventsExperience({ events }: { events: BranchEvent[] }) {
                   <div className="dotted-stage mt-4 grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
                     {activeEvent.gallery.map((img, i) => (
                       <div
-                        key={`${img}-${i}`}
+                        key={`${img.src}-${i}`}
                         className="overflow-hidden border border-[var(--line)] bg-[var(--bg)]"
                       >
                         <img
-                          src={img}
-                          alt={`${activeEvent.title} gallery frame ${i + 1}`}
+                          src={img.src}
+                          alt={img.alt}
+                          width={img.width}
+                          height={img.height}
                           loading="lazy"
                           className="aspect-video w-full object-cover"
                         />

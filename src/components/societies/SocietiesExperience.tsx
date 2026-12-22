@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import type { Society } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
+import { StatValue } from '@/components/ui/StatValue';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -62,7 +63,7 @@ export function SocietiesExperience({ societies }: { societies: Society[] }) {
         <div className="container-page has-side-rail">
           <p className="font-meta text-[var(--accent-text)] uppercase">01 / Technical Chapters</p>
           <h1 className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.2vw,7rem)] uppercase text-[var(--ink)]">
-            Five chapters, one branch.
+            Four chapters, one branch.
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--dim)] md:text-lg">
             [PLACEHOLDER] Scroll through each IEEE Technical Society and Affinity Group active at IEEE x GLEC to meet chapter chairs, weekly sessions, and focus areas.
@@ -124,14 +125,16 @@ export function SocietiesExperience({ societies }: { societies: Society[] }) {
 
                   <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-[var(--line)] pt-6">
                     <div>
-                      <p className="font-display text-3xl text-[var(--ink)]">{soc.stats.members}</p>
+                      <p className="font-display text-3xl text-[var(--ink)]">
+                        <StatValue value={soc.stats.members} />
+                      </p>
                       <p className="font-meta text-[10px] uppercase text-[var(--faint)]">
                         Members
                       </p>
                     </div>
                     <div>
                       <p className="font-display text-3xl text-[var(--ink)]">
-                        {soc.stats.eventsPerYear}
+                        <StatValue value={soc.stats.eventsPerYear} />
                       </p>
                       <p className="font-meta text-[10px] uppercase text-[var(--faint)]">
                         Events / year

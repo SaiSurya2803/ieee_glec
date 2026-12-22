@@ -23,27 +23,26 @@
     "stats": { "members": 92, "eventsPerYear": 14 }
   },
   {
-    "id": "pes",
-    "acronym": "PES",
-    "name": "Power & Energy Society",
+    "id": "cis",
+    "acronym": "CIS",
+    "name": "Computational Intelligence Society",
     "category": "Technical Society",
-    "tagline": "Clean generation, smart grids, and campus energy intelligence.",
-    "description": "[PLACEHOLDER] Focused on modern grid resilience and decarbonization, PES connects electrical engineering students with simulation labs, industrial substation visits, and applied microgrid projects.",
-    "chair": { "name": "[PLACEHOLDER] Karthik Subramanian", "role": "Chapter Chair" },
+    "tagline": "[PLACEHOLDER] One-line summary of the CIS chapter.",
+    "description": "[PLACEHOLDER] Short description of the IEEE Computational Intelligence Society chapter at GLEC.",
+    "chair": { "name": "[PLACEHOLDER] CIS Chair", "role": "Chapter Chair" },
     "coordinators": [
-      { "name": "[PLACEHOLDER] Sneha Reddy", "role": "Lab Coordinator" },
-      { "name": "[PLACEHOLDER] Aditya Joshi", "role": "Field Visit Lead" }
+      { "name": "[PLACEHOLDER] CIS Coordinator 1", "role": "Coordinator" },
+      { "name": "[PLACEHOLDER] CIS Coordinator 2", "role": "Coordinator" }
     ],
     "activities": [
-      "Solar microgrid telemetry & monitoring project",
-      "Industrial power-plant & substation visits",
-      "EV charging infrastructure design workshops",
-      "Guest lectures with grid planning engineers"
+      "[PLACEHOLDER] CIS activity 1",
+      "[PLACEHOLDER] CIS activity 2",
+      "[PLACEHOLDER] CIS activity 3"
     ],
-    "meetingCadence": "[PLACEHOLDER] First & Third Tuesdays · 17:00",
-    "contactEmail": "pes.glec@example.edu",
-    "url": "https://www.ieee-pes.org/",
-    "stats": { "members": 48, "eventsPerYear": 9 }
+    "meetingCadence": "[PLACEHOLDER] Meeting day · time",
+    "contactEmail": "cis.glec@example.edu",
+    "url": "https://cis.ieee.org/",
+    "stats": { "members": "[PLACEHOLDER]", "eventsPerYear": "[PLACEHOLDER]" }
   },
   {
     "id": "ras",
@@ -67,29 +66,6 @@
     "contactEmail": "ras.glec@example.edu",
     "url": "https://www.ieee-ras.org/",
     "stats": { "members": 64, "eventsPerYear": 12 }
-  },
-  {
-    "id": "sps",
-    "acronym": "SPS",
-    "name": "Signal Processing Society",
-    "category": "Technical Society",
-    "tagline": "Audio, imaging, biomedical signals, and statistical inference.",
-    "description": "[PLACEHOLDER] SPS explores how raw physical signals become actionable insight—bridging mathematical transforms, embedded DSP hardware, and modern machine learning pipelines.",
-    "chair": { "name": "[PLACEHOLDER] Riya Chatterjee", "role": "Chapter Chair" },
-    "coordinators": [
-      { "name": "[PLACEHOLDER] Harshit Jain", "role": "Challenge Lead" },
-      { "name": "[PLACEHOLDER] Aisha Siddiqui", "role": "Paper Club Lead" }
-    ],
-    "activities": [
-      "Signal Sprint DSP algorithm competition",
-      "Biomedical ECG & EEG processing labs",
-      "Classic-to-modern audio ML study sessions",
-      "MATLAB & Python DSP starter toolkits"
-    ],
-    "meetingCadence": "[PLACEHOLDER] Alternate Fridays · 15:30",
-    "contactEmail": "sps.glec@example.edu",
-    "url": "https://signalprocessingsociety.org/",
-    "stats": { "members": 38, "eventsPerYear": 8 }
   },
   {
     "id": "wie",

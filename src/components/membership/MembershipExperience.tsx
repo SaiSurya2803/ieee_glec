@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
-import type { MembershipContent } from '@/lib/types';
+import type { FaqItem, MembershipContent } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 
@@ -18,7 +18,13 @@ const MEMBERSHIP_RAIL: RailItem[] = [
   { id: 'branch-form', label: 'Apply', sublabel: 'Branch' },
 ];
 
-export function MembershipExperience({ data }: { data: MembershipContent }) {
+export function MembershipExperience({
+  data,
+  faqs,
+}: {
+  data: MembershipContent;
+  faqs: FaqItem[];
+}) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const { reducedMotion } = useLenisScroll();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -279,7 +285,7 @@ export function MembershipExperience({ data }: { data: MembershipContent }) {
             </div>
 
             <div className="divide-y divide-[var(--line)] border-y border-[var(--line)] lg:col-span-8">
-              {data.faqs.map((faq, idx) => {
+              {faqs.map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
                   <div key={faq.question}>
@@ -444,9 +450,8 @@ export function MembershipExperience({ data }: { data: MembershipContent }) {
                       className="w-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--accent-text)] focus:outline-none"
                     >
                       <option>CS — Computer Society</option>
-                      <option>PES — Power & Energy Society</option>
+                      <option>CIS — Computational Intelligence Society</option>
                       <option>RAS — Robotics & Automation Society</option>
-                      <option>SPS — Signal Processing Society</option>
                       <option>WIE — Women in Engineering</option>
                     </select>
                   </div>

@@ -4,6 +4,16 @@ export interface SocialLink {
   platform: 'linkedin' | 'github' | 'instagram' | 'email' | 'website' | 'x';
 }
 
+/** A number, or the literal marker while the real figure is unknown. */
+export type StatNumber = number | '[PLACEHOLDER]';
+
+export interface SiteStat {
+  id: 'members' | 'events' | 'years';
+  label: string;
+  value: StatNumber;
+  suffix: string;
+}
+
 export interface SiteConfig {
   name: string;
   shortName: string;
@@ -13,15 +23,14 @@ export interface SiteConfig {
   missionBody: string;
   foundedYear: number;
   location: string;
+  campusLat: number;
+  campusLng: number;
+  campusCoordsNote?: string;
   email: string;
   parentOrg: string;
   parentOrgUrl: string;
   officialJoinUrl: string;
-  stats: Array<{
-    label: string;
-    value: number;
-    suffix: string;
-  }>;
+  stats: SiteStat[];
   socials: SocialLink[];
   footerNote: string;
 }
@@ -29,6 +38,8 @@ export interface SiteConfig {
 export interface Member {
   id: string;
   order: number;
+  /** Academic year served, e.g. "2025–26". */
+  tenure: string;
   name: string;
   role: string;
   department: string;
@@ -38,6 +49,14 @@ export interface Member {
   focus: string[];
   links: SocialLink[];
 }
+
+export interface TeamByTenure {
+  tenure: string;
+  members: Member[];
+}
+
+export type SocietyCode = 'CS' | 'CIS' | 'RAS' | 'WIE';
+export type EventSociety = SocietyCode | 'All';
 
 export type EventType = 'workshop' | 'hackathon' | 'talk' | 'competition';
 export type EventStatus = 'upcoming' | 'past';
@@ -53,25 +72,38 @@ export interface EventSpeaker {
   role: string;
 }
 
-export interface BranchEvent {
+export interface GalleryImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+/** An event as written in content/events.json. */
+export interface BranchEventEntry {
   id: string;
   title: string;
-  status: EventStatus;
   year: number;
+  /** YYYY-MM-DD. Decides whether the event is upcoming or past. */
   date: string;
   displayDate: string;
   time: string;
   venue: string;
   type: EventType;
-  society: string;
+  society: EventSociety;
   cover: string;
   summary: string;
   description: string[];
   schedule: EventScheduleItem[];
   speakers: EventSpeaker[];
-  gallery: string[];
+  gallery: GalleryImage[];
   registerUrl: string;
   seats?: string;
+}
+
+/** An event with its status computed from `date`. */
+export interface BranchEvent extends BranchEventEntry {
+  status: EventStatus;
 }
 
 export interface SocietyCoordinator {
@@ -81,7 +113,7 @@ export interface SocietyCoordinator {
 
 export interface Society {
   id: string;
-  acronym: string;
+  acronym: SocietyCode;
   name: string;
   category: 'Technical Society' | 'Affinity Group';
   tagline: string;
@@ -93,8 +125,8 @@ export interface Society {
   contactEmail: string;
   url: string;
   stats: {
-    members: number;
-    eventsPerYear: number;
+    members: StatNumber;
+    eventsPerYear: StatNumber;
   };
 }
 
@@ -132,7 +164,6 @@ export interface MembershipContent {
   benefits: MembershipBenefit[];
   tiers: MembershipTier[];
   steps: JoinStep[];
-  faqs: FaqItem[];
   officialJoinUrl: string;
   branchFormNote: string;
 }
@@ -146,6 +177,8 @@ export interface ArticleFrontmatter {
   tags: string[];
   excerpt: string;
   featured?: boolean;
+  /** Drafts show in development only. */
+  draft?: boolean;
 }
 
 export interface ArticleSummary extends ArticleFrontmatter {

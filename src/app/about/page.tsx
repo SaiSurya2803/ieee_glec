@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getMembers, getSiteConfig } from '@/lib/content';
+import { getCurrentTeam, getSiteConfig } from '@/lib/content';
 import { AboutExperience } from '@/components/about/AboutExperience';
 
 export const metadata: Metadata = {
@@ -10,6 +10,6 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   const site = getSiteConfig();
-  const members = getMembers();
+  const members = getCurrentTeam();
   return <AboutExperience site={site} members={members} />;
 }

@@ -2,6 +2,7 @@
   {
     "id": "chair",
     "order": 1,
+    "tenure": "2025–26",
     "name": "[PLACEHOLDER] Aarav Nair",
     "role": "Chair",
     "department": "Computer Science & Engineering",
@@ -18,6 +19,7 @@
   {
     "id": "vice-chair",
     "order": 2,
+    "tenure": "2025–26",
     "name": "[PLACEHOLDER] Meera Krishnan",
     "role": "Vice Chair",
     "department": "Electronics & Communication",
@@ -33,6 +35,7 @@
   {
     "id": "secretary",
     "order": 3,
+    "tenure": "2025–26",
     "name": "[PLACEHOLDER] Rohan Deshmukh",
     "role": "Secretary",
     "department": "Electrical & Electronics",
@@ -48,6 +51,7 @@
   {
     "id": "treasurer",
     "order": 4,
+    "tenure": "2025–26",
     "name": "[PLACEHOLDER] Ananya Iyer",
     "role": "Treasurer",
     "department": "Information Technology",
@@ -63,6 +67,7 @@
   {
     "id": "technical-lead",
     "order": 5,
+    "tenure": "2025–26",
     "name": "[PLACEHOLDER] Vikram Rao",
     "role": "Technical Lead",
     "department": "Computer Science & AI",
@@ -78,6 +83,7 @@
   {
     "id": "design-lead",
     "order": 6,
+    "tenure": "2025–26",
     "name": "[PLACEHOLDER] Diya Menon",
     "role": "Design Lead",
     "department": "Human-Centered Engineering",
@@ -93,6 +99,7 @@
   {
     "id": "webmaster",
     "order": 7,
+    "tenure": "2025–26",
     "name": "[PLACEHOLDER] Kabir Verma",
     "role": "Webmaster",
     "department": "Computer Science & Engineering",

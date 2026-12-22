@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
+import { SITE_URL } from '@/lib/site-url';
 
 export const alt = 'IEEE x GLEC — Dotted IEEE Logo Student Branch';
 export const size = {
@@ -97,7 +98,7 @@ export default function OpenGraphImage() {
           }}
         >
           <span>Engineering · Research · Community</span>
-          <span>ieee-glec.example.edu</span>
+          <span>{new URL(SITE_URL).host}</span>
         </div>
       </div>
     ),

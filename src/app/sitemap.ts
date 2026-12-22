@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { getAllArticleSlugs } from '@/lib/content';
+import { SITE_URL } from '@/lib/site-url';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = 'https://ieee-glec.example.edu';
   const staticRoutes = [
     '',
     '/about',
@@ -11,12 +11,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/membership',
     '/articles',
   ].map((route) => ({
-    url: `${base}${route}`,
+    url: `${SITE_URL}${route}`,
     lastModified: new Date(),
   }));
 
   const articleRoutes = getAllArticleSlugs().map((slug) => ({
-    url: `${base}/articles/${slug}`,
+    url: `${SITE_URL}/articles/${slug}`,
     lastModified: new Date(),
   }));
 

@@ -8,6 +8,7 @@ import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { SiteConfig } from '@/lib/types';
 import { DotLogoCanvas } from '@/components/canvas/DotLogoCanvas';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
+import { StatValue } from '@/components/ui/StatValue';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -21,7 +22,7 @@ const HOME_RAIL: RailItem[] = [
 const QUICK_LINKS = [
   { href: '/about', num: '01', title: 'About', desc: 'Mission, metrics & executive committee' },
   { href: '/events', num: '02', title: 'Events', desc: 'Upcoming & archived workshops, talks, hackathons' },
-  { href: '/societies', num: '03', title: 'Societies', desc: 'CS, PES, RAS, SPS & Women in Engineering' },
+  { href: '/societies', num: '03', title: 'Societies', desc: 'CS, CIS, RAS & Women in Engineering' },
   { href: '/membership', num: '04', title: 'Membership', desc: 'Benefits, tiers, onboarding steps & FAQ' },
   { href: '/articles', num: '05', title: 'Articles', desc: 'Technical write-ups, lab logs & guides' },
 ];
@@ -300,10 +301,11 @@ export function HomeExperience({ site }: { site: SiteConfig }) {
                 {site.stats.map((stat) => (
                   <div key={stat.label}>
                     <p className="font-display text-[clamp(2.2rem,4.5vw,3.8rem)] text-[var(--ink)]">
-                      <span className="home-stat-value" data-target={stat.value}>
-                        {stat.value}
-                      </span>
-                      <span className="text-[var(--accent-text)]">{stat.suffix}</span>
+                      <StatValue
+                        value={stat.value}
+                        suffix={stat.suffix}
+                        countUpClassName="home-stat-value"
+                      />
                     </p>
                     <p className="font-meta mt-2 text-[11px] text-[var(--dim)]">{stat.label}</p>
                   </div>

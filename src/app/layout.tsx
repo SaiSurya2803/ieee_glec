@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Archivo, JetBrains_Mono } from 'next/font/google';
 import { getSiteConfig } from '@/lib/content';
+import { SITE_URL } from '@/lib/site-url';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LenisProvider } from '@/components/providers/LenisProvider';
 import { TopBar } from '@/components/layout/TopBar';
@@ -23,10 +24,14 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+// Rebuild every page at most once a day (in seconds) so events move to Past and
+// years active stay correct without a deploy. Next.js needs a literal number here.
+export const revalidate = 86400;
+
 export function generateMetadata(): Metadata {
   const site = getSiteConfig();
   return {
-    metadataBase: new URL('https://ieee-glec.example.edu'),
+    metadataBase: new URL(SITE_URL),
     title: {
       default: `${site.name} — Student Branch`,
       template: `%s · ${site.name}`,

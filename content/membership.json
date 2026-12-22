@@ -12,7 +12,7 @@
     {
       "number": "02",
       "title": "Hands-on labs & hardware kits",
-      "detail": "[PLACEHOLDER] Priority seats at workshops, lab benches, and hackathon hardware checkouts across all five branch chapters."
+      "detail": "[PLACEHOLDER] Priority seats at workshops, lab benches, and hackathon hardware checkouts across all four branch chapters."
     },
     {
       "number": "03",
@@ -81,7 +81,7 @@
     {
       "step": "02",
       "title": "Select Student Branch & societies",
-      "description": "[PLACEHOLDER] Choose the GLEC Student Branch code during checkout and optionally add CS, PES, RAS, SPS, or WIE."
+      "description": "[PLACEHOLDER] Choose the GLEC Student Branch code during checkout and optionally add CS, CIS, RAS, or WIE."
     },
     {
       "step": "03",
@@ -92,24 +92,6 @@
       "step": "04",
       "title": "Attend your first open session",
       "description": "[PLACEHOLDER] Drop into any weekly chapter meeting or reading group — bring a question, a project, or just curiosity."
-    }
-  ],
-  "faqs": [
-    {
-      "question": "Do I need prior coding or hardware experience to join?",
-      "answer": "[PLACEHOLDER] No. First-year students from every engineering branch are welcome. Most workshops assume zero prior setup and walk through tooling from scratch."
-    },
-    {
-      "question": "Can I join non-CS chapters like RAS or PES if I study Computer Science?",
-      "answer": "[PLACEHOLDER] Yes. Chapter participation is open across departments — interdisciplinary teams are encouraged on every branch project."
-    },
-    {
-      "question": "How often does the branch meet during the semester?",
-      "answer": "[PLACEHOLDER] Individual chapters meet weekly or bi-weekly, with branch-wide talks and hackathons scheduled once or twice per month outside exam weeks."
-    },
-    {
-      "question": "Can I attend an event before buying an official IEEE membership?",
-      "answer": "[PLACEHOLDER] Selected open talks and orientation nights are open to all campus students. Official membership unlocks discounted fees, hardware checkouts, and officer roles."
     }
   ]
 }
