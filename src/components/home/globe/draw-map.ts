@@ -21,7 +21,6 @@ interface MapColors {
   roadSmall: string;
   water: string;
   building: string;
-  label: string;
 }
 
 /** The blues are IEEE's. The pins are the logo's pink, so the start and the end match. */
@@ -42,7 +41,6 @@ const COLORS: Record<Theme, MapColors> = {
     roadSmall: '#3b4a57',
     water: '#0f3a56',
     building: '#4d6172',
-    label: 'rgba(236, 233, 227, 0.85)',
   },
   light: {
     sea: '#d5e4ee',
@@ -60,7 +58,6 @@ const COLORS: Record<Theme, MapColors> = {
     roadSmall: '#d0dae1',
     water: '#b5d6ea',
     building: '#c3d0d9',
-    label: 'rgba(12, 12, 13, 0.8)',
   },
 };
 
@@ -131,7 +128,6 @@ export interface Scene {
   time: number | null;
   /** Index in `countries` of the one the visitor points at, or -1. */
   picked: number;
-  font: string;
 }
 
 export function drawMap(scene: Scene) {
@@ -263,19 +259,6 @@ export function drawMap(scene: Scene) {
     context.fill();
   };
 
-  const label = (text: string, place: GeoPoint, alpha: number) => {
-    if (alpha <= 0.003) return;
-    const [x, y] = toFlat(scene.campus, [place.lng, place.lat]);
-    context.globalAlpha = alpha;
-    context.fillStyle = colors.label;
-    context.font = `600 14px ${scene.font}`;
-    context.textAlign = 'center';
-    const at = flat
-      ? { x: view.x + (x - flatX) * flatScale, y: view.y + (y - flatY) * flatScale }
-      : sphere.placeAt(place);
-    context.fillText(text, at.x, at.y);
-  };
-
   // The world
   if (!flat) {
     const grid = 1 - linear(view.radius, 1500, 4000);
@@ -295,7 +278,7 @@ export function drawMap(scene: Scene) {
   paint(layers.usa, 0.62 * during(progress, 0.08, 0.17, 0.24, 0.33), { fill: colors.highlight });
   trace(layers.usa, ramp(progress, 0.03, 0.165), 1 - ramp(progress, 0.24, 0.33), 1.8);
 
-  // India, Telangana, the district and the campus, each inside the one before
+  // India, Telangana, Hyderabad and the campus, each inside the one before
   paint(layers.india, 0.62 * during(progress, 0.49, 0.54, 0.6, 0.65), { fill: colors.highlight });
   paint(layers.states, during(progress, 0.5, 0.54, 0.65, 0.69), { stroke: colors.border });
   trace(layers.india, ramp(progress, 0.45, 0.54), 1 - ramp(progress, 0.61, 0.65), 1.8);
@@ -305,10 +288,8 @@ export function drawMap(scene: Scene) {
   trace(layers.state, ramp(progress, 0.565, 0.655), 1 - ramp(progress, 0.73, 0.77), 1.8);
 
   const kmAcross = (EARTH_KM * Math.min(width, height)) / view.radius;
-  paint(layers.district, 0.62 * during(progress, 0.73, 0.775, 0.81, 0.85), { fill: colors.highlight });
-  paint(layers.city, 0.5 * during(progress, 0.73, 0.775, 0.81, 0.85), { fill: colors.border });
-  trace(layers.district, ramp(progress, 0.685, 0.775), 1 - ramp(progress, 0.82, 0.85), 1.8);
-  label('Hyderabad', { lat: 17.4, lng: 78.46 }, during(progress, 0.74, 0.775, 0.81, 0.835));
+  paint(layers.city, 0.62 * during(progress, 0.73, 0.775, 0.81, 0.85), { fill: colors.highlight });
+  trace(layers.city, ramp(progress, 0.685, 0.775), 1 - ramp(progress, 0.82, 0.85), 1.8);
 
   if (flat) {
     paint(layers.water, 1 - linear(kmAcross, 12, 18), { fill: colors.water });

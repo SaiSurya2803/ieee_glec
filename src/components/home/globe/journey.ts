@@ -81,9 +81,9 @@ function stopViews(campus: GeoPoint, { width, height }: Frame) {
   const world: Place = { lat: 20, lng: 38, radius: globe, y: 0.45 };
   const india: Place = { lat: 22, lng: 82.5, radius: across(4000, short), y: 0.41 };
   const telangana: Place = { lat: 17.9, lng: 79.25, radius: across(640, short), y: 0.41 };
-  const district: Place = { lat: 17.52, lng: 78.52, radius: across(84, short), y: 0.41 };
+  const city: Place = { lat: 17.52, lng: 78.55, radius: across(84, short), y: 0.41 };
   const college: Place = { ...campus, radius: across(1.7, short), y: 0.47 };
-  return { start, america, world, india, telangana, district, college };
+  return { start, america, world, india, telangana, city, college };
 }
 
 export function viewAt(progress: number, campus: GeoPoint, frame: Frame): View {
@@ -94,7 +94,7 @@ export function viewAt(progress: number, campus: GeoPoint, frame: Frame): View {
     [0.21, 0.42, views.world],
     [0.455, 0.54, views.india],
     [0.57, 0.655, views.telangana],
-    [0.685, 0.775, views.district],
+    [0.685, 0.775, views.city],
     [0.795, 0.9, views.college],
   ];
 

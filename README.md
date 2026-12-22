@@ -277,7 +277,7 @@ On screens 1024 px and wider the menu can be hidden, and from 1280 px the sectio
 | Map data | Source | Licence |
 | :--- | :--- | :--- |
 | Countries, with India's borders as India draws them, and Indian states | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
-| Telangana and its districts | [geoBoundaries](https://www.geoboundaries.org/), from Pathways Data (2021) | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Telangana and its districts | [geoBoundaries](https://www.geoboundaries.org/), from Pathways Data (2021). The Hyderabad area is two of them joined, Hyderabad and Medchal–Malkajgiri | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Roads, water, buildings and campus outline | [OpenStreetMap](https://www.openstreetmap.org/copyright), December 2026 | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
 
 Keep the credit line that shows on the map. The licence requires it.

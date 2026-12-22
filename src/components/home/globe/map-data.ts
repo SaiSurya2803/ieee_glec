@@ -7,7 +7,7 @@ import { toPoints, toShape, type Shape } from './sphere';
 /** The files in public/maps. README.md says where they come from and how they were made. */
 const FILES = {
   world: { url: '/maps/world.json', layers: ['land', 'borders', 'usa', 'india'] },
-  india: { url: '/maps/india.json', layers: ['states', 'state', 'lines', 'district', 'city'] },
+  india: { url: '/maps/india.json', layers: ['states', 'state', 'lines', 'city'] },
   campus: {
     url: '/maps/campus.json',
     layers: ['big', 'mid', 'small', 'water', 'buildings', 'grounds'],

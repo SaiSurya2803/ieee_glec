@@ -87,10 +87,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
     const frameElement = frameRef.current;
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
-    if (!stage || !frameElement || !canvas || !context) return;
-
-    const font = getComputedStyle(stage).fontFamily;
-    const phone = window.matchMedia('(max-width: 767px)').matches;
+    if (!stage || !frameElement || !canvas || !context) return;    const phone = window.matchMedia('(max-width: 767px)').matches;
     const routes = COUNTRIES.slice(0, phone ? LINES_PHONE : LINES_DESKTOP).map(routeTo);
     // India's own line, which is the one the journey follows.
     const home = routeTo({ name: 'India', lat: 22, lng: 79 });
@@ -119,7 +116,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
     const need = (file: MapFile) => {
       if (requested.has(file)) return;
       requested.add(file);
-      const near = { usa: NEW_YORK, india: { lat: 28, lng: 97 }, state: { lat: 19.9, lng: 78 }, district: { lat: 17.65, lng: 78.45 }, grounds: { lat: 17.523, lng: 78.364 } };
+      const near = { usa: NEW_YORK, india: { lat: 28, lng: 97 }, state: { lat: 19.9, lng: 78 }, city: { lat: 17.65, lng: 78.45 }, grounds: { lat: 17.523, lng: 78.364 } };
       loadMap(file, place, near, abort.signal)
         .then((loaded) => {
           Object.assign(layers, loaded);
@@ -171,7 +168,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
       const progress = still ? STILL_PROGRESS : progressRef.current;
       view = currentView(progress);
       drawMap({
-        context, pixelRatio, progress, view, layers, routes, countries, picked, font,
+        context, pixelRatio, progress, view, layers, routes, countries, picked,
         width: size.width,
         height: size.height,
         theme: themeRef.current,
