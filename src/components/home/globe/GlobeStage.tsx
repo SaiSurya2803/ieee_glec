@@ -3,6 +3,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import type { COBEOptions, Globe } from 'cobe';
 import { useTheme } from '@/components/providers/ThemeProvider';
+import { timeFirstFrames } from '../scene-support';
 import { watchScene } from '../scene-turn';
 import {
   JOURNEY_START,
@@ -24,9 +25,11 @@ export interface GlobeStageHandle {
 interface GlobeStageProps {
   ref?: Ref<GlobeStageHandle>;
   campus: GeoPoint;
-  /** Show the still image only, for reduced motion or when WebGL is missing. */
+  /** Show the still image only, for reduced motion, slow devices or when WebGL is missing. */
   still: boolean;
   onUnsupported: () => void;
+  /** The device drew the first frames too slowly. */
+  onSlow: () => void;
 }
 
 const PINS: Array<{ id: PinId; label: string }> = [
@@ -58,7 +61,7 @@ function afterFirstPaint(run: () => void): () => void {
   return () => window.cancelIdleCallback(id);
 }
 
-export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProps) {
+export function GlobeStage({ ref, campus, still, onUnsupported, onSlow }: GlobeStageProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const pinRefs = useRef<Partial<Record<PinId, HTMLDivElement | null>>>({});
   const progressRef = useRef(0);
@@ -118,6 +121,8 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
     let pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     let resized = false;
     let frameTimes: number[] = [];
+    let speedCheck: 'waiting' | 'running' | 'done' = 'waiting';
+    let cancelSpeedCheck = () => {};
 
     const state = () => {
       const progress = progressRef.current;
@@ -148,6 +153,16 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
       }
     };
 
+    /** Times the first frames once the globe is both built and on screen. */
+    const checkFirstFrames = () => {
+      if (!globe || !hasTurn || speedCheck !== 'waiting') return;
+      speedCheck = 'running';
+      cancelSpeedCheck = timeFirstFrames((slow) => {
+        speedCheck = 'done';
+        if (slow) onSlow();
+      });
+    };
+
     const draw = (now: number) => {
       frame = 0;
       if (!globe || !hasTurn || document.hidden || size === 0) {
@@ -158,7 +173,8 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
       const idle = progressRef.current <= JOURNEY_START;
       const elapsed = now - lastFrame;
       if (idle) {
-        if (elapsed < IDLE_FRAME_MS && !needsDraw) {
+        // Draw every frame during the speed check, or it would time empty ones.
+        if (elapsed < IDLE_FRAME_MS && !needsDraw && speedCheck !== 'running') {
           schedule();
           return;
         }
@@ -216,7 +232,13 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
     };
     const stopWatching = watchScene('globe', host, (active) => {
       hasTurn = active;
-      if (active) requestDraw();
+      if (active) {
+        requestDraw();
+        checkFirstFrames();
+      } else if (speedCheck === 'running') {
+        cancelSpeedCheck();
+        speedCheck = 'waiting';
+      }
     });
     const sizeObserver = new ResizeObserver(() => {
       size = host.clientWidth;
@@ -245,6 +267,7 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
         if (canvas.parentElement === host) return;
         globe = created;
         requestDraw();
+        checkFirstFrames();
         setReady(true);
       } catch {
         // The still image stays in place, and the captions still follow the scroll.
@@ -254,6 +277,7 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
     return () => {
       cancelled = true;
       cancelLoad();
+      cancelSpeedCheck();
       if (frame) window.cancelAnimationFrame(frame);
       requestDrawRef.current = () => {};
       stopWatching();
@@ -265,7 +289,7 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
       host.replaceChildren();
       setReady(false);
     };
-  }, [lat, lng, still, rebuilds, onUnsupported]);
+  }, [lat, lng, still, rebuilds, onUnsupported, onSlow]);
 
   const marked = stillPins(campus);
 

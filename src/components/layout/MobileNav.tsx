@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
@@ -56,10 +56,9 @@ export function MobileNav() {
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
-  useEffect(() => {
-    closeDrawer();
-    // Only a route change should close it, not a new closeDrawer.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Close at once on a new page, because the page wipe fades the open drawer out itself.
+  useLayoutEffect(() => {
+    dialogRef.current?.close();
   }, [pathname]);
 
   useEffect(() => {
@@ -94,7 +93,7 @@ export function MobileNav() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-40 h-[var(--header-h)] border-b transition-colors duration-300 lg:hidden ${
+        className={`site-header fixed inset-x-0 top-0 z-40 h-[var(--header-h)] border-b transition-colors duration-300 lg:hidden ${
           scrolled
             ? 'border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur-md'
             : 'border-transparent bg-transparent'

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Mail } from 'lucide-react';
@@ -8,6 +8,7 @@ import type { Society } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { StatValue } from '@/components/ui/StatValue';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,7 +28,8 @@ export function SocietiesExperience({ societies }: { societies: Society[] }) {
     [societies],
   );
 
-  useEffect(() => {
+  // A layout effect, so that nothing shows for a moment before its reveal hides it.
+  useLayoutEffect(() => {
     if (reducedMotion || !rootRef.current) return;
     const ctx = gsap.context(() => {
       rootRef.current!.querySelectorAll<HTMLElement>('.society-reveal').forEach((el) => {
@@ -62,9 +64,9 @@ export function SocietiesExperience({ societies }: { societies: Society[] }) {
       >
         <div className="container-page has-side-rail">
           <p className="font-meta text-[var(--accent-text)] uppercase">01 / Technical Chapters</p>
-          <h1 className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.2vw,7rem)] uppercase text-[var(--ink)]">
+          <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.2vw,7rem)] uppercase text-[var(--ink)]">
             Four chapters, one branch.
-          </h1>
+          </PageTitle>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--dim)] md:text-lg">
             [PLACEHOLDER] Scroll through each IEEE Technical Society and Affinity Group active at IEEE x GLEC to meet chapter chairs, weekly sessions, and focus areas.
           </p>

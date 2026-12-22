@@ -91,6 +91,13 @@ Add `draft: true` to the frontmatter to hide an unfinished article from the live
 - **One scene at a time:** `src/components/home/scene-turn.ts` lets only the globe or the letters render, whichever fills more of the screen.
 - **Original prototype:** `reference/falling-letters-demo.html`. The site does not use it.
 
+## Motion and Fallbacks
+
+- **Still home page:** the globe and the 3D letters become a picture and plain text when the visitor prefers reduced motion, WebGL is missing, the device reports 4 or fewer cores and 4 GB of memory or less, or the first frames run below 20 a second. The rules are in `src/components/home/scene-support.ts` and `scene-support-script.ts`. A slow device is remembered until the tab closes.
+- **Page wipe:** `src/app/template.tsx` starts it, and `pageWipe` in `src/app/globals.css` sets its look and speed. The browser's back and forward buttons skip it.
+- **Page titles:** use `<PageTitle>` (`src/components/ui/PageTitle.tsx`) for the `<h1>` of every new page.
+- **Reduced motion** also switches off the wipe, the title animation and smooth scrolling. To try it in Chrome: DevTools > Rendering > Emulate CSS media feature prefers-reduced-motion.
+
 ## Events and Photo Galleries
 
 Every entry in `content/events.json` gets its own page at `/events/<id>`. Keep an `id` the same once its link has been shared.

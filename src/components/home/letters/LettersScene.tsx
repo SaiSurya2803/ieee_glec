@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useLayoutEffect, useMemo, useState, type Ref } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, useFont } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
@@ -10,6 +10,7 @@ import { layoutWord } from './layout';
 import { Letters, type LettersHandle } from './Letters';
 import { Particles } from './Particles';
 import { Platform } from './Platform';
+import { timeFirstFrames } from '../scene-support';
 import { COLORS, GRAVITY, PARTICLES_DESKTOP, PARTICLES_MOBILE } from './tuning';
 
 export interface LettersSceneProps {
@@ -18,10 +19,11 @@ export interface LettersSceneProps {
   theme: Theme;
   /** Runs the physics and renders every frame. Otherwise it holds the last picture. */
   active: boolean;
-  reducedMotion: boolean;
   /** A new value stands the letters back up. */
   round: number;
   onReady: () => void;
+  /** The device drew the first frames too slowly. */
+  onSlow: () => void;
 }
 
 const FIELD_OF_VIEW = 35;
@@ -36,9 +38,9 @@ function railWidth(): number {
   return Number.parseFloat(space) || 0;
 }
 
-type StageProps = Omit<LettersSceneProps, 'round'> & { small: boolean };
+type StageProps = Omit<LettersSceneProps, 'round' | 'onSlow'> & { small: boolean };
 
-function Stage({ lettersRef, fontUrl, theme, active, reducedMotion, small, onReady }: StageProps) {
+function Stage({ lettersRef, fontUrl, theme, active, small, onReady }: StageProps) {
   const font = useFont(fontUrl);
   const word = useMemo(() => layoutWord(font), [font]);
   const camera = useThree((state) => state.camera);
@@ -97,18 +99,26 @@ function Stage({ lettersRef, fontUrl, theme, active, reducedMotion, small, onRea
         color={colors.particle}
         opacity={colors.particleOpacity}
         size={0.045 * Math.sqrt(distance / NEAREST_CAMERA)}
-        drifting={!reducedMotion}
       />
     </>
   );
 }
 
-export default function LettersScene({ round, ...stage }: LettersSceneProps) {
+export default function LettersScene({ round, onSlow, ...stage }: LettersSceneProps) {
   const { active } = stage;
+  const timed = useRef(false);
   const [small] = useState(
     () => window.matchMedia('(max-width: 767px), (hover: none)').matches,
   );
   const [maxPixelRatio, setMaxPixelRatio] = useState(2);
+
+  useEffect(() => {
+    if (!active || timed.current) return;
+    return timeFirstFrames((slow) => {
+      timed.current = true;
+      if (slow) onSlow();
+    });
+  }, [active, onSlow]);
 
   return (
     <Canvas

@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, Pause } from 'lucide-react';
 import type { SiteConfig } from '@/lib/types';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
+import { PageTitle } from '@/components/ui/PageTitle';
+import { rememberSlowDevice, turnOffScenes, useSceneOff } from '../scene-support';
 import { GlobeStage, type GlobeStageHandle } from './GlobeStage';
 import { JOURNEY_END, JOURNEY_START, stopAt } from './journey';
 
@@ -39,39 +41,32 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const { reducedMotion, scrollTo, stopScroll } = useLenisScroll();
 
-  const [webglMissing, setWebglMissing] = useState(false);
+  const globeOff = useSceneOff('globe');
   const [started, setStarted] = useState(false);
   const [stop, setStop] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
-  const still = reducedMotion || webglMissing;
+  const still = reducedMotion || globeOff;
   const campus = useMemo(
     () => ({ lat: site.campusLat, lng: site.campusLng }),
     [site.campusLat, site.campusLng],
   );
   const stops = site.journey.stops;
   const lastStop = stops.length - 1;
-  const handleUnsupported = useCallback(() => setWebglMissing(true), []);
+  const handleUnsupported = useCallback(() => turnOffScenes('globe', 'letters'), []);
+  const handleSlow = useCallback(() => {
+    rememberSlowDevice();
+    const travelling = (triggerRef.current?.progress ?? 0) > JOURNEY_START;
+    // Swapping the pinned globe for the short still page would throw a travelling visitor
+    // several screens down, so leave the globe running for them.
+    if (travelling) turnOffScenes('letters');
+    else turnOffScenes('globe', 'letters');
+  }, []);
 
-  // The title rises into place once, on load.
-  useEffect(() => {
-    if (reducedMotion) return;
-    const ctx = gsap.context(() => {
-      gsap.from('.hero-letter', {
-        yPercent: 112,
-        opacity: 0,
-        duration: 0.78,
-        ease: 'power3.out',
-        stagger: 0.042,
-        delay: 0.16,
-      });
-    }, titleRef);
-    return () => ctx.revert();
-  }, [reducedMotion]);
-
-  // Pin the section and let the scroll position drive everything in it.
-  useEffect(() => {
+  // Pin the section and let the scroll position drive everything in it. This runs before the
+  // home page's own layout effect, whose reveals need to know how long the pin is.
+  useLayoutEffect(() => {
     const pin = pinRef.current;
     if (!pin || still) return;
 
@@ -189,22 +184,9 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
       }
     >
       {still && eyebrow}
-      <h1
-        aria-label={site.name}
-        className="font-display flex whitespace-nowrap text-[length:var(--globe-title)] uppercase leading-[0.86] tracking-[-0.03em] text-[var(--ink)]"
-      >
-        {Array.from(site.name).map((character, index) => (
-          <span
-            key={`${character}-${index}`}
-            aria-hidden="true"
-            className="inline-block overflow-hidden py-[0.04em]"
-          >
-            <span className="hero-letter inline-block">
-              {character === ' ' ? '\u00A0' : character}
-            </span>
-          </span>
-        ))}
-      </h1>
+      <PageTitle className="font-display whitespace-nowrap text-[length:var(--globe-title)] uppercase leading-[0.86] tracking-[-0.03em] text-[var(--ink)]">
+        {site.name}
+      </PageTitle>
     </div>
   );
 
@@ -212,6 +194,7 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
     <section id="hero" aria-label="From New York to GLEC" className="relative">
       <div
         ref={pinRef}
+        data-live={still ? undefined : ''}
         className={`globe-hero relative flex flex-col overflow-x-clip pt-[var(--header-h)] ${
           still ? 'pb-20' : 'h-svh'
         }`}
@@ -229,6 +212,7 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
               campus={campus}
               still={still}
               onUnsupported={handleUnsupported}
+              onSlow={handleSlow}
             />
             {!still && title}
           </div>

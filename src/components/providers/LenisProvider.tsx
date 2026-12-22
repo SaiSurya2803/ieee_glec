@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useRef,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import { usePathname } from 'next/navigation';
@@ -40,18 +40,22 @@ const LenisContext = createContext<LenisContextValue>({
   reducedMotion: false,
 });
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+function subscribeToMotion(listener: () => void): () => void {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+}
+
 export function LenisProvider({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useSyncExternalStore(
+    subscribeToMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false,
+  );
   const pathname = usePathname();
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updatePreference = () => setReducedMotion(mq.matches);
-    updatePreference();
-    mq.addEventListener('change', updatePreference);
-    return () => mq.removeEventListener('change', updatePreference);
-  }, []);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -63,8 +67,10 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     const lenis = new Lenis({
       duration: 1.08,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: 1.5,
       smoothWheel: true,
+      // Fingers scroll the page natively, with the phone's own momentum. On touchscreens Lenis
+      // only runs scrollTo, such as the globe's automatic journey.
+      syncTouch: false,
     });
 
     lenisRef.current = lenis;
@@ -84,12 +90,8 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     };
   }, [reducedMotion]);
 
+  // The page template puts a new page at the top (src/app/template.tsx).
   useEffect(() => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true, force: true });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
     const timer = window.setTimeout(() => {
       ScrollTrigger.refresh();
     }, 120);

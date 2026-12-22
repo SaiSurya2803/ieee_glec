@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -19,12 +20,12 @@ export default function NotFound() {
         >
           404
         </p>
-        <h1
+        <PageTitle
           id="not-found-heading"
           className="font-display mt-6 text-[clamp(2.4rem,6vw,4.75rem)] uppercase text-[var(--ink)]"
         >
           Page not found
-        </h1>
+        </PageTitle>
         <p className="mt-4 max-w-md text-base leading-relaxed text-[var(--dim)]">
           This page doesn&apos;t exist or has moved. Use the menu, or start again from the home page.
         </p>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
 import type { ArticleSummary } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 const ARTICLES_RAIL: RailItem[] = [
   { id: 'articles-top', label: 'Index', sublabel: 'Search' },
@@ -42,9 +43,9 @@ export function ArticlesExplorer({ articles }: { articles: ArticleSummary[] }) {
       <section id="articles-top" className="py-16 md:py-24">
         <div className="container-page has-side-rail">
           <p className="font-meta text-[var(--accent-text)] uppercase">01 / Articles</p>
-          <h1 className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.2vw,7rem)] uppercase text-[var(--ink)]">
+          <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.2vw,7rem)] uppercase text-[var(--ink)]">
             Lab notes & write-ups.
-          </h1>
+          </PageTitle>
           <p className="mt-5 max-w-2xl text-base text-[var(--dim)] md:text-lg">
             [PLACEHOLDER] Technical essays, workshop retrospectives, and system notes authored by IEEE x GLEC members via MDX files in /content/articles.
           </p>

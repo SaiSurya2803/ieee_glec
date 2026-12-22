@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -41,7 +41,8 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const { reducedMotion } = useLenisScroll();
 
-  useEffect(() => {
+  // A layout effect, so that nothing shows for a moment before its reveal hides it.
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 

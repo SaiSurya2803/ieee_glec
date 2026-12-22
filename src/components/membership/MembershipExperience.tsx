@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
 import type { FaqItem, MembershipContent } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,7 +39,8 @@ export function MembershipExperience({
     ieeeId: '',
   });
 
-  useEffect(() => {
+  // A layout effect, so that nothing shows for a moment before its reveal hides it.
+  useLayoutEffect(() => {
     if (reducedMotion || !rootRef.current) return;
     const ctx = gsap.context(() => {
       rootRef.current!.querySelectorAll<HTMLElement>('.mem-reveal').forEach((el) => {
@@ -95,9 +97,9 @@ export function MembershipExperience({
       <section id="why-join" className="py-16 md:py-24">
         <div className="container-page has-side-rail">
           <p className="font-meta text-[var(--accent-text)] uppercase">01 / Membership</p>
-          <h1 className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.4vw,7.4rem)] uppercase text-[var(--ink)]">
+          <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.4vw,7.4rem)] uppercase text-[var(--ink)]">
             {data.headline}
-          </h1>
+          </PageTitle>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--dim)] md:text-xl">
             {data.intro}
           </p>

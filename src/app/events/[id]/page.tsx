@@ -8,6 +8,7 @@ import type { EventSociety } from '@/lib/types';
 import { ShareLinks } from '@/components/articles/ShareLinks';
 import { EventGallery } from '@/components/events/EventGallery';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 interface EventPageProps {
   params: Promise<{ id: string }>;
@@ -80,9 +81,9 @@ export default async function EventPage({ params }: EventPageProps) {
           <p className="mt-8 font-meta text-[11px] uppercase text-[var(--accent-text)]">
             {event.status} · {event.type}
           </p>
-          <h1 className="font-display mt-4 max-w-4xl text-[clamp(2.4rem,5.8vw,4.8rem)] uppercase leading-[0.92] text-[var(--ink)] [overflow-wrap:anywhere]">
+          <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(2.4rem,5.8vw,4.8rem)] uppercase leading-[0.92] text-[var(--ink)] [overflow-wrap:anywhere]">
             {event.title}
-          </h1>
+          </PageTitle>
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-[var(--dim)]">{event.summary}</p>
 
           <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">

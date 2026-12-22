@@ -4,6 +4,7 @@ import { Component, useCallback, useEffect, useRef, useState, type ReactNode } f
 import dynamic from 'next/dynamic';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 import { useTheme } from '@/components/providers/ThemeProvider';
+import { rememberSlowDevice, turnOffScenes, useSceneOff } from '../scene-support';
 import { watchScene } from '../scene-turn';
 import type { LettersHandle } from './Letters';
 import { WORD } from './tuning';
@@ -38,6 +39,9 @@ export function LettersSection() {
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const lettersOff = useSceneOff('letters');
+  /** Plain text in place of the 3D letters. */
+  const still = reducedMotion || lettersOff || failed;
   const [onStage, setOnStage] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [round, setRound] = useState(0);
@@ -45,7 +49,7 @@ export function LettersSection() {
   // Load the 3D code only when the visitor is about to reach it.
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || near) return;
+    if (!stage || near || still) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setNear(true);
@@ -54,13 +58,18 @@ export function LettersSection() {
     );
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [near]);
+  }, [near, still]);
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || !ready || failed) return;
+    if (!stage || !ready || still) return;
     return watchScene('letters', stage, setOnStage);
-  }, [ready, failed]);
+  }, [ready, still]);
+
+  // The scene has to load again if reduced motion is switched on and then off.
+  useEffect(() => {
+    if (still) setReady(false);
+  }, [still]);
 
   useEffect(() => {
     const onVisibilityChange = () => setTabHidden(document.hidden);
@@ -78,38 +87,54 @@ export function LettersSection() {
 
   const handleReady = useCallback(() => setReady(true), []);
   const handleFail = useCallback(() => setFailed(true), []);
+  const handleSlow = useCallback(() => {
+    rememberSlowDevice();
+    turnOffScenes('letters');
+  }, []);
 
   return (
     <section
       id="letters"
       aria-labelledby="letters-heading"
-      className="letters-section relative border-t border-[var(--line)]"
+      className={`letters-section relative border-t border-[var(--line)] ${
+        still ? 'letters-still dotted-stage container-page has-side-rail' : ''
+      }`}
     >
-      <h2 id="letters-heading" className={failed ? 'letters-fallback font-display' : 'sr-only'}>
-        {WORD}
-      </h2>
+      {still ? (
+        <div className="letters-still-frame">
+          <h2 id="letters-heading" className="letters-still-word font-display">
+            {WORD}
+          </h2>
+        </div>
+      ) : (
+        <h2 id="letters-heading" className="sr-only">
+          {WORD}
+        </h2>
+      )}
 
-      <div ref={stageRef} className="absolute inset-0 select-none [-webkit-touch-callout:none]">
-        {near && !failed && (
-          <div
-            className={`h-full w-full transition-opacity duration-500 ${ready ? '' : 'opacity-0'}`}
-          >
-            <SceneBoundary onFail={handleFail}>
-              <LettersScene
-                lettersRef={lettersRef}
-                fontUrl={process.env.LETTERS_FONT_URL ?? ''}
-                theme={theme}
-                active={onStage && !tabHidden}
-                reducedMotion={reducedMotion}
-                round={round}
-                onReady={handleReady}
-              />
-            </SceneBoundary>
-          </div>
-        )}
-      </div>
+      {!still && (
+        <div ref={stageRef} className="absolute inset-0 select-none [-webkit-touch-callout:none]">
+          {near && (
+            <div
+              className={`h-full w-full transition-opacity duration-500 ${ready ? '' : 'opacity-0'}`}
+            >
+              <SceneBoundary onFail={handleFail}>
+                <LettersScene
+                  lettersRef={lettersRef}
+                  fontUrl={process.env.LETTERS_FONT_URL ?? ''}
+                  theme={theme}
+                  active={onStage && !tabHidden}
+                  round={round}
+                  onReady={handleReady}
+                  onSlow={handleSlow}
+                />
+              </SceneBoundary>
+            </div>
+          )}
+        </div>
+      )}
 
-      {ready && !failed && (
+      {ready && !still && (
         <div className="container-page pointer-events-none absolute inset-x-0 bottom-0 pb-14 xl:pb-6">
           <p className="text-[15px] text-[var(--dim)]">
             <span className="[@media(hover:none)]:hidden">

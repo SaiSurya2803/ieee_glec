@@ -10,6 +10,7 @@ import {
 } from '@/lib/content';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { ShareLinks } from '@/components/articles/ShareLinks';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 export function generateStaticParams() {
   return getAllArticleSlugs().map((slug) => ({ slug }));
@@ -81,9 +82,9 @@ export default async function ArticleDetailPage({
               <span>{article.readingTime}</span>
             </div>
 
-            <h1 className="font-display mt-4 text-[clamp(2.4rem,5.8vw,4.8rem)] uppercase leading-[0.92] text-[var(--ink)]">
+            <PageTitle className="font-display mt-4 text-[clamp(2.4rem,5.8vw,4.8rem)] uppercase leading-[0.92] text-[var(--ink)]">
               {article.title}
-            </h1>
+            </PageTitle>
 
             <p className="mt-5 text-lg leading-relaxed text-[var(--dim)]">{article.excerpt}</p>
 

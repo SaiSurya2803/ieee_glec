@@ -217,11 +217,46 @@ body {
   }
 }
 
-.letters-fallback {
+/* Plain text in place of the 3D letters */
+.letters-section.letters-still {
   display: grid;
-  height: 100%;
-  place-items: center;
-  font-size: clamp(3rem, 12vw, 8.75rem);
+  align-items: center;
+  height: auto;
+  min-height: 0;
+  padding-block: clamp(5rem, 14vw, 11rem);
+}
+
+.letters-still-frame {
+  container-type: inline-size;
+}
+
+.letters-still-word {
+  font-size: min(23cqw, 17rem);
+  text-align: center;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .letters-still-word {
+  color: var(--accent);
+}
+
+/* The server sends the moving globe. Where it will be swapped for the still one, hide it until
+   then, or for 3 seconds at most. */
+:root[data-scenes="static"] .globe-hero[data-live] {
+  animation: waitForStill 0s 3s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe-hero[data-live] {
+    animation: waitForStill 0s 3s both;
+  }
+}
+
+@keyframes waitForStill {
+  from {
+    visibility: hidden;
+  }
 }
 
 /* The first frame of the globe, shown until WebGL is ready and when it is not available */
@@ -269,17 +304,90 @@ body {
   transform-origin: left;
 }
 
-@keyframes routeFadeIn {
+/* Page titles, letter by letter. The padding gives accents and commas room inside the mask. */
+.title-word {
+  display: inline-block;
+  overflow: hidden;
+  margin: -0.14em -0.05em;
+  padding: 0.14em 0.05em;
+  vertical-align: top;
+}
+
+.title-letter {
+  display: inline-block;
+  animation: titleLetterRise 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.12s + var(--letter-delay, 0ms));
+}
+
+@keyframes titleLetterRise {
   from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+    transform: translateY(125%);
   }
 }
 
-.route-enter {
-  animation: routeFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+/* Page wipe: the new page uncovers the old one from the left, behind a blue band */
+@keyframes pageWipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-wipe-out) {
+  animation: none;
+}
+
+::view-transition-group(.page-wipe-in) {
+  z-index: 1;
+  background-color: var(--accent);
+  animation: pageWipe 0.44s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+::view-transition-new(.page-wipe-in) {
+  background-color: var(--bg);
+  animation: pageWipe 0.44s cubic-bezier(0.65, 0, 0.35, 1) 0.03s both;
+}
+
+/* The mobile header stays put above the wipe, and an open drawer fades out over it */
+.site-header {
+  view-transition-name: site-header;
+}
+
+.nav-drawer[open] {
+  view-transition-name: nav-drawer;
+}
+
+::view-transition-group(site-header) {
+  z-index: 2;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-group(nav-drawer) {
+  z-index: 3;
+}
+
+::view-transition-old(nav-drawer) {
+  animation-duration: 0.2s;
+}
+
+/* Browsers without view transitions wipe the new page in over the background */
+@supports not (view-transition-class: page) {
+  .route-enter {
+    animation: pageWipe 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  }
 }
 
 @keyframes arrowNudge {
@@ -381,6 +489,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .route-enter,
+  .title-letter,
   .animate-arrow-nudge {
     animation: none !important;
   }
@@ -389,6 +498,11 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

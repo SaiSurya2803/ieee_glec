@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,6 +9,7 @@ import type { BranchEvent, EventStatus, EventType, SocietyCode } from '@/lib/typ
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 import { societyLabel } from './event-labels';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -100,7 +101,8 @@ export function EventsExperience({ events }: { events: BranchEvent[] }) {
     setType(null);
   };
 
-  useEffect(() => {
+  // A layout effect, so that nothing shows for a moment before its reveal hides it.
+  useLayoutEffect(() => {
     if (reducedMotion || !rootRef.current) return;
     const ctx = gsap.context(() => {
       rootRef.current!.querySelectorAll<HTMLElement>('.event-row-reveal').forEach((el) => {
@@ -241,9 +243,9 @@ export function EventsExperience({ events }: { events: BranchEvent[] }) {
       <section id="events-overview" className="py-16 md:py-24">
         <div className="container-page has-side-rail">
           <p className="font-meta text-[var(--accent-text)] uppercase">01 / Events Archive</p>
-          <h1 className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.2vw,7.2rem)] uppercase text-[var(--ink)]">
+          <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.2vw,7.2rem)] uppercase text-[var(--ink)]">
             Workshops, sprints & talks.
-          </h1>
+          </PageTitle>
           <p className="mt-5 max-w-2xl text-base text-[var(--dim)] md:text-lg">
             Open any event for its schedule, speakers and venue, plus registration beforehand and
             photos afterwards.

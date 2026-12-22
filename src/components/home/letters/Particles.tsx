@@ -9,8 +9,6 @@ interface ParticlesProps {
   color: string;
   opacity: number;
   size: number;
-  /** Off for reduced motion, which leaves the cloud hanging still. */
-  drifting: boolean;
 }
 
 const spread = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
@@ -28,12 +26,12 @@ function scatter(count: number): Float32Array {
   return positions;
 }
 
-export function Particles({ count, color, opacity, size, drifting }: ParticlesProps) {
+export function Particles({ count, color, opacity, size }: ParticlesProps) {
   const positions = useMemo(() => scatter(count), [count]);
   const time = useRef({ value: 0 });
 
   useFrame((_, delta) => {
-    if (drifting) time.current.value += Math.min(delta, 0.05);
+    time.current.value += Math.min(delta, 0.05);
   });
 
   // The graphics chip moves the points, so thousands of them cost the processor nothing.

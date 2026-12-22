@@ -4,6 +4,7 @@ import { getSiteConfig } from '@/lib/content';
 import { SITE_URL } from '@/lib/site-url';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LenisProvider } from '@/components/providers/LenisProvider';
+import { SCENE_SUPPORT_SCRIPT } from '@/components/home/scene-support-script';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MobileNav } from '@/components/layout/MobileNav';
 import { Footer } from '@/components/layout/Footer';
@@ -68,7 +69,7 @@ export default function RootLayout({
       className={`${archivo.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + SCENE_SUPPORT_SCRIPT }} />
       </head>
       <body className="flex min-h-svh flex-col pl-[var(--sidebar-w)]">
         <a

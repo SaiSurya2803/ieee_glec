@@ -10,6 +10,7 @@ import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { SocialGlyph } from '@/components/ui/SocialGlyph';
 import { StatValue } from '@/components/ui/StatValue';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -208,12 +209,12 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
       >
         <div className="container-page has-side-rail">
           <p className="font-meta text-[var(--accent-text)] uppercase">01 / About IEEE x GLEC</p>
-          <h1
+          <PageTitle
             id="mission-heading"
             className="font-display mt-4 max-w-4xl text-[clamp(3rem,8vw,7rem)] uppercase text-[var(--ink)]"
           >
             Students building open engineering culture.
-          </h1>
+          </PageTitle>
           <p className="mt-7 max-w-2xl text-base leading-relaxed text-[var(--dim)] md:text-xl">
             {site.missionBody}
           </p>
