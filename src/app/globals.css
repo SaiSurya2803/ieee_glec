@@ -20,6 +20,15 @@
   --gutter: clamp(16px, 2.2vw, 32px);
   --rail-space: 164px;
   --header-h: 60px;
+  --sidebar-w: 0px;
+}
+
+/* The sidebar replaces the mobile header on desktop */
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 0px;
+    --sidebar-w: 216px;
+  }
 }
 
 :root[data-theme="light"] {
@@ -56,7 +65,13 @@ html {
   background-color: var(--bg);
   color: var(--ink);
   scroll-behavior: auto;
+  scroll-padding-top: var(--header-h);
   overflow-x: clip;
+}
+
+:root[data-theme="light"] .theme-dark-only,
+:root:not([data-theme="light"]) .theme-light-only {
+  display: none;
 }
 
 html.lenis,
@@ -209,10 +224,76 @@ body {
   }
 }
 
-/* Respect desktop custom cursor gracefully */
-@media (pointer: fine) and (hover: hover) {
-  .has-custom-cursor {
-    cursor: auto;
+/* Mobile navigation drawer. The dialog itself is the dimmed area outside the panel. */
+.nav-drawer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background-color: var(--backdrop);
+  color: var(--ink);
+}
+
+.nav-drawer::backdrop {
+  background: transparent;
+}
+
+.nav-drawer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(84vw, 320px);
+  height: 100%;
+  padding: 0.625rem 0 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--line);
+  background-color: var(--bg);
+}
+
+.nav-drawer[open] {
+  animation: drawerFadeIn 0.2s ease-out;
+}
+
+.nav-drawer[open] .nav-drawer-panel {
+  animation: drawerSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-drawer[data-closing] {
+  animation: drawerFadeOut 0.2s ease-in forwards;
+}
+
+.nav-drawer[data-closing] .nav-drawer-panel {
+  animation: drawerSlideOut 0.2s ease-in forwards;
+}
+
+@keyframes drawerFadeIn {
+  from {
+    background-color: transparent;
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drawerFadeOut {
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes drawerSlideOut {
+  to {
+    transform: translateX(-100%);
   }
 }
 
@@ -239,7 +320,7 @@ body {
   letter-spacing: -0.02em;
   margin-top: 2.75rem;
   margin-bottom: 1rem;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 32px;
 }
 
 .mdx-body h3 {
@@ -331,7 +412,8 @@ body {
   padding-right: var(--gutter);
 }
 
-@media (min-width: 1024px) {
+/* The section rail needs room beside the sidebar, so it starts at 1280px */
+@media (min-width: 1280px) {
   .has-side-rail {
     padding-right: calc(var(--gutter) + var(--rail-space));
   }

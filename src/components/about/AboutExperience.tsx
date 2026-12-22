@@ -185,7 +185,7 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
       }
       const el = document.getElementById(id);
       if (el) {
-        scrollTo(el, { offset: -64, duration: 0.9 });
+        scrollTo(el, { duration: 0.9 });
       }
     },
     [isDesktopPin, members, scrollTo],
@@ -264,7 +264,7 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
                   key={member.id}
                   id={`member-${member.id}`}
                   aria-hidden={!isActive}
-                  className="pointer-events-none absolute inset-x-[var(--gutter)] top-[calc(var(--header-h)+28px)] bottom-10 grid grid-cols-12 items-center gap-10 lg:right-[calc(var(--gutter)+var(--rail-space))]"
+                  className="pointer-events-none absolute inset-x-[var(--gutter)] top-[calc(var(--header-h)+28px)] bottom-10 grid grid-cols-12 items-center gap-10 xl:right-[calc(var(--gutter)+var(--rail-space))]"
                   style={{
                     opacity: isActive ? 1 : 0,
                     transform: isActive

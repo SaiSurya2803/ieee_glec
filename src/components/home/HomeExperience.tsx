@@ -239,7 +239,7 @@ export function HomeExperience({ site }: { site: SiteConfig }) {
             <div className="hero-meta-in mt-8 flex flex-wrap items-center justify-center gap-4">
               <button
                 type="button"
-                onClick={() => scrollTo('#branch', { offset: -64, duration: 1.0 })}
+                onClick={() => scrollTo('#branch', { duration: 1.0 })}
                 className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--pill-bg)] px-6 py-3 text-sm font-semibold text-[var(--pill-ink)] transition-transform duration-300 hover:scale-[1.03]"
               >
                 <span>Start exploring</span>

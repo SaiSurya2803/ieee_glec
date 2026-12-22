@@ -79,6 +79,13 @@ Add `draft: true` to the frontmatter to hide an unfinished article from the live
 
 ## Swapping the Official IEEE Logo & Placeholder Images
 
+### Club Logo
+
+The logo beside the menu is a placeholder. Replace both files, keeping the names:
+
+- `public/brand/club-logo-dark.svg`: shown on the dark theme, so use light artwork
+- `public/brand/club-logo-light.svg`: shown on the light theme, so use dark artwork
+
 ### IEEE Logo
 
 The repository ships with an unaltered copy of the official IEEE logo vector sourced from Wikimedia Commons (`File:IEEE_logo.svg`) at:

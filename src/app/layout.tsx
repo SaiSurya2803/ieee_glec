@@ -4,9 +4,9 @@ import { getSiteConfig } from '@/lib/content';
 import { SITE_URL } from '@/lib/site-url';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LenisProvider } from '@/components/providers/LenisProvider';
-import { TopBar } from '@/components/layout/TopBar';
+import { Sidebar } from '@/components/layout/Sidebar';
+import { MobileNav } from '@/components/layout/MobileNav';
 import { Footer } from '@/components/layout/Footer';
-import { CustomCursor } from '@/components/layout/CustomCursor';
 import './globals.css';
 
 const archivo = Archivo({
@@ -70,7 +70,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="has-custom-cursor flex min-h-svh flex-col">
+      <body className="flex min-h-svh flex-col pl-[var(--sidebar-w)]">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:font-meta focus:text-white"
@@ -79,12 +79,12 @@ export default function RootLayout({
         </a>
         <ThemeProvider>
           <LenisProvider>
-            <TopBar site={site} />
+            <Sidebar />
+            <MobileNav />
             <main id="main-content" className="flex-1">
               {children}
             </main>
             <Footer site={site} />
-            <CustomCursor />
           </LenisProvider>
         </ThemeProvider>
       </body>

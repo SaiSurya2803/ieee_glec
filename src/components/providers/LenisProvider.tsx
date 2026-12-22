@@ -17,12 +17,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 interface LenisContextValue {
-  scrollTo: (target: string | number | HTMLElement, options?: { offset?: number; duration?: number }) => void;
+  /** Elements land below the mobile header, using scroll-padding-top from globals.css. */
+  scrollTo: (target: string | number | HTMLElement, options?: { duration?: number }) => void;
+  /** Stops the page scrolling behind an overlay. Returns a function that undoes it. */
+  lockScroll: () => () => void;
   reducedMotion: boolean;
 }
 
 const LenisContext = createContext<LenisContextValue>({
   scrollTo: () => {},
+  lockScroll: () => () => {},
   reducedMotion: false,
 });
 
@@ -72,7 +76,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
+      lenisRef.current.scrollTo(0, { immediate: true, force: true });
     } else {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -85,11 +89,10 @@ export function LenisProvider({ children }: { children: ReactNode }) {
   const scrollTo = useCallback(
     (
       target: string | number | HTMLElement,
-      options?: { offset?: number; duration?: number },
+      options?: { duration?: number },
     ) => {
       if (lenisRef.current && !reducedMotion) {
         lenisRef.current.scrollTo(target, {
-          offset: options?.offset ?? 0,
           duration: options?.duration ?? 1.0,
         });
         return;
@@ -103,16 +106,24 @@ export function LenisProvider({ children }: { children: ReactNode }) {
         typeof target === 'string'
           ? document.querySelector<HTMLElement>(target)
           : target;
-      if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY + (options?.offset ?? 0);
-        window.scrollTo({ top: y, behavior: 'auto' });
-      }
+      el?.scrollIntoView({ block: 'start', behavior: 'auto' });
     },
     [reducedMotion],
   );
 
+  const lockScroll = useCallback(() => {
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    lenisRef.current?.stop();
+    return () => {
+      root.style.overflow = previous;
+      lenisRef.current?.start();
+    };
+  }, []);
+
   return (
-    <LenisContext.Provider value={{ scrollTo, reducedMotion }}>
+    <LenisContext.Provider value={{ scrollTo, lockScroll, reducedMotion }}>
       {children}
     </LenisContext.Provider>
   );

@@ -90,21 +90,21 @@ export function ProgressRail({
     }
     const target = document.getElementById(id);
     if (target) {
-      scrollTo(target, { offset: -72, duration: 0.95 });
+      scrollTo(target, { duration: 0.95 });
     }
   };
 
   return (
     <>
-      {/* Mobile ultra-slim hairline progress bar + compact scene indicator */}
-      <div className="pointer-events-none fixed inset-x-0 top-[var(--header-h)] z-30 h-[2px] bg-transparent lg:hidden">
+      {/* Below 1280px: ultra-slim hairline progress bar + compact scene indicator */}
+      <div className="pointer-events-none fixed left-[var(--sidebar-w)] right-0 top-[var(--header-h)] z-30 h-[2px] bg-transparent xl:hidden">
         <div
           className="h-full origin-left bg-[var(--accent)] transition-transform duration-150"
           style={{ transform: `scaleX(${scrollPct})` }}
         />
       </div>
       {activeItem && (
-        <div className="pointer-events-none fixed right-4 bottom-4 z-30 rounded-full border border-[var(--line)] bg-[var(--bg)]/85 px-3 py-1 font-meta text-[11px] text-[var(--ink)] backdrop-blur-md lg:hidden">
+        <div className="pointer-events-none fixed right-4 bottom-4 z-30 rounded-full border border-[var(--line)] bg-[var(--bg)]/85 px-3 py-1 font-meta text-[11px] text-[var(--ink)] backdrop-blur-md xl:hidden">
           <span className="text-[var(--accent-text)] tabular-nums">
             {String(activeIdx + 1).padStart(2, '0')}
           </span>
@@ -113,10 +113,10 @@ export function ProgressRail({
         </div>
       )}
 
-      {/* Desktop vertical numbered side progress rail */}
+      {/* 1280px and wider: vertical numbered side progress rail */}
       <aside
         aria-label={ariaLabel}
-        className="fixed right-[var(--gutter)] top-1/2 z-30 hidden w-[148px] -translate-y-1/2 flex-col lg:flex"
+        className="fixed right-[var(--gutter)] top-1/2 z-30 hidden w-[148px] -translate-y-1/2 flex-col xl:flex"
       >
         <div className="relative pl-4">
           {/* Hairline background track */}

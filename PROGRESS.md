@@ -3,7 +3,7 @@
 See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full brief.
 
 - [x] Part 1: Data and content structure
-- [ ] Part 2: Sidebar navigation, logo, footer
+- [x] Part 2: Sidebar navigation, logo, footer
 - [ ] Part 3: Event pages and photo gallery
 - [ ] Part 4: Globe journey hero
 - [ ] Part 5: 3D falling letters

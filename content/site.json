@@ -35,24 +35,14 @@
   ],
   "socials": [
     {
-      "label": "Email",
-      "href": "mailto:ieee.glec@example.edu",
-      "platform": "email"
+      "label": "Instagram",
+      "href": "https://www.instagram.com/",
+      "platform": "instagram"
     },
     {
       "label": "LinkedIn",
       "href": "https://www.linkedin.com/",
       "platform": "linkedin"
-    },
-    {
-      "label": "GitHub",
-      "href": "https://github.com/",
-      "platform": "github"
-    },
-    {
-      "label": "Instagram",
-      "href": "https://www.instagram.com/",
-      "platform": "instagram"
     }
   ],
   "footerNote": "[PLACEHOLDER] IEEE Student Branch at GLEC. Sample data marked [PLACEHOLDER] can be edited in /content."
