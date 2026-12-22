@@ -38,7 +38,7 @@
   --sidebar-open-w: 232px;
 }
 
-/* The sidebar replaces the mobile header on desktop */
+/* The sidebar replaces the mobile header on laptops */
 @media (min-width: 1024px) {
   :root {
     --header-h: 0px;
@@ -47,6 +47,15 @@
 
   :root[data-menu="off"] {
     --sidebar-w: 64px;
+  }
+}
+
+/* Desktop screens have a top bar instead of the sidebar */
+@media (min-width: 112.5rem) {
+  :root,
+  :root[data-menu="off"] {
+    --header-h: 84px;
+    --sidebar-w: 0px;
   }
 }
 
@@ -140,6 +149,12 @@
   --pill-ink: #f3f3f0;
   --backdrop: rgba(12, 12, 13, 0.48);
   --stage-dot: rgba(12, 12, 13, 0.15);
+}
+
+@theme {
+  /* 1800px. Desktop screens, which have a top bar in place of the side menu. The same width is in
+     a media query at the top of this file. */
+  --breakpoint-desk: 112.5rem;
 }
 
 @theme inline {

@@ -48,7 +48,7 @@ function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, room, active, sm
   const invalidate = useThree((state) => state.invalidate);
   const colors = COLORS[theme];
 
-  const { distance, middle } = useMemo(() => fitCamera(word, height, room), [word, height, room]);
+  const { distance, middle, waveShift } = useMemo(() => fitCamera(word, height, room), [word, height, room]);
 
   useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
@@ -111,6 +111,7 @@ function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, room, active, sm
         demo={active}
       />
       <Particles
+        shift={waveShift}
         count={small ? PARTICLES_MOBILE : PARTICLES_DESKTOP}
         color={colors.particle}
         opacity={colors.particleOpacity}

@@ -5,6 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
 interface ParticlesProps {
+  /** Up or down, in scene units. */
+  shift: number;
   count: number;
   color: string;
   opacity: number;
@@ -28,7 +30,7 @@ function scatter(count: number): Float32Array {
   return positions;
 }
 
-export function Particles({ count, color, opacity, size }: ParticlesProps) {
+export function Particles({ shift, count, color, opacity, size }: ParticlesProps) {
   const positions = useMemo(() => scatter(count), [count]);
   const time = useRef({ value: 0 });
 
@@ -48,7 +50,7 @@ export function Particles({ count, color, opacity, size }: ParticlesProps) {
   };
 
   return (
-    <points frustumCulled={false}>
+    <points position-y={shift} frustumCulled={false}>
       <bufferGeometry key={count}>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>

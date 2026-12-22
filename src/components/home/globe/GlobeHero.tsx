@@ -277,7 +277,8 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
       style={{ height: `${100 + JOURNEY_SCREENS * 100}svh` }}
     >
       <div className="sticky top-0 h-dvh overflow-hidden">
-        {stage}
+        {/* Below the top bar on desktop screens, or it would hide the top of the world */}
+        <div className="absolute inset-0 desk:top-[var(--header-h)]">{stage}</div>
 
         {/* Keeps the section list readable over the map */}
         <div className="rail-scrim absolute inset-y-0 right-0 w-[calc(var(--rail-space)*1.6)]" />

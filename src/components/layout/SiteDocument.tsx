@@ -7,6 +7,7 @@ import { LenisProvider } from '@/components/providers/LenisProvider';
 import { SCENE_SUPPORT_SCRIPT } from '@/components/home/scene-support-script';
 import { SIDE_BARS_SCRIPT } from './side-bars-script';
 import { Sidebar } from './Sidebar';
+import { TopBar } from './TopBar';
 import { MobileNav } from './MobileNav';
 import { Footer } from './Footer';
 import '@/app/globals.css';
@@ -51,6 +52,7 @@ export function SiteDocument({ children }: { children: ReactNode }) {
         </a>
         <ThemeProvider>
           <LenisProvider>
+            <TopBar />
             <Sidebar />
             <MobileNav />
             <main id="main-content" className="flex-1">

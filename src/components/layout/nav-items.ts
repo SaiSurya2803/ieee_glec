@@ -1,4 +1,4 @@
-/** Site pages in menu order. Used by the sidebar, mobile drawer and footer. */
+/** Site pages in menu order. Used by the top bar, sidebar, mobile drawer and footer. */
 export const NAV_ITEMS = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },

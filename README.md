@@ -260,9 +260,17 @@ To replace it with your official branch-issued asset from the [IEEE Brand Experi
 1. Overwrite `public/brand/ieee-logo.svg` with your official SVG file (keep clear space intact).
 2. Reload the page — the Open Graph image, which shows when a link to the site is shared, reads `/public/brand/ieee-logo.svg`.
 
-## Side Bars
+## Menu and Side Bars
 
-On screens 1024 px and wider the menu can be hidden, and from 1280 px the section list can too. The browser remembers both. `src/components/layout/side-bars.ts` holds the state, and the widths and the movement are at the top of `src/app/globals.css`. Lay out new parts with `--sidebar-w`, `--rail-space` or the class `has-side-rail`, and they will follow the bars.
+The menu depends on the width of the window:
+
+- **Under 1024 px (phones, tablets):** a slim bar with a button that opens a drawer (`MobileNav.tsx`)
+- **1024 to 1799 px (laptops):** a side bar on the left, which can be hidden (`Sidebar.tsx`)
+- **1800 px and wider (desktops):** a bar across the top (`TopBar.tsx`)
+
+To move the last step, change 112.5rem in both places in `src/app/globals.css` (`--breakpoint-desk` and the media query at the top). All three take their pages from `src/components/layout/nav-items.ts`.
+
+From 1280 px the section list on the right can be hidden too. The browser remembers both. `src/components/layout/side-bars.ts` holds the state, and the widths and the movement are at the top of `src/app/globals.css`. Lay out new parts with `--sidebar-w`, `--rail-space` or the class `has-side-rail`, and they will follow the bars.
 
 ## Home Page
 

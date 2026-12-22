@@ -3,11 +3,11 @@ import { MenuToggle } from './MenuToggle';
 import { NavLinks } from './NavLinks';
 import { ThemeToggle } from './ThemeToggle';
 
-/** Desktop navigation, 1024px and wider. Smaller screens use MobileNav. */
+/** Laptop navigation, from 1024px. Smaller screens use MobileNav, and desktops TopBar. */
 export function Sidebar() {
   return (
     <>
-      <header className="site-sidebar fixed inset-y-0 left-0 z-40 hidden w-[var(--sidebar-w)] overflow-hidden lg:block">
+      <header className="site-sidebar fixed inset-y-0 left-0 z-40 hidden w-[var(--sidebar-w)] overflow-hidden lg:block desk:hidden">
         <div className="sidebar-mark absolute left-0 top-6 w-16 text-center">
           <ClubLogo variant="mark" />
         </div>
