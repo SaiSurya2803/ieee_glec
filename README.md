@@ -1,6 +1,6 @@
 # IEEE x GLEC — Student Branch Website
 
-A scroll-driven, editorial Next.js website for the **IEEE x GLEC** Student Branch, featuring an interactive particle-dot IEEE logo hero, smooth Lenis scrolling, GSAP ScrollTrigger scenes, a page and photo gallery for every event, light/dark modes, and editable JSON/MDX content under `/content`.
+A scroll-driven, editorial Next.js website for the **IEEE x GLEC** Student Branch, featuring a scroll-driven globe journey from New York to GLEC, smooth Lenis scrolling, GSAP ScrollTrigger scenes, a page and photo gallery for every event, light/dark modes, and editable JSON/MDX content under `/content`.
 
 ---
 
@@ -29,7 +29,7 @@ npm run start
 - **Framework:** Next.js (App Router) + TypeScript
 - **Styling:** Tailwind CSS v4 + CSS custom properties (`--bg`, `--ink`, `--accent`, Light/Dark toggle)
 - **Motion:** GSAP + ScrollTrigger + Lenis smooth scroll (`prefers-reduced-motion` supported)
-- **Hero Canvas:** HTML5 2D Canvas pixel-sampling `/public/brand/ieee-logo.svg` into interactive dots
+- **Hero globe:** `cobe` (WebGL, about 8 KB), pinned and driven by ScrollTrigger
 - **Typography:** `Archivo` (variable condensed display + grotesque body) & `JetBrains Mono`
 - **Content:** Typed JSON & MDX files under `/content`
 
@@ -41,7 +41,7 @@ Non-developers can update the entire site without touching React components. Eve
 
 | File | Controls |
 | :--- | :--- |
-| `content/site.json` | Branch name, tagline, mission copy, founded year, stats, campus address and coordinates (`campusLat`, `campusLng`), email, socials, footer credit |
+| `content/site.json` | Branch name, tagline, globe journey captions (`journey`), mission copy, founded year, stats, campus address and coordinates (`campusLat`, `campusLng`), email, socials, footer credit |
 | `content/members.json` | Executive committee members, each with a `tenure` such as `2025–26`. `/about` shows the latest tenure, sorted by `order`; keep earlier teams in the file |
 | `content/events.json` | Events: `date` (`YYYY-MM-DD`), `type`, `society` (`CS`, `CIS`, `RAS`, `WIE` or `All`), schedule, speakers, gallery (`src`, `alt`, `width`, `height`), and register URLs |
 | `content/societies.json` | The four societies (CS, CIS, RAS, WIE) on `/societies` |
@@ -77,6 +77,13 @@ Add `draft: true` to the frontmatter to hide an unfinished article from the live
 
 ---
 
+## Home Page Globe
+
+- **Words:** edit `journey` in `content/site.json`. Keep the four stops in the same order.
+- **Last stop:** set `campusLat` and `campusLng` in the same file to the exact campus position.
+- **Timing, views and country markers:** `src/components/home/globe/journey.ts`. Colours for each theme are in `palette.ts` beside it.
+- **Still images:** `public/images/globe/` holds the globe's first frame for each theme. It shows while the globe loads, and in its place for visitors who prefer reduced motion or have no WebGL. If you change the colours or the starting view, replace these too.
+
 ## Events and Photo Galleries
 
 Every entry in `content/events.json` gets its own page at `/events/<id>`. Keep an `id` the same once its link has been shared.
@@ -105,7 +112,7 @@ public/brand/ieee-logo.svg
 To replace it with your official branch-issued asset from the [IEEE Brand Experience](https://brand-experience.ieee.org/) portal:
 
 1. Overwrite `public/brand/ieee-logo.svg` with your official SVG file (keep clear space intact).
-2. Reload the page — both the Home particle-dot canvas and the Open Graph image automatically read `/public/brand/ieee-logo.svg`.
+2. Reload the page — the Home page and the Open Graph image automatically read `/public/brand/ieee-logo.svg`.
 
 ### Member Portraits, Event & Article Covers
 

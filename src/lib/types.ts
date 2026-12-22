@@ -14,11 +14,21 @@ export interface SiteStat {
   suffix: string;
 }
 
+/** The words on the home page globe. The four stops always come in this order. */
+export interface JourneyContent {
+  prompt: string;
+  stops: Array<{
+    place: string;
+    /** The large line. When empty, the place takes its position. */
+    caption: string;
+  }>;
+}
+
 export interface SiteConfig {
   name: string;
   shortName: string;
   tagline: string;
-  heroHint: string;
+  journey: JourneyContent;
   missionHeadline: string;
   missionBody: string;
   foundedYear: number;

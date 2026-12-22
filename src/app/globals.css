@@ -151,6 +151,62 @@ body {
   background-size: 16px 16px;
 }
 
+/* Home page globe */
+.globe-hero {
+  /* Height kept for the caption and buttons under the globe, which takes what is left */
+  --globe-text: 18rem;
+  --globe-size: clamp(
+    170px,
+    min(100vw - var(--sidebar-w) - 2 * var(--gutter), 100svh - var(--header-h) - var(--globe-text)),
+    760px
+  );
+  --globe-title: min(16vw, var(--globe-size) * 0.24);
+}
+
+.globe-hero-stage {
+  position: relative;
+  flex: none;
+  width: var(--globe-size);
+  height: var(--globe-size);
+}
+
+/* Room for the section label in the bottom corner, which the side rail replaces at 1280px */
+.globe-hero-layout {
+  padding-bottom: 3rem;
+}
+
+@media (min-width: 1280px) {
+  .globe-hero {
+    --globe-text: 15.5rem;
+  }
+
+  .globe-hero-layout {
+    padding-bottom: 0;
+  }
+}
+
+/* A phone held sideways has no room under the globe, so the text goes beside it */
+@media (max-height: 520px) and (orientation: landscape) {
+  .globe-hero {
+    --globe-size: min(45vw, 100svh - var(--header-h) - 1.5rem);
+    --globe-title: calc(var(--globe-size) * 0.19);
+  }
+
+  .globe-hero-layout {
+    flex-direction: row;
+    padding-bottom: 0;
+  }
+}
+
+/* The first frame of the globe, shown until WebGL is ready and when it is not available */
+.globe-still {
+  background: url("/images/globe/dark.webp") center / contain no-repeat;
+}
+
+:root[data-theme="light"] .globe-still {
+  background-image: url("/images/globe/light.webp");
+}
+
 /* Subtle perspective wireframe room lines matching reference aesthetic */
 .room-grid {
   background-image:

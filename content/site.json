@@ -2,7 +2,15 @@
   "name": "IEEE x GLEC",
   "shortName": "IEEE x GLEC",
   "tagline": "[PLACEHOLDER] Student Branch · Engineering, research, and community at GLEC.",
-  "heroHint": "Scroll down or swipe up ↓",
+  "journey": {
+    "prompt": "Start in New York",
+    "stops": [
+      { "place": "New York, USA", "caption": "IEEE began here" },
+      { "place": "Worldwide", "caption": "Now in 190+ countries" },
+      { "place": "India", "caption": "" },
+      { "place": "GLEC, Nizampet, Hyderabad", "caption": "IEEE x GLEC" }
+    ]
+  },
   "missionHeadline": "Advancing technology for humanity — starting on our campus.",
   "missionBody": "[PLACEHOLDER] IEEE x GLEC is a student-led technical chapter bringing together engineers, designers, and researchers across computing, computational intelligence, robotics, and inclusive STEM leadership. Replace this copy in /content/site.json with your official Student Branch mission statement.",
   "foundedYear": 2025,
