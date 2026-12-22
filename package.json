@@ -16,7 +16,10 @@
     "next": "^16.5.3",
     "next-mdx-remote": "^6.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-photo-album": "^3.6.2",
+    "sharp": "^0.35.6",
+    "yet-another-react-lightbox": "^3.33.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

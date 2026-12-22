@@ -1,6 +1,6 @@
 # IEEE x GLEC — Student Branch Website
 
-A scroll-driven, editorial Next.js website for the **IEEE x GLEC** Student Branch, featuring an interactive particle-dot IEEE logo hero, smooth Lenis scrolling, GSAP ScrollTrigger scenes, a slide-over event case viewer, light/dark modes, and editable JSON/MDX content under `/content`.
+A scroll-driven, editorial Next.js website for the **IEEE x GLEC** Student Branch, featuring an interactive particle-dot IEEE logo hero, smooth Lenis scrolling, GSAP ScrollTrigger scenes, a page and photo gallery for every event, light/dark modes, and editable JSON/MDX content under `/content`.
 
 ---
 
@@ -76,6 +76,14 @@ Write standard Markdown or MDX content here. `##` headings automatically populat
 Add `draft: true` to the frontmatter to hide an unfinished article from the live site. Drafts still show when you run `npm run dev`.
 
 ---
+
+## Events and Photo Galleries
+
+Every entry in `content/events.json` gets its own page at `/events/<id>`. Keep an `id` the same once its link has been shared.
+
+- **Poster:** `cover` is shown whole on the event page and is also the preview image when the link is shared. Use an SVG, PNG, JPG or WebP file from `public/`.
+- **Registration:** the button shows only while the event is upcoming.
+- **Gallery:** photos show only once the event is past. Each one needs its real `width` and `height` in pixels, because the grid uses them to fit the photos without cropping, and an `alt` describing the photo.
 
 ## Swapping the Official IEEE Logo & Placeholder Images
 

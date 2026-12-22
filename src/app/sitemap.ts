@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getAllArticleSlugs } from '@/lib/content';
+import { getAllArticleSlugs, getEvents } from '@/lib/content';
 import { SITE_URL } from '@/lib/site-url';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -15,10 +15,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(),
   }));
 
+  const eventRoutes = getEvents().map(({ id }) => ({
+    url: `${SITE_URL}/events/${id}`,
+    lastModified: new Date(),
+  }));
+
   const articleRoutes = getAllArticleSlugs().map((slug) => ({
     url: `${SITE_URL}/articles/${slug}`,
     lastModified: new Date(),
   }));
 
-  return [...staticRoutes, ...articleRoutes];
+  return [...staticRoutes, ...eventRoutes, ...articleRoutes];
 }

@@ -104,6 +104,10 @@ export function getEvents(): BranchEvent[] {
   return [...upcoming, ...past];
 }
 
+export function getEventById(id: string): BranchEvent | null {
+  return getEvents().find((event) => event.id === id) ?? null;
+}
+
 export function getSocieties(): Society[] {
   return readJson<Society[]>('societies.json');
 }

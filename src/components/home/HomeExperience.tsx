@@ -5,8 +5,9 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import type { SiteConfig } from '@/lib/types';
+import type { BranchEvent, SiteConfig } from '@/lib/types';
 import { DotLogoCanvas } from '@/components/canvas/DotLogoCanvas';
+import { societyLabel } from '@/components/events/event-labels';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { StatValue } from '@/components/ui/StatValue';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
@@ -16,6 +17,7 @@ gsap.registerPlugin(ScrollTrigger);
 const HOME_RAIL: RailItem[] = [
   { id: 'hero', label: 'Hero', sublabel: 'IEEE x GLEC' },
   { id: 'branch', label: 'Branch', sublabel: 'Mission' },
+  { id: 'next-events', label: 'Events', sublabel: 'Coming up' },
   { id: 'enter', label: 'Enter', sublabel: 'About →' },
 ];
 
@@ -27,7 +29,13 @@ const QUICK_LINKS = [
   { href: '/articles', num: '05', title: 'Articles', desc: 'Technical write-ups, lab logs & guides' },
 ];
 
-export function HomeExperience({ site }: { site: SiteConfig }) {
+interface HomeExperienceProps {
+  site: SiteConfig;
+  /** The next few upcoming events, soonest first. */
+  nextEvents: BranchEvent[];
+}
+
+export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const heroPinRef = useRef<HTMLElement | null>(null);
   const disperseRef = useRef<number>(0);
@@ -343,7 +351,71 @@ export function HomeExperience({ site }: { site: SiteConfig }) {
         </div>
       </section>
 
-      {/* SCENE 03 — Smooth Handoff into About */}
+      {/* SCENE 03 — Next upcoming events */}
+      <section
+        id="next-events"
+        aria-labelledby="next-events-heading"
+        className="border-t border-[var(--line)] py-24 md:py-32"
+      >
+        <div className="container-page has-side-rail">
+          <div className="home-reveal flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="font-meta text-[var(--accent-text)] uppercase">03 / Coming up</p>
+              <h2
+                id="next-events-heading"
+                className="font-display mt-3 text-[clamp(2.4rem,5.4vw,4.75rem)] uppercase text-[var(--ink)]"
+              >
+                Next events
+              </h2>
+            </div>
+            <Link
+              href="/events"
+              className="editorial-link font-meta text-[var(--ink)] transition-colors hover:text-[var(--accent-text)]"
+            >
+              <span>All events</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {nextEvents.length === 0 ? (
+            <p className="home-reveal mt-10 border border-dashed border-[var(--line)] p-10 text-center font-meta text-[var(--dim)]">
+              No upcoming events, stay tuned
+            </p>
+          ) : (
+            <ul className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {nextEvents.map((event) => (
+                <li key={event.id} className="home-reveal">
+                  <Link
+                    href={`/events/${event.id}`}
+                    className="group flex h-full flex-col border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent-text)]"
+                  >
+                    <img
+                      src={event.cover}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-video w-full border-b border-[var(--line)] object-cover"
+                    />
+                    <div className="flex flex-1 flex-col p-5">
+                      <p className="font-meta tabular-nums text-[var(--accent-text)]">
+                        <time dateTime={event.date}>{event.displayDate}</time>
+                      </p>
+                      <h3 className="font-display mt-2.5 text-2xl uppercase leading-[0.95] text-[var(--ink)] [overflow-wrap:anywhere]">
+                        {event.title}
+                      </h3>
+                      <p className="mt-auto pt-4 font-meta text-[11px] text-[var(--dim)]">
+                        <span className="uppercase">{event.type}</span> ·{' '}
+                        {societyLabel(event.society)}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {/* SCENE 04 — Smooth Handoff into About */}
       <section
         id="enter"
         aria-labelledby="enter-heading"
@@ -352,7 +424,7 @@ export function HomeExperience({ site }: { site: SiteConfig }) {
         <div className="container-page has-side-rail">
           <div className="home-reveal flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
             <div>
-              <p className="font-meta text-[var(--accent-text)] uppercase">03 / Continue</p>
+              <p className="font-meta text-[var(--accent-text)] uppercase">04 / Continue</p>
               <h2
                 id="enter-heading"
                 className="font-display mt-3 text-[clamp(2.8rem,7vw,6.2rem)] uppercase text-[var(--ink)]"

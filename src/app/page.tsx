@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getSiteConfig } from '@/lib/content';
+import { getEvents, getSiteConfig } from '@/lib/content';
 import { HomeExperience } from '@/components/home/HomeExperience';
 
 export function generateMetadata(): Metadata {
@@ -12,5 +12,8 @@ export function generateMetadata(): Metadata {
 
 export default function HomePage() {
   const site = getSiteConfig();
-  return <HomeExperience site={site} />;
+  const nextEvents = getEvents()
+    .filter((event) => event.status === 'upcoming')
+    .slice(0, 3);
+  return <HomeExperience site={site} nextEvents={nextEvents} />;
 }
