@@ -11,16 +11,18 @@ interface ParticlesProps {
   size: number;
 }
 
+const LAYERS = 8;
+
 const spread = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 
-/** Points in six thin wavy layers above and behind the letters. */
+/** Points in thin wavy layers, like a flag, that fill the space behind and above the letters. */
 function scatter(count: number): Float32Array {
   const positions = new Float32Array(count * 3);
   for (let index = 0; index < count; index += 1) {
-    const x = (Math.random() * 2 - 1) * 11;
-    const z = -3.2 + spread() * 2.6;
-    const layer = Math.floor(Math.random() * 6) * 0.17;
-    const y = 3.5 + layer + 0.45 * Math.sin(x * 0.5 + z * 0.8) + spread() * 0.06;
+    const x = (Math.random() * 2 - 1) * 17;
+    const z = -9 + spread() * 4;
+    const layer = Math.floor(Math.random() * LAYERS) * 0.3;
+    const y = 3.6 + layer + 1.1 * Math.sin(x * 0.32 + z * 0.3 + layer * 0.3) + spread() * 0.04;
     positions.set([x, y, z], index * 3);
   }
   return positions;

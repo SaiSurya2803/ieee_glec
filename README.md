@@ -285,8 +285,9 @@ Keep the credit line that shows on the map. The licence requires it.
 ### Home Page 3D Letters
 
 - **Club font:** convert the font with [facetype.js](https://gero3.github.io/facetype.js/) and save it as `public/fonts/club-font.typeface.json`. Then restart the dev server, or rebuild. Until that file exists, the letters use `placeholder-bold.typeface.json`, a [PLACEHOLDER] font (Helvetiker Bold, free to use).
-- **Interaction:** only holding and dragging moves a letter. A finger has to rest on it for a moment first, so that swiping still scrolls the page. Now and then one letter lifts by itself to show this, until the visitor has moved one. With the keyboard, two buttons appear on the Tab key: one tips the letters over and one stands them up again.
-- **Feel and colours:** gravity, how fast a letter leaves the hand, particle counts and theme colours are in `src/components/home/letters/tuning.ts`. The lamps that the silver reflects are in `silver.ts` beside it.
+- **Layout:** the letters stand along the front edge of a round disc, seen from a low angle. `camera-fit.ts` steps back until the word fits the space between the header, the hint and the section list.
+- **Interaction:** only holding and dragging moves a letter. A finger has to rest on it for a moment first, so that swiping still scrolls the page. Now and then one letter lifts by itself to show this, until the visitor has moved one. A letter that falls off the disc comes back to its place. With the keyboard, two buttons appear on the Tab key: one tips the letters over and one stands them up again.
+- **Feel and colours:** camera angle, curve, gravity, how fast a letter leaves the hand, particle counts and theme colours are in `src/components/home/letters/tuning.ts`. The lamps that the silver reflects are in `silver.ts` beside it.
 - **Place on the page:** the letters are the end of the globe's journey, inside `GlobeHero.tsx`. Their code loads once the page has stood still for 3 seconds, or else halfway through the journey. `load-scene.ts` does it in steps, so that the page does not freeze.
 - **Original prototype:** `reference/falling-letters-demo.html`. The site does not use it.
 

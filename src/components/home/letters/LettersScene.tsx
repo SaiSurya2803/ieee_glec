@@ -4,15 +4,16 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type R
 import { Canvas, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, useFont } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
-import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import type { Theme } from '@/components/providers/ThemeProvider';
+import { fitCamera, type Room } from './camera-fit';
 import { layoutWord } from './layout';
 import { Letters, type LettersHandle } from './Letters';
 import { Particles } from './Particles';
 import { Platform } from './Platform';
 import { makeReflections } from './silver';
 import { timeFirstFrames } from '../scene-support';
-import { COLORS, GRAVITY, PARTICLES_DESKTOP, PARTICLES_MOBILE } from './tuning';
+import { CAMERA_TILT, COLORS, FIELD_OF_VIEW, GRAVITY, PARTICLES_DESKTOP, PARTICLES_MOBILE } from './tuning';
 
 export interface LettersSceneProps {
   lettersRef: Ref<LettersHandle>;
@@ -22,8 +23,8 @@ export interface LettersSceneProps {
   ghostRef: RefObject<HTMLElement | null>;
   fontUrl: string;
   theme: Theme;
-  /** Width of the section list, which covers the right edge of wide screens. */
-  railWidth: number;
+  /** The part of the screen between the header, the hint and the section list. */
+  room: Room;
   /** Runs the physics and renders every frame. Otherwise it holds the last picture. */
   active: boolean;
   onReady: () => void;
@@ -31,14 +32,13 @@ export interface LettersSceneProps {
   onSlow: () => void;
 }
 
-const FIELD_OF_VIEW = 35;
-const LOOK_AT = new Vector3(0, 1.1, 0);
-const LOOK_FROM = new Vector3(0, 0.34, 1).normalize();
-const NEAREST_CAMERA = 13;
+const LOOK_FROM = new Vector3(0, Math.sin(CAMERA_TILT), Math.cos(CAMERA_TILT));
+/** The distance at which the particles have their normal size. */
+const USUAL_DISTANCE = 20;
 
 type StageProps = Omit<LettersSceneProps, 'onSlow'> & { small: boolean };
 
-function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, railWidth, active, small, onReady }: StageProps) {
+function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, room, active, small, onReady }: StageProps) {
   const font = useFont(fontUrl);
   const word = useMemo(() => layoutWord(font), [font]);
   const camera = useThree((state) => state.camera);
@@ -48,17 +48,17 @@ function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, railWidth, activ
   const invalidate = useThree((state) => state.invalidate);
   const colors = COLORS[theme];
 
-  // Step back until the whole word, in the middle of the screen, fits beside the section list.
-  const half = Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2));
-  const distance = Math.max(NEAREST_CAMERA, ((word.width / 2) * 1.18) / (half * ((width - railWidth * 1.7) / height)));
+  const { distance, middle } = useMemo(() => fitCamera(word, height, room), [word, height, room]);
 
   useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
-    camera.position.copy(LOOK_AT).addScaledVector(LOOK_FROM, distance);
-    camera.lookAt(LOOK_AT);
-    camera.updateProjectionMatrix();
+    camera.position.copy(LOOK_FROM).multiplyScalar(distance);
+    camera.lookAt(0, 0, 0);
+    // The camera looks at the middle of the disc. This moves it up or down the screen, and
+    // updates the projection too.
+    camera.setViewOffset(width, height, 0, height / 2 - middle, width, height);
     invalidate();
-  }, [camera, distance, width, height, invalidate]);
+  }, [camera, distance, middle, width, height, invalidate]);
 
   useLayoutEffect(() => {
     const { texture, dispose } = makeReflections(renderer);
@@ -94,7 +94,12 @@ function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, railWidth, activ
       </directionalLight>
       <directionalLight position={[6, 5, -7]} intensity={0.6} />
 
-      <Platform color={colors.platform} ringColor={colors.ring} />
+      <Platform
+        color={colors.platform}
+        sideColor={colors.side}
+        ringColor={colors.ring}
+        rimColor={colors.rim}
+      />
       <Letters
         ref={lettersRef}
         areaRef={areaRef}
@@ -109,7 +114,7 @@ function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, railWidth, activ
         count={small ? PARTICLES_MOBILE : PARTICLES_DESKTOP}
         color={colors.particle}
         opacity={colors.particleOpacity}
-        size={0.045 * Math.sqrt(distance / NEAREST_CAMERA)}
+        size={0.062 * Math.sqrt(distance / USUAL_DISTANCE)}
       />
     </>
   );

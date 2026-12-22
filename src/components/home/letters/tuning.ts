@@ -1,21 +1,30 @@
 /**
  * How the 3D letters look and feel. Distances are in scene units: a letter is 1.6 tall.
- * The sizes come from reference/falling-letters-demo.html.
  */
 
 export const WORD = 'IEEE GLEC';
 
 export const LETTER_HEIGHT = 1.6;
-export const LETTER_DEPTH = 0.544;
-export const LETTER_GAP = 0.256;
-export const WORD_GAP = 0.8;
-/** A wide font is made smaller so that the word still fits on the platform. */
-export const MAX_WORD_WIDTH = 13;
+export const LETTER_DEPTH = 0.7;
+export const LETTER_GAP = 0.3;
+export const WORD_GAP = 0.85;
+/** A wide font is made smaller so that the word still fits along the front of the disc. */
+export const MAX_WORD_WIDTH = 11;
 export const BEVEL_THICKNESS = 0.04;
 export const BEVEL_SIZE = 0.029;
 
-export const PLATFORM_RADIUS = 9.5;
-export const RING_RADII = [3.4, 6.2, 8.8];
+export const PLATFORM_RADIUS = 9;
+export const PLATFORM_THICKNESS = 0.7;
+export const RING_RADII = [3.2, 6.4];
+/** From the middle of the disc to the letters, which follow its front edge. */
+export const WORD_RADIUS = 8;
+/** How much the letters turn with the edge: 0 keeps them all facing forwards, 1 follows it fully. */
+export const TURN_SHARE = 0.45;
+
+/** The camera's angle of view in degrees. */
+export const FIELD_OF_VIEW = 35;
+/** How far the camera looks down, in radians. A small angle shows little of the disc's top. */
+export const CAMERA_TILT = 0.165;
 
 export const GRAVITY = -22;
 export const FRICTION = 0.6;
@@ -45,15 +54,17 @@ export const DEMO_FIRST_MS = 1400;
 export const DEMO_EVERY_MS = 12_000;
 export const DEMO_TIMES = 3;
 
-export const PARTICLES_DESKTOP = 4000;
-export const PARTICLES_MOBILE = 1800;
+export const PARTICLES_DESKTOP = 9000;
+export const PARTICLES_MOBILE = 4000;
 
 export const COLORS = {
   dark: {
     background: '#0d0f12',
     letter: '#eef1f4',
-    platform: '#17191d',
-    ring: '#3d434b',
+    platform: '#15171b',
+    side: '#2c3036',
+    ring: '#4a515a',
+    rim: '#aab3bd',
     particle: '#ffffff',
     particleOpacity: 0.85,
     ground: '#222428',
@@ -61,8 +72,10 @@ export const COLORS = {
   light: {
     background: '#eef1f4',
     letter: '#ccd2d9',
-    platform: '#dde3e9',
-    ring: '#9eaab7',
+    platform: '#cfd8e0',
+    side: '#aab6c2',
+    ring: '#8b98a6',
+    rim: '#ffffff',
     particle: '#00629b',
     particleOpacity: 0.6,
     ground: '#9aa4ae',

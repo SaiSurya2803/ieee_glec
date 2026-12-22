@@ -70,8 +70,11 @@ interface Hold {
   timer: number;
 }
 
-/** The hand stays this far inside the rim, or it would pull a held letter through. */
-const HAND_RADIUS = PLATFORM_RADIUS - 0.8;
+/** The hand stays above the disc, so that a held letter does too. */
+const HAND_RADIUS = PLATFORM_RADIUS - 0.4;
+/** A letter that falls off the disc comes back once it is this far down, from this high above its place. */
+const LOST_BELOW = -9;
+const RETURN_HEIGHT = 1.4;
 const HAND_MIN_HEIGHT = 0.2;
 const HAND_MAX_HEIGHT = 7;
 /** The most the demonstration lifts and tilts its letter. */
@@ -114,12 +117,14 @@ export function Letters({
   }, [active]);
 
   const putBack = useCallback(
-    (index: number) => {
+    (index: number, above = 0) => {
       const body = bodies.current[index];
       if (!body) return;
-      const [x, y, z] = word.letters[index].position;
-      body.setTranslation({ x, y, z }, true);
-      body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+      const { position, turn } = word.letters[index];
+      const [x, y, z] = position;
+      const upright = new Quaternion().setFromEuler(new Euler(0, turn, 0));
+      body.setTranslation({ x, y: y + above, z }, true);
+      body.setRotation({ x: upright.x, y: upright.y, z: upright.z, w: upright.w }, true);
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       body.setAngvel({ x: 0, y: 0, z: 0 }, true);
     },
@@ -336,9 +341,10 @@ export function Letters({
         endDemo();
         movedRef.current = true;
         const { x, y, z } = body.translation();
+        const { turn, half } = word.letters[index];
         body.applyImpulseAtPoint(
-          { x: 0, y: 0, z: -TIP_FORCE },
-          { x, y: y + word.letters[index].half[1] * 0.8, z },
+          { x: -Math.sin(turn) * TIP_FORCE, y: 0, z: -Math.cos(turn) * TIP_FORCE },
+          { x, y: y + half[1] * 0.8, z },
           true,
         );
       },
@@ -370,8 +376,9 @@ export function Letters({
       // Up, a short sway, and a drop back to exactly where it stood
       const share = smooth((time - 0.12) / 0.28) * (1 - clamp((time - 0.74) / 0.13, 0, 1) ** 2);
       const sway = Math.sin(demoRef.current * 3.4) * 0.1 * share;
-      const [x, y, z] = word.letters[DEMO_LETTER].position;
-      const lean = new Quaternion().setFromEuler(new Euler(0, 0, DEMO_TILT * share + sway));
+      const { position, turn } = word.letters[DEMO_LETTER];
+      const [x, y, z] = position;
+      const lean = new Quaternion().setFromEuler(new Euler(0, turn, DEMO_TILT * share + sway, 'YXZ'));
       body.setNextKinematicTranslation({ x: x + sway, y: y + DEMO_LIFT * share, z });
       body.setNextKinematicRotation({ x: lean.x, y: lean.y, z: lean.z, w: lean.w });
       if (time >= 1) endDemo();
@@ -379,7 +386,7 @@ export function Letters({
   });
 
   useAfterPhysicsStep(() => {
-    for (const body of bodies.current) {
+    for (const [index, body] of bodies.current.entries()) {
       if (!body || body.isSleeping() || !body.isDynamic()) continue;
 
       const speed = body.linvel();
@@ -395,14 +402,7 @@ export function Letters({
         body.setAngvel({ x: spin.x * slow, y: spin.y * slow, z: spin.z * slow }, true);
       }
 
-      // The rim stops every letter. This is the safety net if one is ever squeezed past it.
-      const at = body.translation();
-      const reach = Math.hypot(at.x, at.z);
-      if (reach > PLATFORM_RADIUS || at.y < -0.5) {
-        const pull = Math.min(1, (PLATFORM_RADIUS - 1.5) / Math.max(reach, 0.001));
-        body.setTranslation({ x: at.x * pull, y: Math.max(1.2, at.y), z: at.z * pull }, true);
-        body.setLinvel({ x: 0, y: 0, z: 0 }, true);
-      }
+      if (body.translation().y < LOST_BELOW) putBack(index, RETURN_HEIGHT);
     }
   });
 
@@ -427,7 +427,7 @@ export function Letters({
     }
   });
 
-  return word.letters.map(({ character, position, half, offset }, index) => (
+  return word.letters.map(({ character, position, turn, half, offset }, index) => (
     <RigidBody
       key={index}
       ref={(body) => {
@@ -435,6 +435,7 @@ export function Letters({
       }}
       colliders={false}
       position={position}
+      rotation={[0, turn, 0]}
       angularDamping={SPIN_DAMPING}
       ccd
     >

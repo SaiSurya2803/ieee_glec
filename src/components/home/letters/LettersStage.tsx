@@ -6,6 +6,7 @@ import { useTheme } from '@/components/providers/ThemeProvider';
 import { rememberSlowDevice, turnOffLetters, useLettersOff } from '../scene-support';
 import type { LettersHandle } from './Letters';
 import { WORD } from './tuning';
+import type { Room } from './camera-fit';
 import { loadScene } from './load-scene';
 
 const LettersScene = dynamic(loadScene, { ssr: false });
@@ -52,28 +53,31 @@ interface LettersStageProps {
 export function LettersStage({ load, shown, active }: LettersStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const ghostRef = useRef<HTMLDivElement | null>(null);
-  const railRef = useRef<HTMLDivElement | null>(null);
+  const roomRef = useRef<HTMLDivElement | null>(null);
   const lettersRef = useRef<LettersHandle | null>(null);
   const { theme } = useTheme();
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [inView, setInView] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
-  const [railWidth, setRailWidth] = useState(0);
+  const [room, setRoom] = useState<Room | null>(null);
   const still = useLettersOff() || failed;
 
   useEffect(() => {
     const stage = stageRef.current;
-    const rail = railRef.current;
-    if (!stage || !rail) return;
+    const roomElement = roomRef.current;
+    if (!stage || !roomElement) return;
     // The margin matters: a stage that only touches the edge of the screen would still count as seen.
     const viewObserver = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
       rootMargin: '-8px',
     });
     viewObserver.observe(stage);
-    // Follows the section list as it opens and closes.
-    const sizeObserver = new ResizeObserver(() => setRailWidth(rail.offsetWidth));
-    sizeObserver.observe(rail);
+    // Follows the window, and the section list as it opens and closes.
+    const sizeObserver = new ResizeObserver(() => {
+      const { offsetWidth, offsetHeight, offsetTop } = roomElement;
+      setRoom({ width: offsetWidth, top: offsetTop, bottom: offsetTop + offsetHeight });
+    });
+    sizeObserver.observe(roomElement);
     return () => {
       viewObserver.disconnect();
       sizeObserver.disconnect();
@@ -109,7 +113,7 @@ export function LettersStage({ load, shown, active }: LettersStageProps) {
 
   return (
     <div ref={stageRef} className="letters-stage absolute inset-0 select-none [-webkit-touch-callout:none]">
-      <div ref={railRef} className="absolute right-0 top-0 h-px w-[var(--rail-space)]" />
+      <div ref={roomRef} className="letters-room absolute inset-x-[var(--rail-space)] invisible" />
 
       {still ? (
         <div className="container-page flex h-full items-center pb-28">
@@ -120,7 +124,7 @@ export function LettersStage({ load, shown, active }: LettersStageProps) {
       ) : (
         <>
           <h2 className="sr-only">{WORD}</h2>
-          {load && (
+          {load && room && (
             <div
               className={`h-full w-full transition-opacity duration-500 ${ready ? '' : 'opacity-0'}`}
             >
@@ -131,7 +135,7 @@ export function LettersStage({ load, shown, active }: LettersStageProps) {
                   ghostRef={ghostRef}
                   fontUrl={process.env.LETTERS_FONT_URL ?? ''}
                   theme={theme}
-                  railWidth={railWidth}
+                  room={room}
                   active={active && inView && !tabHidden}
                   onReady={handleReady}
                   onSlow={handleSlow}
@@ -139,6 +143,8 @@ export function LettersStage({ load, shown, active }: LettersStageProps) {
               </SceneBoundary>
             </div>
           )}
+          {/* Keeps the section list readable over the edge of the disc */}
+          <div className="letters-scrim absolute inset-y-0 right-0 w-[var(--rail-space)]" />
           <div ref={ghostRef} className="letters-ghost" aria-hidden="true" />
         </>
       )}

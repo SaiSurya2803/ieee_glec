@@ -6,16 +6,20 @@ import {
   LETTER_GAP,
   LETTER_HEIGHT,
   MAX_WORD_WIDTH,
+  TURN_SHARE,
   WORD,
   WORD_GAP,
+  WORD_RADIUS,
 } from './tuning';
 
 type Font = ReturnType<typeof useFont>;
 
 export interface LetterLayout {
   character: string;
-  /** Middle of the letter, standing on the platform. */
+  /** Middle of the letter, standing on the disc. */
   position: [x: number, y: number, z: number];
+  /** How far it is turned to follow the edge, in radians. */
+  turn: number;
   /** Half the letter's size on each axis, for its box collider. */
   half: [x: number, y: number, z: number];
   /** Moves the font's own origin (bottom left, at the back) to the middle of the letter. */
@@ -26,6 +30,8 @@ export interface WordLayout {
   letters: LetterLayout[];
   fontSize: number;
   width: number;
+  /** From the middle of the disc to the letters. */
+  radius: number;
 }
 
 /** The outline's edges at font size 1. */
@@ -45,7 +51,7 @@ function measure(font: Font, character: string) {
   };
 }
 
-/** Places every letter on one line, centred, whatever font is loaded. */
+/** Places the letters along the front edge of the disc, centred, whatever font is loaded. */
 export function layoutWord(font: Font): WordLayout {
   const capital = measure(font, 'I');
   const tallSize = LETTER_HEIGHT / (capital.top - capital.bottom);
@@ -68,6 +74,7 @@ export function layoutWord(font: Font): WordLayout {
       letters.push({
         character,
         position: [x + width / 2, height / 2 + 0.002, 0],
+        turn: 0,
         half: [width / 2, height / 2, LETTER_DEPTH / 2 + BEVEL_THICKNESS],
         offset: [
           (-(box.left + box.right) / 2) * fontSize,
@@ -78,8 +85,15 @@ export function layoutWord(font: Font): WordLayout {
       x += width;
       previous = character;
     }
-    for (const letter of letters) letter.position[0] -= x / 2;
-    return { letters, fontSize, width: x };
+    // Centres the line, which so far runs from 0 to x, and moves each letter back to the edge.
+    for (const letter of letters) {
+      const across = letter.position[0] - x / 2;
+      const angle = Math.asin(across / WORD_RADIUS);
+      letter.turn = angle * TURN_SHARE;
+      letter.position[0] = across;
+      letter.position[2] = Math.cos(angle) * WORD_RADIUS;
+    }
+    return { letters, fontSize, width: x, radius: WORD_RADIUS };
   };
 
   const word = place(tallSize);

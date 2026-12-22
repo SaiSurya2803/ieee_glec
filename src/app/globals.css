@@ -298,17 +298,33 @@ body {
   pointer-events: none;
 }
 
-/* The letters' text sits above the button */
+/* The letters' text sits above the button, and the disc above the text */
+.letters-stage {
+  --hint-bottom: 9.25rem;
+}
+
 .letters-hint {
-  bottom: 9.25rem;
+  bottom: var(--hint-bottom);
+}
+
+.letters-room {
+  top: calc(var(--header-h) + 1rem);
+  bottom: calc(var(--hint-bottom) + 2.75rem);
 }
 
 .letters-stage {
-  background-color: #0d0f12;
+  --letters-bg: #0d0f12;
+  background-color: var(--letters-bg);
 }
 
 :root[data-theme="light"] .letters-stage {
-  background-color: #eef1f4;
+  --letters-bg: #eef1f4;
+}
+
+.letters-scrim {
+  background: linear-gradient(to left, var(--letters-bg) 70%, transparent);
+  opacity: 0.86;
+  pointer-events: none;
 }
 
 @media (min-width: 1280px) {
@@ -321,8 +337,8 @@ body {
     padding-bottom: 1.5rem;
   }
 
-  .letters-hint {
-    bottom: 7.5rem;
+  .letters-stage {
+    --hint-bottom: 7.5rem;
   }
 }
 
@@ -340,8 +356,8 @@ body {
     margin-top: 0.5rem;
   }
 
-  .letters-hint {
-    bottom: 5.75rem;
+  .letters-stage {
+    --hint-bottom: 5.75rem;
   }
 }
 
