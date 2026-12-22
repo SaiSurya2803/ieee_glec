@@ -235,7 +235,7 @@ GitHub decides, not the website. Anyone can open the sign-in page, but GitHub re
 
 ### Club Logo and Tab Icon
 
-The logo was traced from the club's own picture, with the letter shapes unchanged. The fine lines inside the petals are left out, because they blur at this size. On the dark theme the navy parts are off-white, and the other colours are a little brighter.
+The logo was traced from the club's own picture, with the letter shapes unchanged. The fine lines inside the petals are left out, because they blur at this size. The colours are the website's own black, off-white, grey and blues, in place of the navy and pink of the picture.
 
 To change it, replace these files and keep the names. Each one has a `-dark` version for the dark theme and a `-light` version for the light theme:
 
