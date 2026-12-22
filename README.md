@@ -31,29 +31,33 @@ npm run start
 - **Motion:** GSAP + ScrollTrigger + Lenis smooth scroll (`prefers-reduced-motion` supported)
 - **Hero globe:** `cobe` (WebGL, about 8 KB), pinned and driven by ScrollTrigger
 - **Typography:** `Archivo` (variable condensed display + grotesque body) & `JetBrains Mono`
-- **Content:** Typed JSON & MDX files under `/content`
+- **Content:** Typed JSON & MDX files under `/content`, edited by hand or in the admin panel ([Keystatic](https://keystatic.com/))
 
 ---
 
 ## Editing Content (`/content`)
 
-Non-developers can update the entire site without touching React components. Every sample entry is clearly labelled `[PLACEHOLDER]` so you can find and replace it easily.
+The easiest way is the admin panel: run `npm run dev` and open [http://localhost:3000/admin](http://localhost:3000/admin). It edits the files below on your computer. The guide for editors is [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md).
+
+Every sample entry is clearly labelled `[PLACEHOLDER]` so you can find and replace it easily.
 
 | File | Controls |
 | :--- | :--- |
 | `content/site.json` | Branch name, tagline, globe journey captions (`journey`), mission copy, founded year, stats, campus address and coordinates (`campusLat`, `campusLng`), email, socials, footer credit |
-| `content/members.json` | Executive committee members, each with a `tenure` such as `2025–26`. `/about` shows the latest tenure, sorted by `order`; keep earlier teams in the file |
-| `content/events.json` | Events: `date` (`YYYY-MM-DD`), `type`, `society` (`CS`, `CIS`, `RAS`, `WIE` or `All`), schedule, speakers, gallery (`src`, `alt`, `width`, `height`), and register URLs |
-| `content/societies.json` | The four societies (CS, CIS, RAS, WIE) on `/societies` |
-| `content/membership.json` | Benefits, comparison tiers, step-by-step onboarding timeline, and official IEEE join URL |
+| `content/members/*.json` | One file for each committee member, with a `tenure` such as `2025–26`. `/about` shows the latest tenure, sorted by `order`; keep the files of earlier teams |
+| `content/events/*.json` | One file for each event: `date` (`YYYY-MM-DD`), `type`, `society` (a file name from `content/societies`, or left out for all societies), poster, schedule, speakers, gallery and `registerUrl` |
+| `content/societies/*.json` | One file for each society on `/societies`, sorted by `order` |
+| `content/membership.json` | Benefits, comparison tiers, step-by-step onboarding timeline, and official IEEE join URL. Not in the admin panel |
 | `content/faqs.json` | FAQ questions and answers on `/membership` |
-| `content/articles/*.mdx` | Articles index & reader pages with frontmatter (`title`, `date`, `author`, `authorRole`, `cover`, `tags`, `excerpt`, optional `draft`) |
+| `content/articles/*.mdx` | Articles index & reader pages with frontmatter (`title`, `date`, `author`, `authorRole`, `cover`, `tags`, `excerpt`, `draft`) |
+
+If you edit the files by hand, keep to the fields in `keystatic.config.ts`. The panel refuses to open a file that has any other field. To add a field, change `keystatic.config.ts`, `src/lib/types.ts` and the component that shows it.
 
 Some values are worked out for you:
 
 - **Upcoming or past:** set by the event's `date`, using today's date in India. An event stays upcoming through its own day. Pages rebuild at most once a day, on a visit, so the live site can take a day or so to catch up.
 - **Years active:** counted from `foundedYear`.
-- **Unknown numbers:** leave a stat's `value` as `"[PLACEHOLDER]"` and the site shows a dash. Replace it with a plain number, without quotes, when you have it.
+- **Unknown numbers:** leave a stat as `"[PLACEHOLDER]"` and the site shows a dash. Replace it with a whole number in quotes, like `"120"`, when you have it.
 
 ### Adding a New Article
 
@@ -65,15 +69,18 @@ title: "My Article Title"
 date: "2027-01-15"
 author: "Your Name"
 authorRole: "Chapter Chair"
-cover: "/images/articles/article-01.svg"
+cover: "/images/articles/my-article/cover.jpg"
 tags: ["Systems", "IEEE"]
 excerpt: "One-line summary shown on the Articles index."
+draft: true
 ---
 
 Write standard Markdown or MDX content here. `##` headings automatically populate the reading-progress side rail.
 ```
 
-Add `draft: true` to the frontmatter to hide an unfinished article from the live site. Drafts still show when you run `npm run dev`.
+`draft: true` hides an unfinished article from the live site. Drafts still show when you run `npm run dev`. Set it to `false` to publish, and do not leave the line out: the panel treats a missing one as a draft, and hides the article at the next save.
+
+The panel keeps an entry's pictures in a folder named after its file, such as `public/images/articles/my-article/`. It cannot show or replace pictures stored elsewhere.
 
 ---
 
@@ -94,17 +101,17 @@ Add `draft: true` to the frontmatter to hide an unfinished article from the live
 ## Motion and Fallbacks
 
 - **Still home page:** the globe and the 3D letters become a picture and plain text when the visitor prefers reduced motion, WebGL is missing, the device reports 4 or fewer cores and 4 GB of memory or less, or the first frames run below 20 a second. The rules are in `src/components/home/scene-support.ts` and `scene-support-script.ts`. A slow device is remembered until the tab closes.
-- **Page wipe:** `src/app/template.tsx` starts it, and `pageWipe` in `src/app/globals.css` sets its look and speed. The browser's back and forward buttons skip it.
+- **Page wipe:** `src/app/(site)/template.tsx` starts it, and `pageWipe` in `src/app/globals.css` sets its look and speed. The browser's back and forward buttons skip it.
 - **Page titles:** use `<PageTitle>` (`src/components/ui/PageTitle.tsx`) for the `<h1>` of every new page.
 - **Reduced motion** also switches off the wipe, the title animation and smooth scrolling. To try it in Chrome: DevTools > Rendering > Emulate CSS media feature prefers-reduced-motion.
 
 ## Events and Photo Galleries
 
-Every entry in `content/events.json` gets its own page at `/events/<id>`. Keep an `id` the same once its link has been shared.
+Every file in `content/events` gets its own page at `/events/<file name>`. Keep the name the same once its link has been shared.
 
 - **Poster:** `cover` is shown whole on the event page and is also the preview image when the link is shared. Use an SVG, PNG, JPG or WebP file from `public/`.
-- **Registration:** the button shows only while the event is upcoming.
-- **Gallery:** photos show only once the event is past. Each one needs its real `width` and `height` in pixels, because the grid uses them to fit the photos without cropping, and an `alt` describing the photo.
+- **Registration:** the button shows only while the event is upcoming and has a `registerUrl`.
+- **Gallery:** photos show only once the event is past. Each one needs an `alt` describing it. The grid also needs the size of each photo, which `scripts/photo-sizes.mjs` measures before every `npm run build`.
 
 ## Swapping the Official IEEE Logo & Placeholder Images
 
@@ -130,13 +137,7 @@ To replace it with your official branch-issued asset from the [IEEE Brand Experi
 
 ### Member Portraits, Event & Article Covers
 
-Sample placeholder SVGs live under:
-
-- `public/images/members/member-01.svg` … `member-07.svg`
-- `public/images/events/event-01.svg` … `event-06.svg`
-- `public/images/articles/article-01.svg` … `article-03.svg`
-
-Replace them with `.jpg`, `.webp`, or `.png` images and update the matching paths in `/content/*.json` or MDX frontmatter.
+The sample SVGs are in `public/images/members`, `public/images/events` and `public/images/articles`, in one folder for each entry. Replace them in the admin panel, which saves the new picture and updates its path.
 
 ### Wiring the Membership Form
 
@@ -150,9 +151,59 @@ The value is read at build time, so redeploy after changing it. For local use, c
 
 ---
 
+## Admin Panel
+
+The panel is [Keystatic](https://keystatic.com/), a free tool that runs inside this site. `/admin` forwards to `/keystatic`, because Keystatic only works at that address. Its fields are in `keystatic.config.ts`.
+
+| Where | What it edits | Who can use it |
+| :--- | :--- | :--- |
+| `npm run dev` | The files on your computer. Commit and push them yourself | Anyone at this computer, without signing in. Other devices are refused |
+| Live site, once set up | The GitHub repository. Every save is a commit, and Vercel redeploys | GitHub accounts with write access to the repository |
+| Live site, not set up | Nothing. The page says that it is not set up | Nobody |
+
+### Setting It Up for the Live Site
+
+You need a GitHub account that can create a GitHub App. **The repository's owner** has to install the app in step 5.
+
+1. Copy `.env.example` to `.env.local`. Remove the `#` before `NEXT_PUBLIC_KEYSTATIC_GITHUB_REPO` and set it to the repository, as `owner/name`.
+2. Run `npm run dev`, open [http://127.0.0.1:3000/keystatic/setup](http://127.0.0.1:3000/keystatic/setup) and type the address of the live site under **Deployed App URL**. If the repository belongs to a GitHub organisation, fill that in too.
+3. Press **Create GitHub App** and confirm on GitHub. You come back to the panel, and four values are saved in a file called `.env`.
+4. Check that `.env` now holds the last four variables in the table below. Git ignores this file: never commit it or share it.
+5. The owner opens the app's page on GitHub, `https://github.com/apps/<app name>`, presses **Install**, chooses **Only select repositories** and picks this one.
+6. Restart `npm run dev`, open `/admin` and sign in. A save now makes a commit on GitHub.
+7. In Vercel, open **Settings → Environment Variables** and add all five variables for **Production**. Then redeploy, because the first one is read at build time.
+8. Open `/admin` on the live site, sign in and save a small change to test it.
+9. Put the `#` back in `.env.local` to edit the files on your computer again.
+
+| Variable | What it is |
+| :--- | :--- |
+| `NEXT_PUBLIC_KEYSTATIC_GITHUB_REPO` | The repository to edit, as `owner/name` |
+| `KEYSTATIC_GITHUB_CLIENT_ID` | Identifies the GitHub App |
+| `KEYSTATIC_GITHUB_CLIENT_SECRET` | **Secret.** The app's password |
+| `KEYSTATIC_SECRET` | **Secret.** Protects sign-ins. At least 32 characters |
+| `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | The app's name in its GitHub address |
+
+If GitHub says that the redirect address does not match, or the site's address changes, open the app's settings on GitHub and add this **Callback URL**: `https://<site address>/api/keystatic/github/oauth/callback`.
+
+### Choosing Who Can Edit
+
+GitHub decides, not the website. Anyone can open the sign-in page, but GitHub refuses changes from accounts without write access.
+
+- **Add an editor:** on GitHub, open the repository's **Settings → Collaborators** and invite their account.
+- **Remove an editor:** remove them on the same page.
+- Write access also covers the code, so give it only to people you trust with the whole site.
+- For an organisation's repository, give people the **Write** role.
+
+### Vercel Plan and Private Repositories
+
+Vercel's free Hobby plan can block a deployment from a **private** repository when the commit was made by someone other than the owner of the Vercel account. Saves in the panel are commits by the editor, so they could reach GitHub without appearing on the site. A public repository avoids this. If the repository has to be private, check Vercel's current rules before you add editors.
+
+---
+
 ## Deploying to Vercel
 
-1. Push the repository to GitHub, GitLab, or Bitbucket.
+1. Push the repository to GitHub.
 2. Import the project at [vercel.com/new](https://vercel.com/new).
 3. Vercel automatically detects Next.js (`npm run build`). Click **Deploy**.
 4. Add your custom domain in **Project Settings → Domains** and set `NEXT_PUBLIC_SITE_URL` to match.
+5. Set up the admin panel for the live site: see [Admin Panel](#admin-panel).

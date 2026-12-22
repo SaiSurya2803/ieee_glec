@@ -1,0 +1,27 @@
+{
+  "name": "[PLACEHOLDER] Meera Krishnan",
+  "role": "Vice Chair",
+  "tenure": "2025–26",
+  "order": 2,
+  "photo": "/images/members/vice-chair/photo.svg",
+  "department": "Electronics & Communication",
+  "year": "Final Year",
+  "bio": "[PLACEHOLDER] Coordinates chapter operations, industry partnerships, and student mentorship programs.",
+  "focus": [
+    "Embedded DSP",
+    "Mentorship",
+    "Event Operations"
+  ],
+  "links": [
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/",
+      "platform": "linkedin"
+    },
+    {
+      "label": "Email",
+      "href": "mailto:vicechair.glec@example.edu",
+      "platform": "email"
+    }
+  ]
+}

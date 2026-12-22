@@ -1,0 +1,27 @@
+{
+  "name": "[PLACEHOLDER] Diya Menon",
+  "role": "Design Lead",
+  "tenure": "2025–26",
+  "order": 6,
+  "photo": "/images/members/design-lead/photo.svg",
+  "department": "Human-Centered Engineering",
+  "year": "Second Year",
+  "bio": "[PLACEHOLDER] Shapes visual identity, editorial systems, and accessible web experiences for every chapter event.",
+  "focus": [
+    "Design Systems",
+    "Editorial Type",
+    "Accessibility"
+  ],
+  "links": [
+    {
+      "label": "Instagram",
+      "href": "https://www.instagram.com/",
+      "platform": "instagram"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/",
+      "platform": "linkedin"
+    }
+  ]
+}

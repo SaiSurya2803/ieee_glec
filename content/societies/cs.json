@@ -1,0 +1,35 @@
+{
+  "name": "Computer Society",
+  "acronym": "CS",
+  "category": "Technical Society",
+  "order": 1,
+  "tagline": "Systems, algorithms, open source, and human-centered software.",
+  "description": "[PLACEHOLDER] The IEEE Computer Society chapter at GLEC hosts engineering clinics, paper-reading circles, and full-stack build sprints focused on durable software fundamentals rather than fleeting hype.",
+  "chair": {
+    "name": "[PLACEHOLDER] Tanvi Kulkarni",
+    "role": "Chapter Chair"
+  },
+  "coordinators": [
+    {
+      "name": "[PLACEHOLDER] Dev Patel",
+      "role": "Systems Coordinator"
+    },
+    {
+      "name": "[PLACEHOLDER] Ishita Bose",
+      "role": "Open-Source Lead"
+    }
+  ],
+  "activities": [
+    "Bi-weekly systems & algorithms reading group",
+    "Annual 24-hour software hackathon track",
+    "Open-source maintainer onboarding nights",
+    "Mock technical interviews & code reviews"
+  ],
+  "meetingCadence": "[PLACEHOLDER] Alternate Thursdays · 16:30",
+  "contactEmail": "cs.glec@example.edu",
+  "url": "https://www.computer.org/",
+  "stats": {
+    "members": "92",
+    "eventsPerYear": "14"
+  }
+}

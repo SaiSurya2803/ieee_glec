@@ -1,0 +1,27 @@
+{
+  "name": "[PLACEHOLDER] Vikram Rao",
+  "role": "Technical Lead",
+  "tenure": "2025–26",
+  "order": 5,
+  "photo": "/images/members/technical-lead/photo.svg",
+  "department": "Computer Science & AI",
+  "year": "Third Year",
+  "bio": "[PLACEHOLDER] Curates hands-on workshops, hackathon problem statements, and open research reading groups.",
+  "focus": [
+    "Machine Learning",
+    "Robotics",
+    "Workshops"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/",
+      "platform": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/",
+      "platform": "linkedin"
+    }
+  ]
+}

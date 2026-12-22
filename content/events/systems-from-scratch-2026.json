@@ -1,0 +1,42 @@
+{
+  "title": "[PLACEHOLDER] Web Systems & Performance Clinic",
+  "date": "2026-08-29",
+  "time": "11:00 – 15:00",
+  "venue": "[PLACEHOLDER] CS Lab 102",
+  "type": "workshop",
+  "society": "cs",
+  "cover": "/images/events/systems-from-scratch-2026/cover.svg",
+  "coverAlt": "[PLACEHOLDER] Poster for Web Systems & Performance Clinic",
+  "summary": "[PLACEHOLDER] Profiling Core Web Vitals, layout thrashing, and bundle budgets on real student portfolio projects.",
+  "description": [
+    "[PLACEHOLDER] Attendees brought live sites for a hands-on audit using Lighthouse, DevTools Flamegraphs, and modern Next.js image optimization.",
+    "[PLACEHOLDER] Every team shipped measurable improvements in LCP and CLS before the session wrapped."
+  ],
+  "schedule": [
+    {
+      "time": "11:00",
+      "title": "Rendering Pipeline Recap"
+    },
+    {
+      "time": "12:15",
+      "title": "Live Site Audits"
+    },
+    {
+      "time": "14:00",
+      "title": "Optimization Sprint & Before/After"
+    }
+  ],
+  "speakers": [
+    {
+      "name": "[PLACEHOLDER] Kabir Verma",
+      "role": "Webmaster, IEEE x GLEC"
+    }
+  ],
+  "gallery": [
+    {
+      "src": "/images/events/systems-from-scratch-2026/gallery/0/src.svg",
+      "alt": "[PLACEHOLDER] Web Systems & Performance Clinic, photo 1 of 1"
+    }
+  ],
+  "registerUrl": "https://www.ieee.org/"
+}

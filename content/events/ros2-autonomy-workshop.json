@@ -1,0 +1,53 @@
+{
+  "title": "[PLACEHOLDER] Hands-On ROS 2 & Sensor Fusion Lab",
+  "date": "2027-01-23",
+  "time": "10:00 – 16:00",
+  "venue": "[PLACEHOLDER] Robotics Lab 204",
+  "type": "workshop",
+  "society": "ras",
+  "cover": "/images/events/ros2-autonomy-workshop/cover.svg",
+  "coverAlt": "[PLACEHOLDER] Poster for Hands-On ROS 2 & Sensor Fusion Lab",
+  "summary": "[PLACEHOLDER] Full-day practical lab moving from ROS 2 nodes and topics to simulated LiDAR SLAM and path planning.",
+  "description": [
+    "[PLACEHOLDER] Participants will build a clean pub/sub pipeline in ROS 2, fuse IMU and odometry signals, and visualize autonomous navigation inside Gazebo.",
+    "[PLACEHOLDER] Laptops with Ubuntu 22.04 or a prepared Docker image are recommended; setup guides will be shared three days prior."
+  ],
+  "schedule": [
+    {
+      "time": "10:00",
+      "title": "ROS 2 Graph Fundamentals",
+      "detail": "Nodes, topics, services, and QoS profiles."
+    },
+    {
+      "time": "12:30",
+      "title": "Lunch Break"
+    },
+    {
+      "time": "13:30",
+      "title": "SLAM & Nav2 Walkthrough",
+      "detail": "Mapping an indoor corridor in simulation."
+    },
+    {
+      "time": "15:30",
+      "title": "Open Q&A & Demo Track"
+    }
+  ],
+  "speakers": [
+    {
+      "name": "[PLACEHOLDER] Siddharth Rao",
+      "role": "Robotics Chapter Chair"
+    }
+  ],
+  "gallery": [
+    {
+      "src": "/images/events/ros2-autonomy-workshop/gallery/0/src.svg",
+      "alt": "[PLACEHOLDER] Hands-On ROS 2 & Sensor Fusion Lab, photo 1 of 2"
+    },
+    {
+      "src": "/images/events/ros2-autonomy-workshop/gallery/1/src.svg",
+      "alt": "[PLACEHOLDER] Hands-On ROS 2 & Sensor Fusion Lab, photo 2 of 2"
+    }
+  ],
+  "registerUrl": "https://www.ieee.org/",
+  "seats": "45 seats · Individual"
+}

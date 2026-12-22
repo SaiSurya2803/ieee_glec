@@ -65,8 +65,8 @@ export interface TeamByTenure {
   members: Member[];
 }
 
-export type SocietyCode = 'CS' | 'CIS' | 'RAS' | 'WIE';
-export type EventSociety = SocietyCode | 'All';
+/** A society's acronym, or 'All' when every society runs the event together. */
+export type EventSociety = string;
 
 export type EventType = 'workshop' | 'hackathon' | 'talk' | 'competition';
 export type EventStatus = 'upcoming' | 'past';
@@ -82,38 +82,37 @@ export interface EventSpeaker {
   role: string;
 }
 
-export interface GalleryImage {
+export interface GalleryPhoto {
   src: string;
   alt: string;
+}
+
+export interface GalleryImage extends GalleryPhoto {
   width: number;
   height: number;
 }
 
-/** An event as written in content/events.json. */
-export interface BranchEventEntry {
+export interface BranchEvent {
   id: string;
   title: string;
-  year: number;
-  /** YYYY-MM-DD. Decides whether the event is upcoming or past. */
+  /** YYYY-MM-DD. The next three are worked out from it. */
   date: string;
+  year: number;
   displayDate: string;
+  status: EventStatus;
   time: string;
   venue: string;
   type: EventType;
   society: EventSociety;
   cover: string;
+  coverAlt: string;
   summary: string;
   description: string[];
   schedule: EventScheduleItem[];
   speakers: EventSpeaker[];
-  gallery: GalleryImage[];
-  registerUrl: string;
+  gallery: GalleryPhoto[];
+  registerUrl?: string;
   seats?: string;
-}
-
-/** An event with its status computed from `date`. */
-export interface BranchEvent extends BranchEventEntry {
-  status: EventStatus;
 }
 
 export interface SocietyCoordinator {
@@ -123,7 +122,8 @@ export interface SocietyCoordinator {
 
 export interface Society {
   id: string;
-  acronym: SocietyCode;
+  order: number;
+  acronym: string;
   name: string;
   category: 'Technical Society' | 'Affinity Group';
   tagline: string;

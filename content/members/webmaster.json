@@ -1,0 +1,27 @@
+{
+  "name": "[PLACEHOLDER] Kabir Verma",
+  "role": "Webmaster",
+  "tenure": "2025–26",
+  "order": 7,
+  "photo": "/images/members/webmaster/photo.svg",
+  "department": "Computer Science & Engineering",
+  "year": "Second Year",
+  "bio": "[PLACEHOLDER] Maintains the branch website, event registration tooling, and open-source starter kits.",
+  "focus": [
+    "Next.js",
+    "Web Performance",
+    "Tooling"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/",
+      "platform": "github"
+    },
+    {
+      "label": "Email",
+      "href": "mailto:web.glec@example.edu",
+      "platform": "email"
+    }
+  ]
+}

@@ -1,18 +1,20 @@
-[
-  {
-    "question": "Do I need prior coding or hardware experience to join?",
-    "answer": "[PLACEHOLDER] No. First-year students from every engineering branch are welcome. Most workshops assume zero prior setup and walk through tooling from scratch."
-  },
-  {
-    "question": "Can I join non-CS chapters like RAS or CIS if I study Computer Science?",
-    "answer": "[PLACEHOLDER] Yes. Chapter participation is open across departments — interdisciplinary teams are encouraged on every branch project."
-  },
-  {
-    "question": "How often does the branch meet during the semester?",
-    "answer": "[PLACEHOLDER] Individual chapters meet weekly or bi-weekly, with branch-wide talks and hackathons scheduled once or twice per month outside exam weeks."
-  },
-  {
-    "question": "Can I attend an event before buying an official IEEE membership?",
-    "answer": "[PLACEHOLDER] Selected open talks and orientation nights are open to all campus students. Official membership unlocks discounted fees, hardware checkouts, and officer roles."
-  }
-]
+{
+  "items": [
+    {
+      "question": "Do I need prior coding or hardware experience to join?",
+      "answer": "[PLACEHOLDER] No. First-year students from every engineering branch are welcome. Most workshops assume zero prior setup and walk through tooling from scratch."
+    },
+    {
+      "question": "Can I join non-CS chapters like RAS or CIS if I study Computer Science?",
+      "answer": "[PLACEHOLDER] Yes. Chapter participation is open across departments — interdisciplinary teams are encouraged on every branch project."
+    },
+    {
+      "question": "How often does the branch meet during the semester?",
+      "answer": "[PLACEHOLDER] Individual chapters meet weekly or bi-weekly, with branch-wide talks and hackathons scheduled once or twice per month outside exam weeks."
+    },
+    {
+      "question": "Can I attend an event before buying an official IEEE membership?",
+      "answer": "[PLACEHOLDER] Selected open talks and orientation nights are open to all campus students. Official membership unlocks discounted fees, hardware checkouts, and officer roles."
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
-import type { BranchEvent, EventStatus, EventType, SocietyCode } from '@/lib/types';
+import type { BranchEvent, EventStatus, EventType } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 import { societyLabel } from './event-labels';
@@ -13,7 +13,6 @@ import { PageTitle } from '@/components/ui/PageTitle';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SOCIETIES: SocietyCode[] = ['CS', 'CIS', 'RAS', 'WIE'];
 const EVENT_TYPES: EventType[] = ['workshop', 'hackathon', 'talk', 'competition'];
 
 const EVENTS_RAIL: RailItem[] = [
@@ -65,11 +64,17 @@ function FilterGroup<T extends string | number>({
   );
 }
 
-export function EventsExperience({ events }: { events: BranchEvent[] }) {
+interface EventsExperienceProps {
+  events: BranchEvent[];
+  /** Acronyms, for the filter. */
+  societies: string[];
+}
+
+export function EventsExperience({ events, societies }: EventsExperienceProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const { reducedMotion } = useLenisScroll();
 
-  const [society, setSociety] = useState<SocietyCode | null>(null);
+  const [society, setSociety] = useState<string | null>(null);
   const [year, setYear] = useState<number | null>(null);
   const [type, setType] = useState<EventType | null>(null);
   const [hoveredEvent, setHoveredEvent] = useState<{
@@ -254,7 +259,7 @@ export function EventsExperience({ events }: { events: BranchEvent[] }) {
           <div className="mt-10 flex flex-col gap-4 border-t border-[var(--line)] pt-7">
             <FilterGroup
               label="Society"
-              options={SOCIETIES}
+              options={societies}
               selected={society}
               onSelect={setSociety}
             />

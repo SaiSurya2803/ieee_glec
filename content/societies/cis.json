@@ -1,0 +1,34 @@
+{
+  "name": "Computational Intelligence Society",
+  "acronym": "CIS",
+  "category": "Technical Society",
+  "order": 2,
+  "tagline": "[PLACEHOLDER] One-line summary of the CIS chapter.",
+  "description": "[PLACEHOLDER] Short description of the IEEE Computational Intelligence Society chapter at GLEC.",
+  "chair": {
+    "name": "[PLACEHOLDER] CIS Chair",
+    "role": "Chapter Chair"
+  },
+  "coordinators": [
+    {
+      "name": "[PLACEHOLDER] CIS Coordinator 1",
+      "role": "Coordinator"
+    },
+    {
+      "name": "[PLACEHOLDER] CIS Coordinator 2",
+      "role": "Coordinator"
+    }
+  ],
+  "activities": [
+    "[PLACEHOLDER] CIS activity 1",
+    "[PLACEHOLDER] CIS activity 2",
+    "[PLACEHOLDER] CIS activity 3"
+  ],
+  "meetingCadence": "[PLACEHOLDER] Meeting day · time",
+  "contactEmail": "cis.glec@example.edu",
+  "url": "https://cis.ieee.org/",
+  "stats": {
+    "members": "[PLACEHOLDER]",
+    "eventsPerYear": "[PLACEHOLDER]"
+  }
+}

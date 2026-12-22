@@ -289,7 +289,7 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
                     >
                       <img
                         src={member.photo}
-                        alt={`Portrait placeholder for ${member.name}, ${member.role}`}
+                        alt={`Portrait of ${member.name}, ${member.role}`}
                         className="h-full w-full object-cover"
                       />
                     </div>
@@ -362,7 +362,7 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
                   <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden border border-[var(--line)] bg-[var(--surface)]">
                     <img
                       src={member.photo}
-                      alt={`Portrait placeholder for ${member.name}, ${member.role}`}
+                      alt={`Portrait of ${member.name}, ${member.role}`}
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />

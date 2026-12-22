@@ -13,9 +13,22 @@ const nextConfig: NextConfig = {
   env: {
     LETTERS_FONT_URL: `/fonts/${lettersFont}`,
   },
+  // The admin panel moves from localhost to 127.0.0.1 when it uses GitHub sign-in.
+  allowedDevOrigins: ['127.0.0.1'],
+  experimental: {
+    globalNotFound: true,
+  },
   images: {
     unoptimized: true,
   },
+  // Written by scripts/photo-sizes.mjs before each build, and read when a page is rebuilt.
+  outputFileTracingIncludes: {
+    '/events/*': ['./.photo-sizes.json'],
+  },
+  // Keystatic only works at /keystatic.
+  redirects: async () => [
+    { source: '/admin/:path*', destination: '/keystatic/:path*', permanent: false },
+  ],
   transpilePackages: ['next-mdx-remote'],
 };
 

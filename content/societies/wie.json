@@ -1,0 +1,35 @@
+{
+  "name": "Women in Engineering",
+  "acronym": "WIE",
+  "category": "Affinity Group",
+  "order": 4,
+  "tagline": "Inclusive technical leadership, mentorship, and visibility in STEM.",
+  "description": "[PLACEHOLDER] IEEE WIE GLEC is an open affinity group dedicated to recruiting, retaining, and advancing women and underrepresented technologists through mentorship, colloquiums, and outreach.",
+  "chair": {
+    "name": "[PLACEHOLDER] Niharika Kapoor",
+    "role": "Affinity Group Chair"
+  },
+  "coordinators": [
+    {
+      "name": "[PLACEHOLDER] Shruti Iyer",
+      "role": "Mentorship Lead"
+    },
+    {
+      "name": "[PLACEHOLDER] Pooja Nair",
+      "role": "School Outreach Lead"
+    }
+  ],
+  "activities": [
+    "Annual Women in Engineering Research Colloquium",
+    "Cross-year peer & alumni mentorship circles",
+    "Local high-school STEM coding outreach",
+    "Leadership, thesis-writing & fellowship clinics"
+  ],
+  "meetingCadence": "[PLACEHOLDER] Second Monday · 16:00",
+  "contactEmail": "wie.glec@example.edu",
+  "url": "https://wie.ieee.org/",
+  "stats": {
+    "members": "76",
+    "eventsPerYear": "11"
+  }
+}

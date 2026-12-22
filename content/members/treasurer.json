@@ -1,0 +1,27 @@
+{
+  "name": "[PLACEHOLDER] Ananya Iyer",
+  "role": "Treasurer",
+  "tenure": "2025–26",
+  "order": 4,
+  "photo": "/images/members/treasurer/photo.svg",
+  "department": "Information Technology",
+  "year": "Third Year",
+  "bio": "[PLACEHOLDER] Oversees chapter budgeting, sponsorship proposals, and transparent grant allocation.",
+  "focus": [
+    "Budget Planning",
+    "Sponsorships",
+    "Data Analytics"
+  ],
+  "links": [
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/",
+      "platform": "linkedin"
+    },
+    {
+      "label": "Email",
+      "href": "mailto:treasurer.glec@example.edu",
+      "platform": "email"
+    }
+  ]
+}

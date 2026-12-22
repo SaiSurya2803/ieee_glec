@@ -1,19 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { getPhotoSize } from '../../scripts/photo-sizes.mjs';
 import type {
   ArticleDetail,
   ArticleFrontmatter,
   ArticleHeading,
   ArticleSummary,
   BranchEvent,
-  BranchEventEntry,
   EventStatus,
   FaqItem,
+  GalleryImage,
   Member,
   MembershipContent,
   SiteConfig,
   SiteStat,
+  StatNumber,
   Society,
   TeamByTenure,
 } from './types';
@@ -24,6 +26,25 @@ const ARTICLES_DIR = path.join(CONTENT_DIR, 'articles');
 function readJson<T>(filename: string): T {
   const fullPath = path.join(CONTENT_DIR, filename);
   return JSON.parse(fs.readFileSync(fullPath, 'utf8')) as T;
+}
+
+/**
+ * Every file in a folder of /content, with the file name as the id. The admin panel leaves
+ * empty text out of the files, so optional values may be missing.
+ */
+function readEntries<T>(folder: string): Array<T & { id: string }> {
+  const dir = path.join(CONTENT_DIR, folder);
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((file) => file.endsWith('.json'))
+    .sort()
+    .map((file) => ({ ...readJson<T>(path.join(folder, file)), id: file.replace(/\.json$/, '') }));
+}
+
+/** Numbers are kept as text, because they can also be the [PLACEHOLDER] marker. */
+function toStatNumber(value: string | undefined): StatNumber {
+  return value && /^\d+$/.test(value) ? Number(value) : '[PLACEHOLDER]';
 }
 
 /** Today's date in India as YYYY-MM-DD, whatever timezone the server runs in. */
@@ -41,8 +62,14 @@ export function getEventStatus(date: string, now: Date = new Date()): EventStatu
   return date >= getTodayInIndia(now) ? 'upcoming' : 'past';
 }
 
+interface StatEntry {
+  label: string;
+  value?: string;
+  suffix?: string;
+}
+
 type SiteConfigEntry = Omit<SiteConfig, 'stats'> & {
-  stats: Array<Omit<SiteStat, 'value'> & { value?: SiteStat['value'] }>;
+  stats: Record<SiteStat['id'], StatEntry>;
 };
 
 export function getSiteConfig(): SiteConfig {
@@ -50,13 +77,20 @@ export function getSiteConfig(): SiteConfig {
   const currentYear = Number(getTodayInIndia().slice(0, 4));
   return {
     ...site,
-    stats: site.stats.map((stat) => ({
-      ...stat,
-      value:
-        stat.id === 'years'
-          ? Math.max(0, currentYear - site.foundedYear)
-          : (stat.value ?? '[PLACEHOLDER]'),
-    })),
+    journey: {
+      ...site.journey,
+      stops: site.journey.stops.map((stop) => ({ ...stop, caption: stop.caption ?? '' })),
+    },
+    stats: (['members', 'events', 'years'] as const).map((id) => {
+      const { label, value, suffix = '' } = site.stats[id];
+      return {
+        id,
+        label,
+        suffix,
+        value:
+          id === 'years' ? Math.max(0, currentYear - site.foundedYear) : toStatNumber(value),
+      };
+    }),
   };
 }
 
@@ -68,7 +102,7 @@ function normalizeTenure(tenure: string): string {
 /** Every team, newest tenure first, members in display order. */
 function getTeams(): TeamByTenure[] {
   const byTenure = new Map<string, Member[]>();
-  for (const entry of readJson<Member[]>('members.json')) {
+  for (const entry of readEntries<Omit<Member, 'id'>>('members')) {
     const tenure = normalizeTenure(entry.tenure);
     const team = byTenure.get(tenure) ?? [];
     team.push({ ...entry, tenure });
@@ -88,11 +122,29 @@ export function getPastTeams(): TeamByTenure[] {
   return getTeams().slice(1);
 }
 
+/** An event as written in content/events. */
+type EventEntry = Omit<BranchEvent, 'id' | 'year' | 'displayDate' | 'status' | 'society'> & {
+  /** File name of the society, or missing when all of them run the event. */
+  society?: string;
+};
+
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+
+/** "2027-02-14" becomes "14 Feb 2027". */
+function formatDate(date: string): string {
+  const [year, month, day] = date.split('-');
+  return `${day} ${MONTHS[Number(month) - 1]} ${year}`;
+}
+
 /** Upcoming events first (soonest first), then past events (most recent first). */
 export function getEvents(): BranchEvent[] {
   const now = new Date();
-  const events = readJson<BranchEventEntry[]>('events.json').map((event) => ({
+  const acronyms = new Map(getSocieties().map(({ id, acronym }) => [id, acronym]));
+  const events = readEntries<EventEntry>('events').map((event) => ({
     ...event,
+    society: (event.society && acronyms.get(event.society)) || 'All',
+    year: Number(event.date.slice(0, 4)),
+    displayDate: formatDate(event.date),
     status: getEventStatus(event.date, now),
   }));
   const upcoming = events
@@ -108,8 +160,31 @@ export function getEventById(id: string): BranchEvent | null {
   return getEvents().find((event) => event.id === id) ?? null;
 }
 
+/** An event's photos with their sizes. Leaves out any that cannot be read. */
+export async function getEventGallery(event: BranchEvent): Promise<GalleryImage[]> {
+  const photos = await Promise.all(
+    event.gallery.map(async (photo) => {
+      const size = await getPhotoSize(photo.src);
+      return size && { ...photo, ...size };
+    }),
+  );
+  return photos.filter((photo) => photo !== null);
+}
+
+type SocietyEntry = Omit<Society, 'id' | 'stats'> & {
+  stats: Record<keyof Society['stats'], string>;
+};
+
 export function getSocieties(): Society[] {
-  return readJson<Society[]>('societies.json');
+  return readEntries<SocietyEntry>('societies')
+    .map((society) => ({
+      ...society,
+      stats: {
+        members: toStatNumber(society.stats.members),
+        eventsPerYear: toStatNumber(society.stats.eventsPerYear),
+      },
+    }))
+    .sort((a, b) => a.order - b.order);
 }
 
 export function getMembershipContent(): MembershipContent {
@@ -117,7 +192,7 @@ export function getMembershipContent(): MembershipContent {
 }
 
 export function getFaqs(): FaqItem[] {
-  return readJson<FaqItem[]>('faqs.json');
+  return readJson<{ items: FaqItem[] }>('faqs.json').items;
 }
 
 export function slugifyHeading(text: string): string {
@@ -138,10 +213,15 @@ function estimateReadingTime(markdown: string): string {
 }
 
 function extractH2Headings(markdown: string): ArticleHeading[] {
-  const matches = markdown.matchAll(/^##\s+(.+)$/gm);
+  // A line starting with ## inside a code block is not a heading.
+  const matches = markdown.replace(/^```[\s\S]*?^```/gm, '').matchAll(/^##\s+(.+)$/gm);
   const headings: ArticleHeading[] = [];
   for (const match of matches) {
-    const text = match[1].trim();
+    // Only the words, without links, bold or the backslashes the editor adds.
+    const text = match[1]
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\\(?=[^\w\s])|(?<!\\)[*_`]/g, '')
+      .trim();
     headings.push({
       id: slugifyHeading(text),
       text,
@@ -164,6 +244,8 @@ function readArticleFiles(): ArticleFile[] {
     .filter((file) => file.endsWith('.mdx'))
     .map((file) => {
       const { data, content } = matter(fs.readFileSync(path.join(ARTICLES_DIR, file), 'utf8'));
+      // The admin panel writes dates without quotes, which YAML reads as a Date.
+      if (data.date instanceof Date) data.date = data.date.toISOString().slice(0, 10);
       return {
         slug: file.replace(/\.mdx$/, ''),
         frontmatter: data as ArticleFrontmatter,

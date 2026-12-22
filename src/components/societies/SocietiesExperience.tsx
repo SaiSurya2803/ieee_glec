@@ -12,6 +12,8 @@ import { PageTitle } from '@/components/ui/PageTitle';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+
 export function SocietiesExperience({ societies }: { societies: Society[] }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const { reducedMotion } = useLenisScroll();
@@ -65,7 +67,9 @@ export function SocietiesExperience({ societies }: { societies: Society[] }) {
         <div className="container-page has-side-rail">
           <p className="font-meta text-[var(--accent-text)] uppercase">01 / Technical Chapters</p>
           <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.2vw,7rem)] uppercase text-[var(--ink)]">
-            Four chapters, one branch.
+            {`${COUNT_WORDS[societies.length] ?? societies.length} ${
+              societies.length === 1 ? 'chapter' : 'chapters'
+            }, one branch.`}
           </PageTitle>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--dim)] md:text-lg">
             [PLACEHOLDER] Scroll through each IEEE Technical Society and Affinity Group active at IEEE x GLEC to meet chapter chairs, weekly sessions, and focus areas.
