@@ -1,26 +1,16 @@
 'use client';
 
-import {
-  Component,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { rememberSlowDevice, turnOffLetters, useLettersOff } from '../scene-support';
 import type { LettersHandle } from './Letters';
-import { StillLetters } from './StillLetters';
-import { controlsHeight } from './stage-box';
 import { WORD } from './tuning';
 import { loadScene } from './load-scene';
 
 const LettersScene = dynamic(loadScene, { ssr: false });
 
-/** Falls back to the still picture if WebGL, the font or the physics cannot start. */
+/** Shows the word as plain text if WebGL, the font or the physics cannot start. */
 class SceneBoundary extends Component<
   { children: ReactNode; onFail: () => void },
   { failed: boolean }
@@ -40,42 +30,54 @@ class SceneBoundary extends Component<
   }
 }
 
-interface LettersStageProps {
-  /** Hears the pointer for the letters, before the map does. */
-  areaRef: RefObject<HTMLElement | null>;
-  /** Start loading the 3D code. */
-  load: boolean;
-  /** One letter lifts by itself now and then, to show that they can be moved. */
-  demo: boolean;
-  /** Reports whether there are letters to move. */
-  onMovable: (movable: boolean) => void;
+/** Plain text in place of the 3D letters. */
+export function StillWord() {
+  return (
+    <div className="letters-still-frame py-[clamp(4rem,10vw,8rem)]">
+      <h2 className="letters-still-word font-display">{WORD}</h2>
+    </div>
+  );
 }
 
-/** The silver letters that stand on the table, in front of the globe. */
-export function LettersStage({ areaRef, load, demo, onMovable }: LettersStageProps) {
+interface LettersStageProps {
+  /** Start loading the 3D code. */
+  load: boolean;
+  /** The letters are at least partly on the screen. */
+  shown: boolean;
+  /** The letters are what the visitor sees, rather than the map. */
+  active: boolean;
+}
+
+/** The silver 3D letters to pick up and drop, which end the globe's journey. */
+export function LettersStage({ load, shown, active }: LettersStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const ghostRef = useRef<HTMLDivElement | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
   const lettersRef = useRef<LettersHandle | null>(null);
   const { theme } = useTheme();
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [inView, setInView] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
+  const [railWidth, setRailWidth] = useState(0);
   const still = useLettersOff() || failed;
-  const movable = ready && !still;
-
-  useEffect(() => onMovable(movable), [movable, onMovable]);
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setInView(entry.isIntersecting);
-      // Whoever comes back finds the word in one piece.
-      if (!entry.isIntersecting) lettersRef.current?.standUp();
+    const rail = railRef.current;
+    if (!stage || !rail) return;
+    // The margin matters: a stage that only touches the edge of the screen would still count as seen.
+    const viewObserver = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      rootMargin: '-8px',
     });
-    observer.observe(stage);
-    return () => observer.disconnect();
+    viewObserver.observe(stage);
+    // Follows the section list as it opens and closes.
+    const sizeObserver = new ResizeObserver(() => setRailWidth(rail.offsetWidth));
+    sizeObserver.observe(rail);
+    return () => {
+      viewObserver.disconnect();
+      sizeObserver.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -92,6 +94,12 @@ export function LettersStage({ areaRef, load, demo, onMovable }: LettersStagePro
     };
   }, []);
 
+  // Whoever comes back finds the word in one piece.
+  const seen = shown && inView;
+  useEffect(() => {
+    if (!seen) lettersRef.current?.standUp();
+  }, [seen]);
+
   const handleReady = useCallback(() => setReady(true), []);
   const handleFail = useCallback(() => setFailed(true), []);
   const handleSlow = useCallback(() => {
@@ -100,48 +108,61 @@ export function LettersStage({ areaRef, load, demo, onMovable }: LettersStagePro
   }, []);
 
   return (
-    <>
-      <div
-        ref={stageRef}
-        className="pointer-events-none absolute inset-0 select-none [-webkit-touch-callout:none]"
-      >
-        {still ? (
-          <StillLetters below={controlsHeight} />
-        ) : (
-          <>
-            <h2 className="sr-only">{WORD}</h2>
-            {load && (
-              <div className="letters-rise h-full w-full" data-ready={ready || undefined}>
-                <SceneBoundary onFail={handleFail}>
-                  <LettersScene
-                    lettersRef={lettersRef}
-                    areaRef={areaRef}
-                    ghostRef={ghostRef}
-                    fontUrl={process.env.LETTERS_FONT_URL ?? ''}
-                    theme={theme}
-                    active={inView && !tabHidden}
-                    demo={demo}
-                    onReady={handleReady}
-                    onSlow={handleSlow}
-                  />
-                </SceneBoundary>
-              </div>
-            )}
-            <div ref={ghostRef} className="letters-ghost" aria-hidden="true" />
-          </>
-        )}
-      </div>
+    <div ref={stageRef} className="letters-stage absolute inset-0 select-none [-webkit-touch-callout:none]">
+      <div ref={railRef} className="absolute right-0 top-0 h-px w-[var(--rail-space)]" />
 
-      {movable && (
-        <div className="focus-keys">
-          <button type="button" onClick={() => lettersRef.current?.tipNext()}>
-            Tip over the next letter
-          </button>
-          <button type="button" onClick={() => lettersRef.current?.standUp()}>
-            Stand the letters up
-          </button>
+      {still ? (
+        <div className="container-page flex h-full items-center pb-28">
+          <div className="w-full px-[var(--rail-space)]">
+            <StillWord />
+          </div>
         </div>
+      ) : (
+        <>
+          <h2 className="sr-only">{WORD}</h2>
+          {load && (
+            <div
+              className={`h-full w-full transition-opacity duration-500 ${ready ? '' : 'opacity-0'}`}
+            >
+              <SceneBoundary onFail={handleFail}>
+                <LettersScene
+                  lettersRef={lettersRef}
+                  areaRef={stageRef}
+                  ghostRef={ghostRef}
+                  fontUrl={process.env.LETTERS_FONT_URL ?? ''}
+                  theme={theme}
+                  railWidth={railWidth}
+                  active={active && inView && !tabHidden}
+                  onReady={handleReady}
+                  onSlow={handleSlow}
+                />
+              </SceneBoundary>
+            </div>
+          )}
+          <div ref={ghostRef} className="letters-ghost" aria-hidden="true" />
+        </>
       )}
-    </>
+
+      {ready && !still && (
+        <>
+          <p
+            className={`letters-hint pointer-events-none absolute inset-x-0 text-balance px-4 text-center text-[15px] text-[var(--dim)] transition-opacity duration-300 ${
+              active ? '' : 'invisible opacity-0'
+            }`}
+          >
+            <span className="[@media(hover:none)]:hidden">Hold and drag a letter</span>
+            <span className="hidden [@media(hover:none)]:inline">Hold a letter, then drag it</span>
+          </p>
+          <div className="focus-keys">
+            <button type="button" onClick={() => lettersRef.current?.tipNext()}>
+              Tip over the next letter
+            </button>
+            <button type="button" onClick={() => lettersRef.current?.standUp()}>
+              Stand the letters up
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

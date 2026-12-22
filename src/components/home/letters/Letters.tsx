@@ -73,7 +73,7 @@ interface Hold {
 /** The hand stays this far inside the rim, or it would pull a held letter through. */
 const HAND_RADIUS = PLATFORM_RADIUS - 0.8;
 const HAND_MIN_HEIGHT = 0.2;
-const HAND_MAX_HEIGHT = 7.5;
+const HAND_MAX_HEIGHT = 7;
 /** The most the demonstration lifts and tilts its letter. */
 const DEMO_LIFT = 1.15;
 const DEMO_TILT = -0.42;
@@ -96,7 +96,7 @@ export function Letters({
 }: LettersProps) {
   const canvas = useThree((state) => state.gl.domElement);
   const camera = useThree((state) => state.camera);
-  const clock = useThree((state) => state.clock);
+  const renderer = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const { world, rapier } = useRapier();
   const bodies = useRef<Array<RapierRigidBody | null>>([]);
@@ -108,27 +108,18 @@ export function Letters({
   const demoRef = useRef<number | null>(null);
   const demosLeft = useRef(DEMO_TIMES);
   const movedRef = useRef(false);
-  const lastFrame = useRef(0);
 
   useEffect(() => {
     activeRef.current = active;
   }, [active]);
 
-  /** Draws again after a rest. The physics must not try to catch up on the time in between. */
-  const wake = useCallback(() => {
-    if (performance.now() - lastFrame.current > 100) clock.getDelta();
-    invalidate();
-  }, [clock, invalidate]);
-
   const putBack = useCallback(
     (index: number) => {
       const body = bodies.current[index];
       if (!body) return;
-      const { position, turn } = word.letters[index];
-      const [x, y, z] = position;
-      const { x: qx, y: qy, z: qz, w } = new Quaternion().setFromEuler(new Euler(0, turn, 0));
+      const [x, y, z] = word.letters[index].position;
       body.setTranslation({ x, y, z }, true);
-      body.setRotation({ x: qx, y: qy, z: qz, w }, true);
+      body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       body.setAngvel({ x: 0, y: 0, z: 0 }, true);
     },
@@ -152,7 +143,6 @@ export function Letters({
         demosLeft.current -= 1;
         bodies.current[DEMO_LETTER]?.setBodyType(rapier.RigidBodyType.KinematicPositionBased, true);
         demoRef.current = 0;
-        wake();
         wait(DEMO_EVERY_MS);
       }, time);
     };
@@ -162,16 +152,14 @@ export function Letters({
       if (demoRef.current === null) return;
       putBack(DEMO_LETTER);
       endDemo();
-      wake();
     };
-  }, [demo, active, rapier, wake, putBack, endDemo]);
+  }, [demo, active, rapier, putBack, endDemo]);
 
   useEffect(() => {
     const area = areaRef.current;
     if (!area) return;
     const raycaster = new Raycaster();
     const pointer = new Vector2();
-    const floor = new Plane(new Vector3(0, 1, 0), 0);
     const plane = new Plane();
     const planeHit = new Vector3();
     let hold: Hold | null = null;
@@ -191,18 +179,11 @@ export function Letters({
       return raycaster.intersectObjects(targets, false)[0] ?? null;
     };
 
-    /** The front of the table is not part of the map, so the map must not react. Call after `pick`. */
-    const onStage = () =>
-      raycaster.ray.intersectPlane(floor, planeHit) !== null &&
-      planeHit.z > 0 &&
-      Math.hypot(planeHit.x, planeHit.z) < PLATFORM_RADIUS;
-
     const onControl = (event: Event) =>
       event.target instanceof Element && event.target.closest('a, button') !== null;
 
-    const setCursor = (state: 'letter' | 'held' | 'stage' | '') => {
-      if (state) area.dataset.letters = state;
-      else delete area.dataset.letters;
+    const setCursor = (cursor: 'grab' | 'grabbing' | '') => {
+      area.style.cursor = cursor;
     };
 
     const lift = (pointerId: number, clientX: number, clientY: number) => {
@@ -241,8 +222,7 @@ export function Letters({
       } catch {
         // The pointer has already gone. Its pointerup or pointercancel still arrives.
       }
-      setCursor('held');
-      wake();
+      setCursor('grabbing');
     };
 
     const letGoOfHold = () => {
@@ -252,17 +232,7 @@ export function Letters({
 
     const onPointerDown = (event: PointerEvent) => {
       if (!activeRef.current || event.button !== 0 || onControl(event)) return;
-      if (dragRef.current || hold) {
-        event.stopPropagation();
-        return;
-      }
-      const hit = pick(event.clientX, event.clientY);
-      if (!hit) {
-        if (onStage()) event.stopPropagation();
-        return;
-      }
-      // The map would turn under the letter otherwise.
-      event.stopPropagation();
+      if (dragRef.current || hold || !pick(event.clientX, event.clientY)) return;
       const { pointerId, clientX, clientY } = event;
       if (event.pointerType !== 'touch') {
         lift(pointerId, clientX, clientY);
@@ -285,38 +255,27 @@ export function Letters({
         clamp(planeHit.y, HAND_MIN_HEIGHT, HAND_MAX_HEIGHT),
         planeHit.z * pull,
       );
-      wake();
     };
 
     const onPointerMove = (event: PointerEvent) => {
       const drag = dragRef.current;
       if (drag) {
-        event.stopPropagation();
         if (event.pointerId === drag.pointerId) moveHand(drag, event);
         return;
       }
       if (hold && event.pointerId === hold.pointerId) {
         if (Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > HOLD_PIXELS) letGoOfHold();
-        event.stopPropagation();
         return;
       }
-      // Something else is being dragged, such as the map.
-      if (event.pointerType === 'touch' || event.buttons !== 0) return;
-      if (!activeRef.current || onControl(event)) {
-        setCursor('');
-        return;
-      }
-      const letter = pick(event.clientX, event.clientY) !== null;
-      const covered = letter || onStage();
-      setCursor(letter ? 'letter' : covered ? 'stage' : '');
-      if (covered) event.stopPropagation();
+      if (event.pointerType === 'touch') return;
+      const free = activeRef.current && !onControl(event);
+      setCursor(free && pick(event.clientX, event.clientY) ? 'grab' : '');
     };
 
     const onRelease = (event: PointerEvent) => {
       if (hold?.pointerId === event.pointerId) letGoOfHold();
       const drag = dragRef.current;
       if (!drag || event.pointerId !== drag.pointerId) return;
-      event.stopPropagation();
       dragRef.current = null;
       // Removing the hand removes its joint too.
       world.removeRigidBody(drag.hand);
@@ -328,7 +287,6 @@ export function Letters({
         const slow = Math.min(1, RELEASE_SPEED / Math.max(0.001, Math.hypot(x, y, z)));
         body.setLinvel({ x: x * slow, y: y * slow, z: z * slow }, true);
       }
-      wake();
     };
 
     const onPointerLeave = () => {
@@ -343,13 +301,11 @@ export function Letters({
       if (dragRef.current || hold) event.preventDefault();
     };
 
-    // These run before the map's own listeners, and keep from it what belongs to the letters.
-    const first = { capture: true };
-    area.addEventListener('pointerdown', onPointerDown, first);
-    area.addEventListener('pointermove', onPointerMove, first);
-    area.addEventListener('pointerup', onRelease, first);
-    area.addEventListener('pointercancel', onRelease, first);
-    area.addEventListener('lostpointercapture', onRelease, first);
+    area.addEventListener('pointerdown', onPointerDown);
+    area.addEventListener('pointermove', onPointerMove);
+    area.addEventListener('pointerup', onRelease);
+    area.addEventListener('pointercancel', onRelease);
+    area.addEventListener('lostpointercapture', onRelease);
     area.addEventListener('pointerleave', onPointerLeave);
     area.addEventListener('touchmove', onTouchMove, { passive: false });
     area.addEventListener('contextmenu', onContextMenu);
@@ -358,16 +314,16 @@ export function Letters({
       dragRef.current = null;
       letGoOfHold();
       setCursor('');
-      area.removeEventListener('pointerdown', onPointerDown, first);
-      area.removeEventListener('pointermove', onPointerMove, first);
-      area.removeEventListener('pointerup', onRelease, first);
-      area.removeEventListener('pointercancel', onRelease, first);
-      area.removeEventListener('lostpointercapture', onRelease, first);
+      area.removeEventListener('pointerdown', onPointerDown);
+      area.removeEventListener('pointermove', onPointerMove);
+      area.removeEventListener('pointerup', onRelease);
+      area.removeEventListener('pointercancel', onRelease);
+      area.removeEventListener('lostpointercapture', onRelease);
       area.removeEventListener('pointerleave', onPointerLeave);
       area.removeEventListener('touchmove', onTouchMove);
       area.removeEventListener('contextmenu', onContextMenu);
     };
-  }, [areaRef, camera, canvas, endDemo, rapier, wake, world]);
+  }, [areaRef, camera, canvas, endDemo, rapier, world]);
 
   useImperativeHandle(
     ref,
@@ -380,22 +336,20 @@ export function Letters({
         endDemo();
         movedRef.current = true;
         const { x, y, z } = body.translation();
-        const { turn, half } = word.letters[index];
         body.applyImpulseAtPoint(
-          { x: -Math.sin(turn) * TIP_FORCE, y: 0, z: -Math.cos(turn) * TIP_FORCE },
-          { x, y: y + half[1] * 0.8, z },
+          { x: 0, y: 0, z: -TIP_FORCE },
+          { x, y: y + word.letters[index].half[1] * 0.8, z },
           true,
         );
-        wake();
       },
       standUp: () => {
         endDemo();
         word.letters.forEach((_, index) => putBack(index));
         nextRef.current = 0;
-        wake();
+        invalidate();
       },
     }),
-    [word, endDemo, wake, putBack],
+    [word, endDemo, invalidate, putBack],
   );
 
   useBeforePhysicsStep((stepWorld) => {
@@ -416,9 +370,8 @@ export function Letters({
       // Up, a short sway, and a drop back to exactly where it stood
       const share = smooth((time - 0.12) / 0.28) * (1 - clamp((time - 0.74) / 0.13, 0, 1) ** 2);
       const sway = Math.sin(demoRef.current * 3.4) * 0.1 * share;
-      const { position, turn } = word.letters[DEMO_LETTER];
-      const [x, y, z] = position;
-      const lean = new Quaternion().setFromEuler(new Euler(0, turn, DEMO_TILT * share + sway, 'YXZ'));
+      const [x, y, z] = word.letters[DEMO_LETTER].position;
+      const lean = new Quaternion().setFromEuler(new Euler(0, 0, DEMO_TILT * share + sway));
       body.setNextKinematicTranslation({ x: x + sway, y: y + DEMO_LIFT * share, z });
       body.setNextKinematicRotation({ x: lean.x, y: lean.y, z: lean.z, w: lean.w });
       if (time >= 1) endDemo();
@@ -453,9 +406,13 @@ export function Letters({
     }
   });
 
-  // The physics asks for the next frame while a letter moves. A held one may hang still.
+  // Shadows only change while a letter moves, so do not redraw them for the particles alone.
+  const stillFrames = useRef(0);
   useFrame(() => {
-    lastFrame.current = performance.now();
+    const moving = demoRef.current !== null || bodies.current.some((body) => body && !body.isSleeping());
+    stillFrames.current = moving || !active ? 0 : stillFrames.current + 1;
+    if (stillFrames.current < 3) renderer.shadowMap.needsUpdate = true;
+
     const ghost = ghostRef.current;
     const mesh = meshes.current[DEMO_LETTER];
     if (demoRef.current !== null && ghost && mesh) {
@@ -468,10 +425,9 @@ export function Letters({
       ghost.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       ghost.style.opacity = String(smooth(time / 0.1) * (1 - smooth((time - 0.68) / 0.06)));
     }
-    if (active && (dragRef.current || demoRef.current !== null)) invalidate();
   });
 
-  return word.letters.map(({ character, position, turn, half, offset }, index) => (
+  return word.letters.map(({ character, position, half, offset }, index) => (
     <RigidBody
       key={index}
       ref={(body) => {
@@ -479,7 +435,6 @@ export function Letters({
       }}
       colliders={false}
       position={position}
-      rotation={[0, turn, 0]}
       angularDamping={SPIN_DAMPING}
       ccd
     >

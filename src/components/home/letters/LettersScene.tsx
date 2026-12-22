@@ -1,52 +1,44 @@
 'use client';
 
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref, type RefObject } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useFont } from '@react-three/drei';
+import { Canvas, useThree } from '@react-three/fiber';
+import { PerformanceMonitor, useFont } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import type { Theme } from '@/components/providers/ThemeProvider';
-import { timeFirstFrames } from '../scene-support';
 import { layoutWord } from './layout';
 import { Letters, type LettersHandle } from './Letters';
+import { Particles } from './Particles';
 import { Platform } from './Platform';
 import { makeReflections } from './silver';
-import { controlsHeight, stageBox } from './stage-box';
-import { CAMERA_TILT, COLORS, FIELD_OF_VIEW, GRAVITY } from './tuning';
+import { timeFirstFrames } from '../scene-support';
+import { COLORS, GRAVITY, PARTICLES_DESKTOP, PARTICLES_MOBILE } from './tuning';
 
 export interface LettersSceneProps {
   lettersRef: Ref<LettersHandle>;
-  /** Hears the pointer, because the canvas itself lets it through to the map. */
+  /** Hears the pointer for the letters. */
   areaRef: RefObject<HTMLElement | null>;
   /** A ring that stands in for the pointer when a letter moves by itself. */
   ghostRef: RefObject<HTMLElement | null>;
   fontUrl: string;
   theme: Theme;
-  /** False while nobody can see the letters. They then stand still and ignore the pointer. */
+  /** Width of the section list, which covers the right edge of wide screens. */
+  railWidth: number;
+  /** Runs the physics and renders every frame. Otherwise it holds the last picture. */
   active: boolean;
-  /** Lets one letter lift by itself now and then, to show that they can be moved. */
-  demo: boolean;
   onReady: () => void;
   /** The device drew the first frames too slowly. */
   onSlow: () => void;
 }
 
-const LOOK_FROM = new Vector3(0, Math.sin(CAMERA_TILT), Math.cos(CAMERA_TILT));
-/** Drawn one after another at the start, to see whether the device can keep up. */
-const FIRST_FRAMES = 32;
+const FIELD_OF_VIEW = 35;
+const LOOK_AT = new Vector3(0, 1.1, 0);
+const LOOK_FROM = new Vector3(0, 0.34, 1).normalize();
+const NEAREST_CAMERA = 13;
 
-function Stage({
-  lettersRef,
-  areaRef,
-  ghostRef,
-  fontUrl,
-  theme,
-  active,
-  demo,
-  onReady,
-  onSlow,
-  small,
-}: LettersSceneProps & { small: boolean }) {
+type StageProps = Omit<LettersSceneProps, 'onSlow'> & { small: boolean };
+
+function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, railWidth, active, small, onReady }: StageProps) {
   const font = useFont(fontUrl);
   const word = useMemo(() => layoutWord(font), [font]);
   const camera = useThree((state) => state.camera);
@@ -54,20 +46,19 @@ function Stage({
   const renderer = useThree((state) => state.gl);
   const { width, height } = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
-  const framesLeft = useRef(FIRST_FRAMES);
-  const timed = useRef(false);
   const colors = COLORS[theme];
+
+  // Step back until the whole word, in the middle of the screen, fits beside the section list.
+  const half = Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2));
+  const distance = Math.max(NEAREST_CAMERA, ((word.width / 2) * 1.18) / (half * ((width - railWidth * 1.7) / height)));
 
   useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
-    const { middle, distance } = stageBox(width, height, controlsHeight(width, height));
-    camera.position.copy(LOOK_FROM).multiplyScalar(distance);
-    camera.lookAt(0, 0, 0);
-    // The camera looks at the middle of the table. This moves it down the screen, and updates
-    // the projection too.
-    camera.setViewOffset(width, height, 0, height / 2 - middle, width, height);
+    camera.position.copy(LOOK_AT).addScaledVector(LOOK_FROM, distance);
+    camera.lookAt(LOOK_AT);
+    camera.updateProjectionMatrix();
     invalidate();
-  }, [camera, width, height, invalidate]);
+  }, [camera, distance, width, height, invalidate]);
 
   useLayoutEffect(() => {
     const { texture, dispose } = makeReflections(renderer);
@@ -84,7 +75,53 @@ function Stage({
     return () => window.cancelAnimationFrame(frame);
   }, [onReady]);
 
-  useEffect(() => invalidate(), [theme, active, invalidate]);
+  const shadowSize = small ? 1024 : 2048;
+
+  return (
+    <>
+      <color attach="background" args={[colors.background]} />
+      {/* The fog moves back with the camera, or it would hide the letters on a phone. */}
+      <fog attach="fog" args={[colors.background, distance + 7, distance + 31]} />
+      <hemisphereLight args={['#ffffff', colors.ground, 0.9]} />
+      <directionalLight
+        position={[-5, 11, 8]}
+        intensity={1.8}
+        castShadow
+        shadow-mapSize={[shadowSize, shadowSize]}
+        shadow-bias={-0.0004}
+      >
+        <orthographicCamera attach="shadow-camera" args={[-13, 13, 13, -13, 1, 40]} />
+      </directionalLight>
+      <directionalLight position={[6, 5, -7]} intensity={0.6} />
+
+      <Platform color={colors.platform} ringColor={colors.ring} />
+      <Letters
+        ref={lettersRef}
+        areaRef={areaRef}
+        ghostRef={ghostRef}
+        fontUrl={fontUrl}
+        word={word}
+        color={colors.letter}
+        active={active}
+        demo={active}
+      />
+      <Particles
+        count={small ? PARTICLES_MOBILE : PARTICLES_DESKTOP}
+        color={colors.particle}
+        opacity={colors.particleOpacity}
+        size={0.045 * Math.sqrt(distance / NEAREST_CAMERA)}
+      />
+    </>
+  );
+}
+
+export default function LettersScene({ onSlow, ...stage }: LettersSceneProps) {
+  const { active } = stage;
+  const timed = useRef(false);
+  const [small] = useState(
+    () => window.matchMedia('(max-width: 767px), (hover: none)').matches,
+  );
+  const [maxPixelRatio, setMaxPixelRatio] = useState(2);
 
   useEffect(() => {
     if (!active || timed.current) return;
@@ -94,62 +131,29 @@ function Stage({
     });
   }, [active, onSlow]);
 
-  useFrame(() => {
-    if (framesLeft.current <= 0) return;
-    framesLeft.current -= 1;
-    invalidate();
-  });
-
-  const shadowSize = small ? 1024 : 2048;
-
-  return (
-    <>
-      <hemisphereLight args={['#ffffff', colors.ground, 0.7]} />
-      <directionalLight
-        position={[-6, 11, 9]}
-        intensity={colors.light}
-        castShadow
-        shadow-mapSize={[shadowSize, shadowSize]}
-        shadow-bias={-0.0004}
-      >
-        <orthographicCamera attach="shadow-camera" args={[-11, 11, 11, -11, 1, 34]} />
-      </directionalLight>
-
-      <Platform shadow={colors.shadow} />
-      <Letters
-        ref={lettersRef}
-        areaRef={areaRef}
-        ghostRef={ghostRef}
-        fontUrl={fontUrl}
-        word={word}
-        color={colors.letter}
-        active={active}
-        demo={demo}
-      />
-    </>
-  );
-}
-
-/** Draws only while something moves, so that the letters cost nothing while the map travels. */
-export default function LettersScene(props: LettersSceneProps) {
-  const [small] = useState(
-    () => window.matchMedia('(max-width: 767px), (hover: none)').matches,
-  );
-
   return (
     <Canvas
       flat
       shadows="percentage"
-      dpr={[1, small ? 1.75 : 2]}
-      frameloop="demand"
-      camera={{ fov: FIELD_OF_VIEW, near: 0.5, far: 160 }}
+      dpr={[1, maxPixelRatio]}
+      frameloop={active ? 'always' : 'demand'}
+      camera={{ fov: FIELD_OF_VIEW, near: 0.1, far: 120 }}
       resize={{ scroll: false }}
-      style={{ pointerEvents: 'none' }}
+      onCreated={({ gl }) => {
+        gl.shadowMap.autoUpdate = false;
+        gl.shadowMap.needsUpdate = true;
+      }}
+      style={{ touchAction: 'pan-y' }}
       aria-hidden="true"
     >
+      {active && (
+        <PerformanceMonitor
+          onDecline={() => setMaxPixelRatio((ratio) => Math.max(1, ratio * 0.75))}
+        />
+      )}
       <Suspense fallback={null}>
-        <Physics gravity={[0, GRAVITY, 0]} paused={!props.active}>
-          <Stage {...props} small={small} />
+        <Physics gravity={[0, GRAVITY, 0]} paused={!active}>
+          <Stage {...stage} small={small} />
         </Physics>
       </Suspense>
     </Canvas>

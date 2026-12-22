@@ -117,11 +117,6 @@
   display: none;
 }
 
-/* On the home page the list ends above the round table */
-body:has(.globe-hero) .side-rail {
-  top: 42%;
-}
-
 @media (min-width: 1280px) {
   :root[data-rail="off"] .side-rail-pill {
     display: inline-flex;
@@ -249,10 +244,9 @@ body {
   background-size: 16px 16px;
 }
 
-/* Home page globe. The map fills the window. The words are at the top, and the round
-   table and the button at the bottom. */
+/* Home page globe. The map fills the window, with the text over its lower part. */
 .globe-hero {
-  --globe-title: clamp(1.7rem, min(5vw, 5svh), 2.6rem);
+  --globe-title: clamp(3.2rem, min(14.5vw, 21svh), 11rem);
 }
 
 .globe-stage-live {
@@ -266,68 +260,28 @@ body {
 }
 
 .hero-scrim {
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  height: calc(var(--header-h) + 11.5rem);
-  background: linear-gradient(to bottom, var(--bg) 35%, transparent);
-  opacity: 0.86;
-  pointer-events: none;
+  background: linear-gradient(to top, var(--bg) 12%, transparent);
+  opacity: 0.9;
+  transition: opacity 0.4s;
+}
+
+.hero-scrim[data-off] {
+  opacity: 0;
 }
 
 .rail-scrim {
   background: linear-gradient(to left, var(--bg) 45%, transparent);
-  /* Ends above the table */
-  mask-image: linear-gradient(to bottom, #000 48%, transparent 58%);
   opacity: 0.82;
   pointer-events: none;
 }
 
-.hero-words {
-  top: calc(var(--header-h) + clamp(0.75rem, 2.4svh, 1.5rem));
-  justify-items: center;
-  text-align: center;
-}
-
-.hero-words > ol {
-  justify-items: center;
-}
-
-/* stage-box.ts knows how much room these take. The section label is in the bottom corner below 1280px. */
-.hero-controls {
+/* Leaves room for the section label in the bottom corner, below 1280px */
+.hero-text {
   padding-bottom: 3.25rem;
 }
 
 .map-credit {
-  bottom: 0.8rem;
-}
-
-/* The letters. The canvas lets the pointer through, so the area around it shows the cursor. */
-.letters-area[data-letters="letter"],
-.letters-area[data-letters="letter"] .globe-stage-live {
-  cursor: grab;
-}
-
-.letters-area[data-letters="held"],
-.letters-area[data-letters="held"] * {
-  cursor: grabbing;
-}
-
-.letters-area[data-letters="stage"] .globe-stage-live {
-  cursor: default;
-}
-
-.letters-rise {
-  opacity: 0;
-  transform: translateY(12%);
-  transition:
-    opacity 0.7s ease,
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.letters-rise[data-ready] {
-  opacity: 1;
-  transform: none;
+  bottom: 1.25rem;
 }
 
 /* Stands in for the pointer while a letter moves by itself */
@@ -341,116 +295,53 @@ body {
   border-radius: 50%;
   background-color: rgb(12 12 13 / 0.35);
   opacity: 0;
+  pointer-events: none;
 }
 
-/* The round table that the globe and the letters stand on, in IEEE's blue */
-.hero-table {
-  --table-lit: #00629b;
-  --table-edge: #063a5c;
-  --table-side-lit: #0b7cc0;
-  --table-side-edge: #04395a;
-  --table-rim: #7cc4ee;
+/* The letters' text sits above the button */
+.letters-hint {
+  bottom: 9.25rem;
 }
 
-:root[data-theme="light"] .hero-table {
-  --table-lit: #1a7fbc;
-  --table-edge: #00629b;
-  --table-side-lit: #0072b5;
-  --table-side-edge: #00466f;
-  --table-rim: #a9d8f5;
+.letters-stage {
+  background-color: #0d0f12;
 }
 
-.table-top-lit {
-  stop-color: var(--table-lit);
-}
-
-.table-top-edge {
-  stop-color: var(--table-edge);
-}
-
-.table-side-lit {
-  stop-color: var(--table-side-lit);
-}
-
-.table-side-mid {
-  stop-color: color-mix(in srgb, var(--table-side-lit) 55%, var(--table-side-edge));
-}
-
-.table-side-edge {
-  stop-color: var(--table-side-edge);
-}
-
-.table-rim {
-  stroke: var(--table-rim);
-  stroke-width: 1.5px;
-}
-
-.table-ring {
-  fill: none;
-  stroke: var(--table-rim);
-  stroke-dasharray: 2 6;
-  opacity: 0.45;
-}
-
-.still-letters {
-  --silver-bright: #f4f6f8;
-  --silver-mid: #c3c9cf;
-  --silver-dark: #8b939b;
-}
-
-.still-letters-bright {
-  stop-color: var(--silver-bright);
-}
-
-.still-letters-mid {
-  stop-color: var(--silver-mid);
-}
-
-.still-letters-dark {
-  stop-color: var(--silver-dark);
+:root[data-theme="light"] .letters-stage {
+  background-color: #eef1f4;
 }
 
 @media (min-width: 1280px) {
-  .hero-controls {
+  /* Leaves room for the section list on both sides, because the title is in the middle */
+  .globe-hero {
+    --globe-title: clamp(3.2rem, min(10.2vw, 21svh), 11rem);
+  }
+
+  .hero-text {
     padding-bottom: 1.5rem;
+  }
+
+  .letters-hint {
+    bottom: 7.5rem;
   }
 }
 
-/* A phone held sideways: the words go to the side, so that the map still shows between them */
+/* A phone held sideways: smaller words, so that the map still shows above them */
 @media (max-height: 520px) and (orientation: landscape) {
-  .hero-words {
-    justify-items: start;
-    max-width: 17rem;
-    margin-inline: 0;
-    text-align: left;
+  .globe-hero {
+    --globe-title: 17svh;
   }
 
-  .hero-words > ol {
-    justify-items: start;
+  .hero-text {
+    padding-bottom: 0.5rem;
   }
 
-  .hero-scrim {
-    height: calc(var(--header-h) + 2rem);
+  .hero-text > :not(:last-child) {
+    margin-top: 0.5rem;
   }
 
-  .hero-controls {
-    padding-bottom: 0.4rem;
-  }
-
-  .hero-controls > p {
-    position: absolute;
-    bottom: 1.25rem;
-    left: var(--gutter);
-    max-width: 30vw;
-  }
-
-  .map-credit {
-    bottom: 2.9rem;
-    max-width: 11rem;
-  }
-
-  .hero-controls > div {
-    margin-top: 0;
+  .letters-hint {
+    bottom: 5.75rem;
   }
 }
 
@@ -586,6 +477,23 @@ body {
   background-color: var(--bg);
   font-size: 0.875rem;
   color: var(--ink);
+}
+
+/* Plain text in place of the 3D letters */
+.letters-still-frame {
+  container-type: inline-size;
+}
+
+.letters-still-word {
+  font-size: min(23cqw, 17rem);
+  text-align: center;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(#f4f6f8, #c3c9cf 45%, #8b939b 62%, #f4f6f8) text;
+}
+
+:root[data-theme="light"] .letters-still-word {
+  background-image: linear-gradient(#7d8791, #5d6771 45%, #434c55 62%, #7d8791);
 }
 
 /* The server sends the moving journey. With reduced motion the still one replaces it, so hide it

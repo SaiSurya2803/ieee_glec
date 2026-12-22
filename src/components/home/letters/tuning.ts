@@ -1,30 +1,21 @@
-/** How the 3D letters look and feel. Distances are in scene units: a letter is 1.6 tall. */
+/**
+ * How the 3D letters look and feel. Distances are in scene units: a letter is 1.6 tall.
+ * The sizes come from reference/falling-letters-demo.html.
+ */
 
 export const WORD = 'IEEE GLEC';
 
 export const LETTER_HEIGHT = 1.6;
-export const LETTER_DEPTH = 0.62;
-export const LETTER_GAP = 0.22;
-export const WORD_GAP = 0.7;
-/** A wide font is made smaller so that the word still fits on the table. */
-export const MAX_WORD_WIDTH = 11;
-export const BEVEL_THICKNESS = 0.045;
-export const BEVEL_SIZE = 0.032;
+export const LETTER_DEPTH = 0.544;
+export const LETTER_GAP = 0.256;
+export const WORD_GAP = 0.8;
+/** A wide font is made smaller so that the word still fits on the platform. */
+export const MAX_WORD_WIDTH = 13;
+export const BEVEL_THICKNESS = 0.04;
+export const BEVEL_SIZE = 0.029;
 
-/** The word stands in a curve. This is the angle from its middle to either end, in radians. */
-export const CURVE = 0.55;
-/** How far in front of the middle of the table the word stands. */
-export const WORD_FORWARD = 6.3;
-/** Behind this the globe stands, and an invisible wall keeps the letters away from it. */
-export const LETTERS_FROM_Z = 2.4;
-
-export const PLATFORM_RADIUS = 8.6;
-export const PLATFORM_THICKNESS = 0.55;
-export const RING_RADII = [2.6, 4.6, 7.9];
-
-/** The camera's angle of view in degrees, and how far it looks down in radians. */
-export const FIELD_OF_VIEW = 35;
-export const CAMERA_TILT = 0.24;
+export const PLATFORM_RADIUS = 9.5;
+export const RING_RADII = [3.4, 6.2, 8.8];
 
 export const GRAVITY = -22;
 export const FRICTION = 0.6;
@@ -54,7 +45,26 @@ export const DEMO_FIRST_MS = 1400;
 export const DEMO_EVERY_MS = 12_000;
 export const DEMO_TIMES = 3;
 
+export const PARTICLES_DESKTOP = 4000;
+export const PARTICLES_MOBILE = 1800;
+
 export const COLORS = {
-  dark: { letter: '#eef1f4', ground: '#2a4a66', light: 1.6, shadow: 0.5 },
-  light: { letter: '#e2e7ec', ground: '#5f8fb3', light: 1.7, shadow: 0.35 },
+  dark: {
+    background: '#0d0f12',
+    letter: '#eef1f4',
+    platform: '#17191d',
+    ring: '#3d434b',
+    particle: '#ffffff',
+    particleOpacity: 0.85,
+    ground: '#222428',
+  },
+  light: {
+    background: '#eef1f4',
+    letter: '#ccd2d9',
+    platform: '#dde3e9',
+    ring: '#9eaab7',
+    particle: '#00629b',
+    particleOpacity: 0.6,
+    ground: '#9aa4ae',
+  },
 } as const;
