@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* Registered as lengths, so the browser can animate them when a side bar opens or closes, and
+   everything that is laid out with them moves along. */
+@property --sidebar-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --rail-space {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   /* Default dark base inspired by andreysol.in */
   --bg: #0c0c0d;
@@ -20,16 +34,92 @@
   --backdrop: rgba(0, 0, 0, 0.62);
   --stage-dot: rgba(236, 233, 227, 0.14);
   --gutter: clamp(16px, 2.2vw, 32px);
-  --rail-space: 164px;
   --header-h: 60px;
-  --sidebar-w: 0px;
+  --sidebar-open-w: 232px;
 }
 
 /* The sidebar replaces the mobile header on desktop */
 @media (min-width: 1024px) {
   :root {
     --header-h: 0px;
-    --sidebar-w: 216px;
+    --sidebar-w: var(--sidebar-open-w);
+  }
+
+  :root[data-menu="off"] {
+    --sidebar-w: 64px;
+  }
+}
+
+/* The section list needs room beside the menu, so it starts at 1280px */
+@media (min-width: 1280px) {
+  :root {
+    --rail-space: 164px;
+  }
+
+  :root[data-rail="off"] {
+    --rail-space: 0px;
+  }
+}
+
+/* Opening and closing the side bars. Kept in step with MOVE_MS in side-bars.ts. */
+:root[data-bars-moving] {
+  transition:
+    --sidebar-w 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    --rail-space 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-full,
+.sidebar-mark,
+.side-rail {
+  transition:
+    opacity 0.28s ease,
+    transform 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.28s;
+}
+
+:root:not([data-menu="off"]) .sidebar-mark,
+:root[data-menu="off"] .sidebar-full {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* .tap-area would make it relative */
+.tap-area.menu-toggle {
+  position: fixed;
+  top: 92px;
+  left: calc(var(--sidebar-w) - 16px);
+  transition:
+    transform 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.menu-toggle-icon {
+  transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-menu="off"] .menu-toggle {
+  transform: translateX(-32px);
+}
+
+:root[data-menu="off"] .menu-toggle-icon {
+  transform: rotate(180deg);
+}
+
+:root[data-rail="off"] .side-rail {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(24px, -50%);
+}
+
+/* What is left of the hidden section list: the current section, which opens it again */
+.side-rail-pill {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  :root[data-rail="off"] .side-rail-pill {
+    display: inline-flex;
   }
 }
 
@@ -154,81 +244,217 @@ body {
   background-size: 16px 16px;
 }
 
-/* Home page globe */
+/* Home page globe. The map fills the window, with the text over its lower part. */
 .globe-hero {
-  /* Height kept for the caption and buttons under the globe, which takes what is left */
-  --globe-text: 18rem;
-  --globe-size: clamp(
-    170px,
-    min(100vw - var(--sidebar-w) - 2 * var(--gutter), 100svh - var(--header-h) - var(--globe-text)),
-    760px
-  );
-  --globe-title: min(16vw, var(--globe-size) * 0.24);
+  --globe-title: clamp(3.2rem, min(14.5vw, 21svh), 11rem);
 }
 
-.globe-hero-stage {
-  position: relative;
-  flex: none;
-  width: var(--globe-size);
-  height: var(--globe-size);
+.globe-stage-live {
+  cursor: grab;
+  /* A finger turns the globe sideways and still scrolls the page up and down */
+  touch-action: pan-y;
 }
 
-/* Room for the section label in the bottom corner, which the side rail replaces at 1280px */
-.globe-hero-layout {
-  padding-bottom: 3rem;
+.globe-stage-live[data-dragging] {
+  cursor: grabbing;
 }
 
-@media (min-width: 1280px) {
-  .globe-hero {
-    --globe-text: 15.5rem;
-  }
-
-  .globe-hero-layout {
-    padding-bottom: 0;
-  }
+.hero-scrim {
+  background: linear-gradient(to top, var(--bg) 12%, transparent);
+  opacity: 0.9;
+  transition: opacity 0.4s;
 }
 
-/* A phone held sideways has no room under the globe, so the text goes beside it */
-@media (max-height: 520px) and (orientation: landscape) {
-  .globe-hero {
-    --globe-size: min(45vw, 100svh - var(--header-h) - 1.5rem);
-    --globe-title: calc(var(--globe-size) * 0.19);
-  }
-
-  .globe-hero-layout {
-    flex-direction: row;
-    padding-bottom: 0;
-  }
+.hero-scrim[data-off] {
+  opacity: 0;
 }
 
-/* 3D letters. The section matches the scene's own background, so there is no flash on load. */
-.letters-section {
-  height: min(70svh, 520px);
-  min-height: 380px;
-  overflow: hidden;
+.rail-scrim {
+  background: linear-gradient(to left, var(--bg) 45%, transparent);
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+/* Leaves room for the section label in the bottom corner, below 1280px */
+.hero-text {
+  padding-bottom: 3.25rem;
+}
+
+.map-credit {
+  bottom: 1.25rem;
+}
+
+/* The letters' text sits above the button */
+.letters-hint {
+  bottom: 9.25rem;
+}
+
+.letters-stage {
   background-color: #0d0f12;
 }
 
-:root[data-theme="light"] .letters-section {
+:root[data-theme="light"] .letters-stage {
   background-color: #eef1f4;
 }
 
-@media (min-width: 768px) {
-  .letters-section {
-    height: min(100dvh, 780px);
-    min-height: 440px;
+@media (min-width: 1280px) {
+  .hero-text {
+    padding-bottom: 1.5rem;
+  }
+
+  .letters-hint {
+    bottom: 7.5rem;
   }
 }
 
-/* Plain text in place of the 3D letters */
-.letters-section.letters-still {
-  display: grid;
-  align-items: center;
-  height: auto;
-  min-height: 0;
-  padding-block: clamp(5rem, 14vw, 11rem);
+/* A phone held sideways: smaller words, so that the map still shows above them */
+@media (max-height: 520px) and (orientation: landscape) {
+  .globe-hero {
+    --globe-title: 17svh;
+  }
+
+  .hero-text {
+    padding-bottom: 0.5rem;
+  }
+
+  .hero-text > :not(:last-child) {
+    margin-top: 0.5rem;
+  }
+
+  .letters-hint {
+    bottom: 5.75rem;
+  }
 }
 
+/* A place on the map. The element itself is the exact point, and moves with the map. */
+.map-pin {
+  --pin: #f0437f;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+
+:root[data-theme="light"] .map-pin {
+  --pin: #d71760;
+}
+
+.map-pin-dot,
+.map-pin-dot::after {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.map-pin-dot {
+  border: 2px solid #ffffff;
+  background-color: var(--pin);
+}
+
+.map-pin-dot::after {
+  content: "";
+  top: -2px;
+  left: -2px;
+  border: 2px solid var(--pin);
+  animation: pinPulse 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+.map-pin-label {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(80vw, 22rem);
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background-color: var(--bg);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.map-pin-label:empty {
+  display: none;
+}
+
+/* The college's name comes up once the map has nearly landed */
+.map-pin-college .map-pin-label {
+  padding: 0.6rem 0.95rem;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.map-pin-college[data-named] .map-pin-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.map-pin-label strong,
+.map-pin-label strong + span {
+  display: block;
+}
+
+.map-pin-label strong {
+  font-size: 15px;
+}
+
+.map-pin-label strong + span {
+  color: var(--dim);
+}
+
+@keyframes pinPulse {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3.6);
+    opacity: 0;
+  }
+}
+
+/* Turning the globe with the keyboard. Shows only while one of the buttons has the focus. */
+.country-keys {
+  position: absolute;
+  top: calc(var(--header-h) + 1.25rem);
+  left: var(--gutter);
+  z-index: 10;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.country-keys:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.country-keys button {
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--bg);
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+
+/* Plain text in place of the 3D letters */
 .letters-still-frame {
   container-type: inline-size;
 }
@@ -244,12 +470,8 @@ body {
   color: var(--accent);
 }
 
-/* The server sends the moving globe. Where it will be swapped for the still one, hide it until
-   then, or for 3 seconds at most. */
-:root[data-scenes="static"] .globe-hero[data-live] {
-  animation: waitForStill 0s 3s both;
-}
-
+/* The server sends the moving journey. With reduced motion the still one replaces it, so hide it
+   until then, or for 3 seconds at most. */
 @media (prefers-reduced-motion: reduce) {
   .globe-hero[data-live] {
     animation: waitForStill 0s 3s both;
@@ -260,15 +482,6 @@ body {
   from {
     visibility: hidden;
   }
-}
-
-/* The first frame of the globe, shown until WebGL is ready and when it is not available */
-.globe-still {
-  background: url("/images/globe/dark.webp") center / contain no-repeat;
-}
-
-:root[data-theme="light"] .globe-still {
-  background-image: url("/images/globe/light.webp");
 }
 
 /* Subtle perspective wireframe room lines matching reference aesthetic */
@@ -627,9 +840,14 @@ body {
   padding-right: var(--gutter);
 }
 
-/* The section rail needs room beside the sidebar, so it starts at 1280px */
+.has-side-rail,
+body:has(.side-rail) .site-footer {
+  padding-right: calc(var(--gutter) + var(--rail-space));
+}
+
+/* Room for the button that brings the section list back */
 @media (min-width: 1280px) {
-  .has-side-rail {
-    padding-right: calc(var(--gutter) + var(--rail-space));
+  :root[data-rail="off"] body:has(.side-rail) .site-footer {
+    padding-bottom: 6rem;
   }
 }

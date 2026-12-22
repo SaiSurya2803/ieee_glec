@@ -340,18 +340,14 @@ export default config({
         location: text('Campus address'),
         campusLat: fields.number({
           label: 'Campus latitude',
-          description: 'Where the globe lands. For example 17.52',
+          description: 'Where the pin lands. For example 17.5210817',
           validation: { isRequired: true, min: -90, max: 90 },
         }),
         campusLng: fields.number({
           label: 'Campus longitude',
-          description: 'For example 78.38',
+          description: 'For example 78.3657296',
           validation: { isRequired: true, min: -180, max: 180 },
         }),
-        campusCoordsNote: optionalText(
-          'Note about the coordinates',
-          'For editors. Visitors do not see it.',
-        ),
         foundedYear: fields.integer({
           label: 'Founding year',
           validation: { isRequired: true, min: 1900, max: 2100 },
@@ -368,23 +364,20 @@ export default config({
               }),
               {
                 label: 'Stops',
-                description: 'Always four, in the order the globe turns.',
+                description: 'Always seven, from New York to the college. The last one is the name beside the pin.',
                 itemLabel: (props) => props.fields.place.value || 'New stop',
-                validation: { length: { min: 4, max: 4 } },
+                validation: { length: { min: 7, max: 7 } },
               },
             ),
           },
           { label: 'Globe on the home page' },
         ),
-        parentOrg: text('IEEE label'),
-        parentOrgUrl: link('IEEE website'),
         officialJoinUrl: link('IEEE join page'),
         joinFormUrl: fields.url({
           label: 'Join form',
           description:
             'The Google Form for joining the branch. While this is empty, the Membership page says that sign-up is not open yet.',
         }),
-        footerNote: longText('Footer note'),
       },
     }),
   },

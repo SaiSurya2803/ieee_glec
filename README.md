@@ -2,7 +2,7 @@
 
 The website of the IEEE Student Branch at Gokaraju Lailavathi Engineering College (GLEC) in Nizampet, Hyderabad.
 
-- **Home:** a globe that travels from New York to GLEC as you scroll, and 3D letters you can knock over and throw
+- **Home:** a map that travels from New York around the world to the college as you scroll, and ends in 3D letters you can knock over and throw
 - **Pages:** About and the team, Events with a page and photo gallery for each one, Societies, Membership, Articles and Contact
 - **Editing:** an admin panel at `/admin`, so the club can update the site without code
 - **Everywhere:** dark and light themes, keyboard access, and calmer versions for visitors who prefer less motion
@@ -41,7 +41,8 @@ npm run start
 - **Framework:** Next.js (App Router) + TypeScript
 - **Styling:** Tailwind CSS v4 + CSS custom properties (`--bg`, `--ink`, `--accent`, Light/Dark toggle)
 - **Motion:** GSAP + ScrollTrigger + Lenis smooth scroll (`prefers-reduced-motion` supported)
-- **3D:** `cobe` for the globe, and React Three Fiber with the Rapier physics engine for the letters
+- **Globe:** drawn on a canvas by `src/components/home/globe/sphere.ts`, from map files read with `topojson-client`
+- **3D letters:** React Three Fiber with the Rapier physics engine
 - **Typography:** `Archivo` (variable condensed display + grotesque body) & `JetBrains Mono`
 - **Content:** Typed JSON & MDX files under `/content`, edited by hand or in the admin panel ([Keystatic](https://keystatic.com/)). There is no database
 
@@ -62,7 +63,7 @@ Sample content is marked `[PLACEHOLDER]`. [PLACEHOLDERS.md](PLACEHOLDERS.md) lis
 
 | File | Controls |
 | :--- | :--- |
-| `content/site.json` | Branch name, tagline, globe journey captions (`journey`), mission copy, founded year, stats, campus address and coordinates (`campusLat`, `campusLng`), email, socials, footer credit |
+| `content/site.json` | Branch name, tagline, globe journey captions (`journey`), mission copy, founded year, stats, campus address and coordinates (`campusLat`, `campusLng`), email, socials |
 | `content/members/*.json` | One file for each committee member, with a `tenure` such as `2025–26`. `/about` shows the latest tenure, sorted by `order`; keep the files of earlier teams |
 | `content/events/*.json` | One file for each event: `date` (`YYYY-MM-DD`), `type`, `society` (a file name from `content/societies`, or left out for all societies), poster, schedule, speakers, gallery and `registerUrl` |
 | `content/societies/*.json` | One file for each society on `/societies`, sorted by `order` |
@@ -234,16 +235,17 @@ GitHub decides, not the website. Anyone can open the sign-in page, but GitHub re
 
 ### Club Logo and Tab Icon
 
-The logo beside the menu is a placeholder. Replace both files, keeping the names:
+The logo was traced from the club's own picture, with the letter shapes unchanged. The fine lines inside the petals are left out, because they blur at this size. On the dark theme the navy parts are off-white, and the other colours are a little brighter.
 
-- `public/brand/club-logo-dark.svg`: shown on the dark theme, so use light artwork
-- `public/brand/club-logo-light.svg`: shown on the light theme, so use dark artwork
+To change it, replace these files and keep the names. Each one has a `-dark` version for the dark theme and a `-light` version for the light theme:
 
-The icon in the browser tab is a placeholder too. Replace these files, keeping the names:
-
-- `public/brand/club-icon-dark.svg` and `club-icon-light.svg`: square, for dark and light browsers
+- `public/brand/club-logo-dark.svg` and `club-logo-light.svg`: flower, "IEEE SB" and the college name, for the menu
+- `public/brand/club-logo-compact-dark.svg` and `club-logo-compact-light.svg`: flower and "IEEE SB", for the phone header
+- `public/brand/club-icon-dark.svg` and `club-icon-light.svg`: the flower alone, for the browser tab and the hidden menu
 - `public/brand/club-icon.png`: 48 × 48 pixels, for browsers that cannot show the SVG ones
 - `public/brand/club-icon-apple.png`: 180 × 180 pixels without transparency, for iPhone home screens
+
+If the new artwork has a different shape, change the sizes in `src/components/layout/ClubLogo.tsx`.
 
 ### IEEE Logo
 
@@ -256,28 +258,41 @@ public/brand/ieee-logo.svg
 To replace it with your official branch-issued asset from the [IEEE Brand Experience](https://brand-experience.ieee.org/) portal:
 
 1. Overwrite `public/brand/ieee-logo.svg` with your official SVG file (keep clear space intact).
-2. Reload the page — the Home page and the Open Graph image automatically read `/public/brand/ieee-logo.svg`.
+2. Reload the page — the Open Graph image, which shows when a link to the site is shared, reads `/public/brand/ieee-logo.svg`.
+
+## Side Bars
+
+On screens 1024 px and wider the menu can be hidden, and from 1280 px the section list can too. The browser remembers both. `src/components/layout/side-bars.ts` holds the state, and the widths and the movement are at the top of `src/app/globals.css`. Lay out new parts with `--sidebar-w`, `--rail-space` or the class `has-side-rail`, and they will follow the bars.
 
 ## Home Page
 
 ### Globe
 
-- **Words:** edit `journey` in `content/site.json`. Keep the four stops in the same order.
-- **Last stop:** set `campusLat` and `campusLng` in the same file to the exact campus position.
-- **Timing, views and country markers:** `src/components/home/globe/journey.ts`. Colours for each theme are in `palette.ts` beside it.
-- **Still images:** `public/images/globe/` holds the globe's first frame for each theme. It shows while the globe loads, and in its place for visitors who prefer reduced motion or have no WebGL. If you change the colours or the starting view, replace these too.
-- **Start-up:** `warm-up.ts` and `build-globe.ts` prepare the graphics in the background, so the page does not freeze while the globe loads. `build-globe.ts` relies on how version 2.2.1 of `cobe` works inside, so `package.json` fixes that version. Test the globe if you ever update it.
+- **Words:** edit `journey` in `content/site.json`. Keep the seven stops in the same order. The last one is the name beside the pin.
+- **College position:** `campusLat` and `campusLng` in the same file. They come from the college's own listing on Google Maps.
+- **Timing and views:** `src/components/home/globe/journey.ts`. The colours of both themes and what each stop shows are in `draw-map.ts` beside it, and the countries are in `places.ts`.
+- **Interaction:** visitors can drag the globe, and point at or tap a country's dot for its name. With the keyboard, two buttons appear on the Tab key and go from country to country.
+- **Map files:** `public/maps/world.json` loads with the page. `india.json` and `campus.json` load once the journey needs them. The roads and buildings only cover the area around the college, so a college somewhere else needs a new `campus.json`.
+
+| Map data | Source | Licence |
+| :--- | :--- | :--- |
+| Countries, with India's borders as India draws them, and Indian states | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
+| Telangana and its districts | [geoBoundaries](https://www.geoboundaries.org/), from Pathways Data (2021) | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Roads, water, buildings and campus outline | [OpenStreetMap](https://www.openstreetmap.org/copyright), December 2026 | [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
+
+Keep the credit line that shows on the map. The licence requires it.
 
 ### Home Page 3D Letters
 
 - **Club font:** convert the font with [facetype.js](https://gero3.github.io/facetype.js/) and save it as `public/fonts/club-font.typeface.json`. Then restart the dev server, or rebuild. Until that file exists, the letters use `placeholder-bold.typeface.json`, a [PLACEHOLDER] font (Helvetiker Bold, free to use).
 - **Feel and colours:** swipe speed, throw strength, gravity, particle counts and theme colours are all in `src/components/home/letters/tuning.ts`.
-- **One scene at a time:** `src/components/home/scene-turn.ts` lets only the globe or the letters render, whichever fills more of the screen.
+- **Place on the page:** the letters are the end of the globe's journey, inside `GlobeHero.tsx`. Their code starts to load during the journey, and `warm-up.ts` wakes the graphics first, so the page does not freeze.
 - **Original prototype:** `reference/falling-letters-demo.html`. The site does not use it.
 
 ### Motion and Fallbacks
 
-- **Still home page:** the globe and the 3D letters become a picture and plain text when the visitor prefers reduced motion, WebGL is missing, the device reports 4 or fewer cores and 4 GB of memory or less, or the first frames run below 20 a second. The rules are in `src/components/home/scene-support.ts` and `scene-support-script.ts`. A slow device is remembered until the tab closes.
+- **Reduced motion on the home page:** the journey becomes one picture of the globe with the stops listed below it, and the letters become plain text.
+- **Letters as plain text:** this also happens when WebGL is missing, the device reports 4 or fewer cores and 4 GB of memory or less, or the first frames of the letters run below 20 a second. The globe needs no WebGL, and lowers its own resolution on a slow device. The rules are in `src/components/home/scene-support.ts` and `scene-support-script.ts`. A slow device is remembered until the tab closes.
 - **Page wipe:** `src/app/(site)/template.tsx` starts it, and `pageWipe` in `src/app/globals.css` sets its look and speed. The browser's back and forward buttons skip it.
 - **Page titles:** use `<PageTitle>` (`src/components/ui/PageTitle.tsx`) for the `<h1>` of every new page.
 - **Reduced motion** also switches off the wipe, the title animation and smooth scrolling. To try it in Chrome: DevTools > Rendering > Emulate CSS media feature prefers-reduced-motion.

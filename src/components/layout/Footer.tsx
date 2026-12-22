@@ -6,29 +6,9 @@ import { NAV_ITEMS } from './nav-items';
 export function Footer({ site }: { site: SiteConfig }) {
   return (
     <footer className="relative z-10 border-t border-[var(--line)] bg-[var(--bg)]">
-      <div className="container-page py-12 md:py-16">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <p className="font-display text-3xl uppercase tracking-tight text-[var(--ink)] md:text-4xl">
-              {site.name}
-            </p>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--dim)]">
-              {site.footerNote}
-            </p>
-            <div className="mt-5 flex items-center gap-3">
-              <a
-                href={site.parentOrgUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-meta inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
-              >
-                <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                <span>{site.parentOrg}</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="md:col-span-3">
+      <div className="site-footer container-page py-12 md:py-16">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr] lg:gap-16">
+          <div>
             <h2 className="font-meta mb-3 uppercase text-[var(--faint)]">Navigate</h2>
             <ul className="grid grid-cols-2 gap-x-4 text-sm">
               {NAV_ITEMS.map((link) => (
@@ -44,7 +24,7 @@ export function Footer({ site }: { site: SiteConfig }) {
             </ul>
           </div>
 
-          <div className="md:col-span-4">
+          <div>
             <h2 className="font-meta mb-3 uppercase text-[var(--faint)]">Contact</h2>
             <p className="text-sm text-[var(--dim)]">{site.location}</p>
             <a
@@ -53,7 +33,11 @@ export function Footer({ site }: { site: SiteConfig }) {
             >
               {site.email}
             </a>
-            <ul className="mt-5 flex flex-wrap items-center gap-3">
+          </div>
+
+          <div>
+            <h2 className="font-meta mb-3 uppercase text-[var(--faint)]">Follow us</h2>
+            <ul className="flex flex-wrap items-center gap-3">
               {site.socials.map((s) => (
                 <li key={s.platform}>
                   <a

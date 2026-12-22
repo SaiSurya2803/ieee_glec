@@ -11,3 +11,4 @@ See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full brief and [TODO.md](TODO.m
 - [x] Part 7: Admin panel (Keystatic)
 - [x] Part 8: Contact form, analytics, SEO, security
 - [x] Part 9: Final quality pass and handover
+- [x] Club's changes: new logo, full-window globe that ends in the 3D letters, side bars that can be hidden, section list fix, simpler footer

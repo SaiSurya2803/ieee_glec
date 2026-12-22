@@ -1,24 +1,33 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, Pause } from 'lucide-react';
 import type { SiteConfig } from '@/lib/types';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 import { PageTitle } from '@/components/ui/PageTitle';
-import { rememberSlowDevice, turnOffScenes, useSceneOff } from '../scene-support';
+import { LettersStage, StillWord } from '../letters/LettersStage';
 import { GlobeStage, type GlobeStageHandle } from './GlobeStage';
-import { JOURNEY_END, JOURNEY_START, stopAt } from './journey';
+import {
+  JOURNEY_START,
+  LETTERS_FROM,
+  LOAD_LETTERS_FROM,
+  lettersShown,
+  stopAt,
+} from './journey';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** How long the page stays pinned, in screen heights. */
-const PINNED_SCREENS = 4;
+/** How far the page scrolls during the journey, in screen heights. */
+const JOURNEY_SCREENS = 9;
 /** How long the button takes to play the whole journey. */
-const PLAY_SECONDS = 15;
+const PLAY_SECONDS = 26;
 /** Scroll past several stops quickly and only the one you settle on is announced. */
 const ANNOUNCE_DELAY_MS = 350;
+/** The map is on the screen, close enough to show roads, between these. */
+const ROADS = [0.72, 0.95] as const;
+const WORLD = [0.22, 0.48] as const;
 
 const SCROLL_KEYS = new Set([
   'Escape',
@@ -33,70 +42,68 @@ const SCROLL_KEYS = new Set([
 /** Nearly constant speed, with a soft start and finish. */
 const playEasing = (t: number) => 0.7 * t + 0.3 * t * t * (3 - 2 * t);
 
+const within = (progress: number, [from, to]: readonly [number, number]) =>
+  progress > from && progress < to;
+
 export function GlobeHero({ site }: { site: SiteConfig }) {
-  const pinRef = useRef<HTMLDivElement | null>(null);
-  const titleRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const lettersRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<GlobeStageHandle | null>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
-  const { reducedMotion, scrollTo, stopScroll } = useLenisScroll();
+  const { reducedMotion: still, scrollTo, stopScroll } = useLenisScroll();
 
-  const globeOff = useSceneOff('globe');
   const [started, setStarted] = useState(false);
   const [stop, setStop] = useState(-1);
+  const [arrived, setArrived] = useState(false);
+  const [loadLetters, setLoadLetters] = useState(false);
+  const [zone, setZone] = useState<'world' | 'roads' | ''>('');
   const [playing, setPlaying] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
-  const still = reducedMotion || globeOff;
   const campus = useMemo(
     () => ({ lat: site.campusLat, lng: site.campusLng }),
     [site.campusLat, site.campusLng],
   );
   const stops = site.journey.stops;
-  const lastStop = stops.length - 1;
-  const handleUnsupported = useCallback(() => turnOffScenes('globe', 'letters'), []);
-  const handleSlow = useCallback(() => {
-    rememberSlowDevice();
-    const travelling = (triggerRef.current?.progress ?? 0) > JOURNEY_START;
-    // Swapping the pinned globe for the short still page would throw a travelling visitor
-    // several screens down, so leave the globe running for them.
-    if (travelling) turnOffScenes('letters');
-    else turnOffScenes('globe', 'letters');
-  }, []);
+  const lastStop = stops[stops.length - 1];
 
-  // Pin the section and let the scroll position drive everything in it. A layout effect, so
-  // that the page has its full length before the visitor sees it.
-  useLayoutEffect(() => {
-    const pin = pinRef.current;
-    if (!pin || still) return;
+  // The section is taller than the screen and its content sticks to the top, so the scroll
+  // position drives the journey. Nothing is measured in pixels, so it follows the side bars.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || still) return;
 
-    const sync = ({ progress }: ScrollTrigger) => {
+    const sync = ({ progress }: { progress: number }) => {
       stageRef.current?.setProgress(progress);
       setStarted(progress > JOURNEY_START);
       setStop(stopAt(progress));
-      if (titleRef.current) {
-        const faded = Math.min(1, progress / 0.08);
-        titleRef.current.style.opacity = String(1 - faded);
-        titleRef.current.style.transform = `translate3d(0, ${-40 * faded}px, 0)`;
+      setArrived(progress >= LETTERS_FROM);
+      if (progress > LOAD_LETTERS_FROM) setLoadLetters(true);
+      setZone(within(progress, WORLD) ? 'world' : within(progress, ROADS) ? 'roads' : '');
+      const letters = lettersRef.current;
+      if (letters) {
+        const shown = lettersShown(progress);
+        letters.style.opacity = String(shown);
+        letters.style.transform = `translate3d(0, ${((1 - shown) * 9).toFixed(2)}%, 0)`;
+        letters.style.visibility = shown > 0 ? 'visible' : 'hidden';
       }
     };
-    const title = titleRef.current;
     const trigger = ScrollTrigger.create({
-      trigger: pin,
+      trigger: section,
       start: 'top top',
-      end: `+=${PINNED_SCREENS * 100}%`,
-      pin: true,
+      end: 'bottom bottom',
       onUpdate: sync,
       onRefresh: sync,
     });
     triggerRef.current = trigger;
 
     return () => {
-      trigger.kill(true);
+      trigger.kill();
       triggerRef.current = null;
-      title?.removeAttribute('style');
       setStarted(false);
       setStop(-1);
+      setArrived(false);
       setPlaying(false);
     };
   }, [still]);
@@ -129,23 +136,26 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const current = stops[stop];
-      setAnnouncement(
-        current
-          ? `Stop ${stop + 1} of ${stops.length}: ${[current.place, current.caption].filter(Boolean).join('. ')}`
-          : '',
-      );
+      setAnnouncement(current ? [current.place, current.caption].filter(Boolean).join('. ') : '');
     }, ANNOUNCE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [stop, stops]);
 
-  const leave = () => {
+  const leave = useCallback(() => {
     setPlaying(false);
-    scrollTo('#letters', { duration: 1.2 });
+    scrollTo('#branch', { duration: 1.2 });
+  }, [scrollTo]);
+
+  const skip = () => {
+    const trigger = triggerRef.current;
+    setPlaying(false);
+    setLoadLetters(true);
+    if (trigger) scrollTo(trigger.end, { duration: 1.6 });
   };
 
   const handlePrimary = () => {
     const trigger = triggerRef.current;
-    if (still || !trigger || (stop === lastStop && !playing)) {
+    if (still || !trigger || (arrived && !playing)) {
       leave();
       return;
     }
@@ -154,119 +164,132 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
       setPlaying(false);
       return;
     }
-    const share = Math.max(0, JOURNEY_END - trigger.progress) / JOURNEY_END;
     setPlaying(true);
-    scrollTo(trigger.start + (trigger.end - trigger.start) * JOURNEY_END, {
-      duration: Math.max(1.5, PLAY_SECONDS * share),
+    scrollTo(trigger.end, {
+      duration: Math.max(1.5, PLAY_SECONDS * (1 - trigger.progress)),
       easing: playEasing,
       onComplete: () => setPlaying(false),
     });
   };
 
   let primaryLabel = site.journey.prompt;
-  if (still || (stop === lastStop && !playing)) primaryLabel = 'Keep exploring';
+  if (still || (arrived && !playing)) primaryLabel = 'Keep exploring';
   else if (playing) primaryLabel = 'Pause';
   else if (started) primaryLabel = 'Continue the journey';
 
-  const eyebrow = (
-    <p className="font-meta mb-3 uppercase tracking-[0.14em] text-[var(--accent-text)]">
-      IEEE Student Branch · Est. {site.foundedYear}
-    </p>
-  );
-
-  const title = (
-    <div
-      ref={titleRef}
-      className={
-        still
-          ? 'pt-10 text-center'
-          : 'pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center'
-      }
-    >
-      {still && eyebrow}
+  const intro = (
+    <>
+      <p className="font-meta mb-3 uppercase tracking-[0.14em] text-[var(--accent-text)]">
+        IEEE Student Branch · Est. {site.foundedYear}
+      </p>
       <PageTitle className="font-display whitespace-nowrap text-[length:var(--globe-title)] uppercase leading-[0.86] tracking-[-0.03em] text-[var(--ink)]">
         {site.name}
       </PageTitle>
-    </div>
+      <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--dim)] md:text-lg">
+        {site.tagline}
+      </p>
+    </>
   );
 
+  const primaryButton = (
+    <button
+      type="button"
+      onClick={handlePrimary}
+      className="inline-flex items-center gap-2.5 rounded-full bg-[var(--pill-bg)] px-6 py-3 text-sm font-semibold text-[var(--pill-ink)] transition-transform duration-300 hover:scale-[1.03]"
+    >
+      <span>{primaryLabel}</span>
+      {playing ? (
+        <Pause className="h-4 w-4" aria-hidden="true" />
+      ) : (
+        <ArrowDown className="animate-arrow-nudge h-4 w-4" aria-hidden="true" />
+      )}
+    </button>
+  );
+
+  const stage = (
+    <GlobeStage
+      ref={stageRef}
+      campus={campus}
+      college={{ name: lastStop.caption || lastStop.place, place: lastStop.place }}
+      still={still}
+    />
+  );
+
+  if (still) {
+    return (
+      <section id="hero" aria-label="From New York to GLEC" className="globe-hero relative pb-20 pt-[var(--header-h)]">
+        <div className="container-page has-side-rail pt-14 text-center">{intro}</div>
+        <div className="relative mt-8 h-[min(78svh,760px)]">{stage}</div>
+        <div className="container-page has-side-rail">
+          <ol
+            aria-label="The journey"
+            className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {stops.map(({ place, caption }) => (
+              <li key={place} className="border-t border-[var(--line)] pt-4">
+                {caption && <p className="text-sm text-[var(--dim)]">{place}</p>}
+                <p className="font-display mt-1 text-2xl uppercase text-[var(--ink)]">
+                  {caption || place}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <StillWord />
+          <div className="text-center">{primaryButton}</div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section id="hero" aria-label="From New York to GLEC" className="relative">
-      <div
-        ref={pinRef}
-        data-live={still ? undefined : ''}
-        className={`globe-hero relative flex flex-col overflow-x-clip pt-[var(--header-h)] ${
-          still ? 'pb-20' : 'h-dvh'
-        }`}
-      >
-        <div
-          className={`container-page relative flex flex-1 flex-col items-center justify-center gap-2 ${
-            still ? '' : 'globe-hero-layout'
-          }`}
-        >
-          {still && title}
+    <section
+      ref={sectionRef}
+      id="hero"
+      aria-label="From New York to GLEC"
+      className="globe-hero relative"
+      data-live=""
+      style={{ height: `${100 + JOURNEY_SCREENS * 100}svh` }}
+    >
+      <div className="sticky top-0 h-dvh overflow-hidden">
+        {stage}
 
-          <div className="globe-hero-stage">
-            <GlobeStage
-              ref={stageRef}
-              campus={campus}
-              still={still}
-              onUnsupported={handleUnsupported}
-              onSlow={handleSlow}
-            />
-            {!still && title}
-          </div>
+        {/* Keeps the section list readable over the map */}
+        <div className="rail-scrim absolute inset-y-0 right-0 w-[calc(var(--rail-space)*1.6)]" />
 
-          <div className="flex w-full max-w-5xl flex-col items-center text-center">
-            {still && (
-              <p className="max-w-xl text-[15px] leading-relaxed text-[var(--dim)] md:text-lg">
-                {site.tagline}
-              </p>
-            )}
+        <div ref={lettersRef} className="absolute inset-0" style={{ visibility: 'hidden' }}>
+          <LettersStage load={loadLetters} active={arrived} />
+        </div>
 
-            <div className={still ? 'w-full' : 'grid w-full place-items-center'}>
-              {!still && (
-                <div
-                  className={`col-start-1 row-start-1 max-w-xl transition-opacity duration-300 ${
-                    stop === -1 ? '' : 'opacity-0'
-                  }`}
-                >
-                  {eyebrow}
-                  <p className="text-[15px] leading-relaxed text-[var(--dim)] md:text-lg">
-                    {site.tagline}
-                  </p>
-                </div>
-              )}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 pr-[var(--rail-space)]">
+          <div
+            data-off={arrived || undefined}
+            className="hero-scrim absolute inset-x-0 -top-16 bottom-0"
+          />
+          <div className="hero-text container-page relative flex flex-col items-center text-center">
+            <div className="grid w-full place-items-center items-end">
+              <div
+                className={`col-start-1 row-start-1 transition-[opacity,transform] duration-500 ${
+                  started ? '-translate-y-6 opacity-0' : ''
+                }`}
+              >
+                {intro}
+              </div>
               <ol
                 aria-label="The journey"
-                className={
-                  still
-                    ? 'mt-10 grid gap-8 text-left sm:grid-cols-2 lg:grid-cols-4'
-                    : 'col-start-1 row-start-1 grid place-items-center'
-                }
+                className="col-start-1 row-start-1 grid place-items-center"
               >
                 {stops.map(({ place, caption }, index) => (
                   <li
                     key={place}
-                    className={
-                      still
-                        ? 'border-t border-[var(--line)] pt-4'
-                        : `col-start-1 row-start-1 transition-[opacity,transform] duration-300 ${
-                            index === stop ? '' : 'translate-y-2 opacity-0'
-                          }`
-                    }
+                    // The pin itself names the last stop, right where it is on the map.
+                    className={`col-start-1 row-start-1 transition-[opacity,transform] duration-300 ${
+                      index === stop && index < stops.length - 1 ? '' : 'translate-y-2 opacity-0'
+                    }`}
                   >
-                    <p className="font-meta text-[var(--accent-text)]">
-                      <span className="tabular-nums">
-                        {index + 1} / {stops.length}
-                      </span>
-                      {caption && <span> · {place}</span>}
-                    </p>
-                    <p
-                      className={`font-display mt-2 uppercase text-[var(--ink)] ${
-                        still ? 'text-3xl' : 'text-[clamp(1.9rem,min(5vw,7svh),3.75rem)]'
-                      }`}
-                    >
+                    {caption && (
+                      <p className="text-[15px] text-[var(--accent-text)] md:text-base">{place}</p>
+                    )}
+                    <p className="font-display mt-1.5 text-[clamp(2.1rem,min(6vw,9svh),4.6rem)] uppercase text-[var(--ink)]">
                       {caption || place}
                     </p>
                   </li>
@@ -276,35 +299,48 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
 
             <div
               ref={controlsRef}
-              className="mt-5 flex min-h-12 flex-wrap items-center justify-center gap-4"
+              className="pointer-events-auto mt-5 flex min-h-12 flex-wrap items-center justify-center gap-4"
             >
-              <button
-                type="button"
-                onClick={handlePrimary}
-                className="inline-flex items-center gap-2.5 rounded-full bg-[var(--pill-bg)] px-6 py-3 text-sm font-semibold text-[var(--pill-ink)] transition-transform duration-300 hover:scale-[1.03]"
-              >
-                <span>{primaryLabel}</span>
-                {playing ? (
-                  <Pause className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <ArrowDown className="animate-arrow-nudge h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-              {!still && !started && (
-                <span className="font-meta text-[var(--dim)]">or scroll</span>
-              )}
-              {!still && started && stop !== lastStop && (
+              {primaryButton}
+              {!started && <span className="font-meta text-[var(--dim)]">or scroll</span>}
+              {started && !arrived && (
                 <button
                   type="button"
-                  onClick={leave}
+                  onClick={skip}
                   className="editorial-link min-h-11 px-1 font-meta text-[var(--dim)] transition-colors hover:text-[var(--ink)]"
                 >
                   Skip
                 </button>
               )}
             </div>
+            <p
+              aria-hidden={zone !== 'world'}
+              className={`mt-2 h-5 text-sm text-[var(--dim)] transition-opacity duration-300 ${
+                zone === 'world' ? '' : 'opacity-0'
+              }`}
+            >
+              <span className="[@media(hover:none)]:hidden">Drag to turn the globe, or point at a dot</span>
+              <span className="hidden [@media(hover:none)]:inline">Swipe sideways to turn it, or tap a dot</span>
+            </p>
           </div>
         </div>
+
+        <p
+          className={`map-credit absolute left-[var(--gutter)] max-w-[calc(100%-10rem)] text-[11px] text-[var(--dim)] transition-opacity duration-300 ${
+            zone === 'roads' ? '' : 'invisible opacity-0'
+          }`}
+        >
+          Map data ©{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tap-area underline underline-offset-2"
+          >
+            OpenStreetMap contributors
+          </a>
+          , geoBoundaries
+        </p>
 
         <p aria-live="polite" className="sr-only">
           {announcement}

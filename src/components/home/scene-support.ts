@@ -1,46 +1,34 @@
 import { useSyncExternalStore } from 'react';
 import { SLOW_KEY } from './scene-support-script';
-import type { SceneName } from './scene-turn';
 
 /**
- * Decides which 3D scenes are replaced by their still versions, apart from reduced motion,
- * which useLenisScroll() reports.
+ * Decides when the 3D letters are replaced by plain text, apart from reduced motion, which
+ * useLenisScroll() reports.
  */
 
-const turnedOff = new Set<SceneName>();
+let off: boolean | undefined;
 const listeners = new Set<() => void>();
-let readDocument = false;
-
-function isOff(name: SceneName): boolean {
-  if (!readDocument) {
-    readDocument = true;
-    if (document.documentElement.dataset.scenes === 'static') {
-      turnedOff.add('globe').add('letters');
-    }
-  }
-  return turnedOff.has(name);
-}
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-/** True once the scene should show its still version. */
-export function useSceneOff(name: SceneName): boolean {
+/** True once the letters should be plain text. */
+export function useLettersOff(): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => isOff(name),
+    () => (off ??= document.documentElement.dataset.scenes === 'static'),
     () => false,
   );
 }
 
-export function turnOffScenes(...names: SceneName[]) {
-  for (const name of names) turnedOff.add(name);
+export function turnOffLetters() {
+  off = true;
   for (const listener of listeners) listener();
 }
 
-/** Starts with the still versions if this tab loads the site again. */
+/** Starts with the plain text if this tab loads the site again. */
 export function rememberSlowDevice() {
   try {
     window.sessionStorage.setItem(SLOW_KEY, 'slow');

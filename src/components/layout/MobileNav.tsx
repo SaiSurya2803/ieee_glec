@@ -111,7 +111,7 @@ export function MobileNav() {
           >
             <Menu className="h-4 w-4" aria-hidden="true" />
           </button>
-          <ClubLogo />
+          <ClubLogo variant="compact" />
         </div>
       </header>
 

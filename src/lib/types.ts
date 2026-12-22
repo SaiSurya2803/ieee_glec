@@ -14,7 +14,7 @@ export interface SiteStat {
   suffix: string;
 }
 
-/** The words on the home page globe. The four stops always come in this order. */
+/** The words on the home page globe. The seven stops always come in this order. */
 export interface JourneyContent {
   prompt: string;
   stops: Array<{
@@ -35,16 +35,12 @@ export interface SiteConfig {
   location: string;
   campusLat: number;
   campusLng: number;
-  campusCoordsNote?: string;
   email: string;
-  parentOrg: string;
-  parentOrgUrl: string;
   officialJoinUrl: string;
   /** The club's Google Form for joining. Missing until there is one. */
   joinFormUrl?: string;
   stats: SiteStat[];
   socials: SocialLink[];
-  footerNote: string;
 }
 
 export interface Member {

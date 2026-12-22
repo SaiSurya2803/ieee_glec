@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
+import { toggleSideBar } from './side-bars';
 
 export interface RailItem {
   id: string;
@@ -16,6 +18,12 @@ interface ProgressRailProps {
   ariaLabel?: string;
 }
 
+/** A section becomes the current one once its top passes this share of the screen. */
+const READING_LINE = 0.4;
+
+/** Whatever the visitor does to scroll by themselves. */
+const SCROLL_EVENTS = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+
 export function ProgressRail({
   items,
   activeId: controlledActiveId,
@@ -26,7 +34,13 @@ export function ProgressRail({
   const [observedId, setObservedId] = useState<string>(items[0]?.id ?? '');
   const [scrollPct, setScrollPct] = useState(0);
 
-  const activeId = controlledActiveId ?? observedId;
+  /** The item just clicked. It stays current until the visitor scrolls away by themselves. */
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const railRef = useRef<HTMLElement | null>(null);
+  const hideRef = useRef<HTMLButtonElement | null>(null);
+  const showRef = useRef<HTMLButtonElement | null>(null);
+
+  const activeId = pickedId ?? controlledActiveId ?? observedId;
 
   useEffect(() => {
     const updateScroll = () => {
@@ -50,30 +64,46 @@ export function ProgressRail({
   useEffect(() => {
     if (controlledActiveId !== undefined || items.length === 0) return;
 
-    const elements = items
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top));
-        if (visible[0]?.target.id) {
-          setObservedId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-28% 0px -48% 0px',
-        threshold: [0, 0.2, 0.6],
-      },
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    // Works out the current section from all of them each time, instead of from whichever one just
+    // came into view, so it is right in both directions and after a jump.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * READING_LINE;
+      const atEnd =
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      let current = items[0].id;
+      for (const { id } of items) {
+        const element = document.getElementById(id);
+        if (element && (atEnd || element.getBoundingClientRect().top <= line)) current = id;
+      }
+      setObservedId(current);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
   }, [controlledActiveId, items]);
+
+  useEffect(() => {
+    if (!pickedId) return;
+    const release = (event: Event) => {
+      if (railRef.current?.contains(event.target as Node)) return;
+      setPickedId(null);
+    };
+    for (const name of SCROLL_EVENTS) window.addEventListener(name, release, { passive: true });
+    return () => {
+      for (const name of SCROLL_EVENTS) window.removeEventListener(name, release);
+    };
+  }, [pickedId]);
 
   if (items.length === 0) return null;
 
@@ -84,6 +114,7 @@ export function ProgressRail({
   const activeItem = items[activeIdx];
 
   const handleClick = (id: string) => {
+    setPickedId(id);
     if (onSelect) {
       onSelect(id);
       return;
@@ -94,6 +125,16 @@ export function ProgressRail({
     }
   };
 
+  const label = (
+    <>
+      <span className="text-[var(--accent-text)] tabular-nums">
+        {String(activeIdx + 1).padStart(2, '0')}
+      </span>
+      <span className="mx-1.5 text-[var(--faint)]">/</span>
+      <span>{activeItem.label}</span>
+    </>
+  );
+
   return (
     <>
       {/* Below 1280px: ultra-slim hairline progress bar + compact scene indicator */}
@@ -103,21 +144,44 @@ export function ProgressRail({
           style={{ transform: `scaleX(${scrollPct})` }}
         />
       </div>
-      {activeItem && (
-        <div className="pointer-events-none fixed right-4 bottom-4 z-30 rounded-full border border-[var(--line)] bg-[var(--bg)]/85 px-3 py-1 font-meta text-[11px] text-[var(--ink)] backdrop-blur-md xl:hidden">
-          <span className="text-[var(--accent-text)] tabular-nums">
-            {String(activeIdx + 1).padStart(2, '0')}
-          </span>
-          <span className="mx-1.5 text-[var(--faint)]">/</span>
-          <span>{activeItem.label}</span>
-        </div>
-      )}
+      <div className="pointer-events-none fixed right-4 bottom-4 z-30 rounded-full border border-[var(--line)] bg-[var(--bg)]/85 px-3 py-1 font-meta text-[11px] text-[var(--ink)] backdrop-blur-md xl:hidden">
+        {label}
+      </div>
+
+      {/* 1280px and wider, with the list hidden */}
+      <button
+        ref={showRef}
+        type="button"
+        title="Show the section list"
+        onClick={() => {
+          toggleSideBar('rail');
+          hideRef.current?.focus({ preventScroll: true });
+        }}
+        className="side-rail-pill fixed right-[var(--gutter)] bottom-6 z-30 min-h-11 items-center rounded-full border border-[var(--line)] bg-[var(--bg)]/85 px-4 font-meta text-[11px] text-[var(--ink)] backdrop-blur-md transition-colors hover:border-[var(--accent-text)]"
+      >
+        <PanelRightOpen className="mr-2.5 h-4 w-4" aria-hidden="true" />
+        <span className="sr-only">Show the section list. Now at: </span>
+        {label}
+      </button>
 
       {/* 1280px and wider: vertical numbered side progress rail */}
       <aside
+        ref={railRef}
         aria-label={ariaLabel}
-        className="fixed right-[var(--gutter)] top-1/2 z-30 hidden w-[148px] -translate-y-1/2 flex-col xl:flex"
+        className="side-rail fixed right-[var(--gutter)] top-1/2 z-30 hidden w-[148px] -translate-y-1/2 flex-col xl:flex"
       >
+        <button
+          ref={hideRef}
+          type="button"
+          onClick={() => {
+            toggleSideBar('rail');
+            showRef.current?.focus({ preventScroll: true });
+          }}
+          className="tap-area mb-5 inline-flex items-center gap-2 self-start font-meta text-[11px] text-[var(--dim)] transition-colors hover:text-[var(--ink)]"
+        >
+          <PanelRightClose className="h-4 w-4" aria-hidden="true" />
+          <span>Hide list</span>
+        </button>
         <div className="relative pl-4">
           {/* Hairline background track */}
           <span

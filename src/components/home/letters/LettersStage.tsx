@@ -2,12 +2,11 @@
 
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import { useLenisScroll } from '@/components/providers/LenisProvider';
 import { useTheme } from '@/components/providers/ThemeProvider';
-import { rememberSlowDevice, turnOffScenes, useSceneOff } from '../scene-support';
-import { watchScene } from '../scene-turn';
+import { rememberSlowDevice, turnOffLetters, useLettersOff } from '../scene-support';
 import type { LettersHandle } from './Letters';
 import { WORD } from './tuning';
+import { warmUpGraphics } from './warm-up';
 
 const LettersScene = dynamic(() => import('./LettersScene'), { ssr: false });
 
@@ -31,45 +30,62 @@ class SceneBoundary extends Component<
   }
 }
 
-export function LettersSection() {
+/** Plain text in place of the 3D letters. */
+export function StillWord() {
+  return (
+    <div className="letters-still-frame py-[clamp(4rem,10vw,8rem)]">
+      <h2 className="letters-still-word font-display">{WORD}</h2>
+    </div>
+  );
+}
+
+interface LettersStageProps {
+  /** Start loading the 3D code. */
+  load: boolean;
+  /** The letters are what the visitor sees, rather than the map. */
+  active: boolean;
+}
+
+/** The 3D letters to knock over and throw, which end the globe's journey. */
+export function LettersStage({ load, active }: LettersStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
   const lettersRef = useRef<LettersHandle | null>(null);
   const { theme } = useTheme();
-  const { reducedMotion } = useLenisScroll();
-  const [near, setNear] = useState(false);
+  const [warm, setWarm] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const lettersOff = useSceneOff('letters');
-  /** Plain text in place of the 3D letters. */
-  const still = reducedMotion || lettersOff || failed;
-  const [onStage, setOnStage] = useState(false);
+  const [inView, setInView] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [round, setRound] = useState(0);
+  const [railWidth, setRailWidth] = useState(0);
+  const still = useLettersOff() || failed;
 
-  // Load the 3D code only when the visitor is about to reach it.
+  useEffect(() => {
+    if (!load || still) return;
+    let cancelled = false;
+    warmUpGraphics().then(() => {
+      if (!cancelled) setWarm(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [load, still]);
+
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || near || still) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setNear(true);
-      },
-      { rootMargin: '50% 0px' },
-    );
-    observer.observe(stage);
-    return () => observer.disconnect();
-  }, [near, still]);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || !ready || still) return;
-    return watchScene('letters', stage, setOnStage);
-  }, [ready, still]);
-
-  // The scene has to load again if reduced motion is switched on and then off.
-  useEffect(() => {
-    if (still) setReady(false);
-  }, [still]);
+    const rail = railRef.current;
+    if (!stage || !rail) return;
+    const viewObserver = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    viewObserver.observe(stage);
+    // Follows the section list as it opens and closes, so that the word stays centred beside it.
+    const sizeObserver = new ResizeObserver(() => setRailWidth(rail.offsetWidth));
+    sizeObserver.observe(rail);
+    return () => {
+      viewObserver.disconnect();
+      sizeObserver.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const onVisibilityChange = () => setTabHidden(document.hidden);
@@ -89,32 +105,23 @@ export function LettersSection() {
   const handleFail = useCallback(() => setFailed(true), []);
   const handleSlow = useCallback(() => {
     rememberSlowDevice();
-    turnOffScenes('letters');
+    turnOffLetters();
   }, []);
 
   return (
-    <section
-      id="letters"
-      aria-labelledby="letters-heading"
-      className={`letters-section relative border-t border-[var(--line)] ${
-        still ? 'letters-still dotted-stage container-page has-side-rail' : ''
-      }`}
-    >
+    <div ref={stageRef} className="letters-stage absolute inset-0 select-none [-webkit-touch-callout:none]">
+      <div ref={railRef} className="absolute right-0 top-0 h-px w-[var(--rail-space)]" />
+
       {still ? (
-        <div className="letters-still-frame">
-          <h2 id="letters-heading" className="letters-still-word font-display">
-            {WORD}
-          </h2>
+        <div className="container-page has-side-rail flex h-full items-center pb-28">
+          <div className="w-full">
+            <StillWord />
+          </div>
         </div>
       ) : (
-        <h2 id="letters-heading" className="sr-only">
-          {WORD}
-        </h2>
-      )}
-
-      {!still && (
-        <div ref={stageRef} className="absolute inset-0 select-none [-webkit-touch-callout:none]">
-          {near && (
+        <>
+          <h2 className="sr-only">{WORD}</h2>
+          {warm && (
             <div
               className={`h-full w-full transition-opacity duration-500 ${ready ? '' : 'opacity-0'}`}
             >
@@ -123,20 +130,25 @@ export function LettersSection() {
                   lettersRef={lettersRef}
                   fontUrl={process.env.LETTERS_FONT_URL ?? ''}
                   theme={theme}
-                  active={onStage && !tabHidden}
+                  active={active && inView && !tabHidden}
                   round={round}
+                  railWidth={railWidth}
                   onReady={handleReady}
                   onSlow={handleSlow}
                 />
               </SceneBoundary>
             </div>
           )}
-        </div>
+        </>
       )}
 
       {ready && !still && (
-        <div className="container-page pointer-events-none absolute inset-x-0 bottom-0 pb-14 xl:pb-6">
-          <p className="text-[15px] text-[var(--dim)]">
+        <div
+          className={`letters-hint pointer-events-none absolute inset-x-0 pr-[var(--rail-space)] text-center transition-opacity duration-300 ${
+            active ? '' : 'invisible opacity-0'
+          }`}
+        >
+          <p className="text-balance px-4 text-[15px] text-[var(--dim)]">
             <span className="[@media(hover:none)]:hidden">
               Swipe across a letter to knock it over, or hold and drag it
             </span>
@@ -153,6 +165,6 @@ export function LettersSection() {
           </button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

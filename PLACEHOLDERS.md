@@ -20,9 +20,6 @@ That finds the marked text. The sections called "without the mark" list samples 
 | Instagram | `content/site.json` → `socials[0].href` | Link to the club's profile. It now opens Instagram's home page |
 | LinkedIn | `content/site.json` → `socials[1].href` | Link to the club's page. It now opens LinkedIn's home page |
 | Join form | `content/site.json` → `joinFormUrl` (not there yet) | Link to the club's Google Form |
-| Campus position | `content/site.json` → `campusLat`, `campusLng` (now 17.52, 78.38) | Exact latitude and longitude of the campus. The globe lands there |
-| Club logo | `public/brand/club-logo-dark.svg`, `club-logo-light.svg` | The official logo, one version for each theme |
-| Tab icon | `public/brand/club-icon-dark.svg`, `club-icon-light.svg`, `club-icon.png`, `club-icon-apple.png` | The square version of the logo. Sizes are in the [README](README.md#club-logo-and-tab-icon) |
 
 ## Site settings
 
@@ -34,9 +31,6 @@ File: `content/site.json`. In the panel: **Site settings**.
 | `missionBody` | The branch's official mission, in two or three sentences |
 | `stats.members.value` | Number of active members. The site shows a dash until then |
 | `stats.events.value` | Number of events held so far. The site shows a dash until then |
-| `location` | Campus address as it should appear on the site |
-| `campusCoordsNote` | A reminder that visitors never see. Delete it once the campus position is right |
-| `footerNote` | The line at the bottom of every page |
 
 ## Team members
 
