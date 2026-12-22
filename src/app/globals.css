@@ -38,7 +38,7 @@
   --sidebar-open-w: 232px;
 }
 
-/* The sidebar replaces the mobile header on laptops */
+/* The sidebar replaces the mobile header in small laptop windows */
 @media (min-width: 1024px) {
   :root {
     --header-h: 0px;
@@ -50,16 +50,24 @@
   }
 }
 
-/* Desktop screens have a top bar instead of the sidebar */
-@media (min-width: 112.5rem) {
+/* Laptops and desktops have a top bar instead of the sidebar. The same width as `xl:` in the
+   components. */
+@media (min-width: 80rem) {
   :root,
   :root[data-menu="off"] {
-    --header-h: 84px;
+    --header-h: 72px;
     --sidebar-w: 0px;
   }
 }
 
-/* The section list needs room beside the menu, so it starts at 1280px */
+@media (min-width: 1800px) {
+  :root,
+  :root[data-menu="off"] {
+    --header-h: 84px;
+  }
+}
+
+/* The section list needs room, so it starts at 1280px */
 @media (min-width: 1280px) {
   :root {
     --rail-space: 164px;
@@ -149,12 +157,6 @@
   --pill-ink: #f3f3f0;
   --backdrop: rgba(12, 12, 13, 0.48);
   --stage-dot: rgba(12, 12, 13, 0.15);
-}
-
-@theme {
-  /* 1800px. Desktop screens, which have a top bar in place of the side menu. The same width is in
-     a media query at the top of this file. */
-  --breakpoint-desk: 112.5rem;
 }
 
 @theme inline {

@@ -265,10 +265,10 @@ To replace it with your official branch-issued asset from the [IEEE Brand Experi
 The menu depends on the width of the window:
 
 - **Under 1024 px (phones, tablets):** a slim bar with a button that opens a drawer (`MobileNav.tsx`)
-- **1024 to 1799 px (laptops):** a side bar on the left, which can be hidden (`Sidebar.tsx`)
-- **1800 px and wider (desktops):** a bar across the top (`TopBar.tsx`)
+- **1024 to 1279 px (small laptop windows, large tablets):** a side bar on the left, which can be hidden (`Sidebar.tsx`)
+- **1280 px and wider (laptops and desktops):** a bar across the top (`TopBar.tsx`)
 
-To move the last step, change 112.5rem in both places in `src/app/globals.css` (`--breakpoint-desk` and the media query at the top). All three take their pages from `src/components/layout/nav-items.ts`.
+The last step is the `xl:` size of Tailwind, together with the 80rem media query at the top of `src/app/globals.css`. All three take their pages from `src/components/layout/nav-items.ts`.
 
 From 1280 px the section list on the right can be hidden too. The browser remembers both. `src/components/layout/side-bars.ts` holds the state, and the widths and the movement are at the top of `src/app/globals.css`. Lay out new parts with `--sidebar-w`, `--rail-space` or the class `has-side-rail`, and they will follow the bars.
 

@@ -13,4 +13,4 @@ See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full brief and [TODO.md](TODO.m
 - [x] Part 9: Final quality pass and handover
 - [x] Club's changes: new logo, full-window globe that ends in the 3D letters, side bars that can be hidden, section list fix, simpler footer
 - [x] Club's second round: silver letters that only move when held and dragged, centred words and button, small footer, Hyderabad on the map
-- [x] Desktop screens: a menu bar across the top in place of the side bar
+- [x] Laptops and desktops: a menu bar across the top in place of the side bar
