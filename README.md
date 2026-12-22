@@ -2,7 +2,7 @@
 
 The website of the IEEE Student Branch at Gokaraju Lailavathi Engineering College (GLEC) in Nizampet, Hyderabad.
 
-- **Home:** a map that travels from New York around the world to the college as you scroll, and ends in 3D letters you can knock over and throw
+- **Home:** a map that travels from New York around the world to the college as you scroll, behind silver 3D letters on a round stage that you can pick up and drop
 - **Pages:** About and the team, Events with a page and photo gallery for each one, Societies, Membership, Articles and Contact
 - **Editing:** an admin panel at `/admin`, so the club can update the site without code
 - **Everywhere:** dark and light themes, keyboard access, and calmer versions for visitors who prefer less motion
@@ -285,14 +285,16 @@ Keep the credit line that shows on the map. The licence requires it.
 ### Home Page 3D Letters
 
 - **Club font:** convert the font with [facetype.js](https://gero3.github.io/facetype.js/) and save it as `public/fonts/club-font.typeface.json`. Then restart the dev server, or rebuild. Until that file exists, the letters use `placeholder-bold.typeface.json`, a [PLACEHOLDER] font (Helvetiker Bold, free to use).
-- **Feel and colours:** swipe speed, throw strength, gravity, particle counts and theme colours are all in `src/components/home/letters/tuning.ts`.
-- **Place on the page:** the letters are the end of the globe's journey, inside `GlobeHero.tsx`. Their code starts to load during the journey, and `warm-up.ts` wakes the graphics first, so the page does not freeze.
+- **Interaction:** only holding and dragging moves a letter. A finger has to rest on it for a moment first, so that swiping still scrolls the page. Now and then one letter lifts by itself to show this, until the visitor has moved one. With the keyboard, two buttons appear on the Tab key: one tips the letters over and one stands them up again.
+- **Feel and colours:** letter size, curve, gravity, how fast a letter leaves the hand and the theme colours are in `src/components/home/letters/tuning.ts`. The lamps that the silver reflects are in `silver.ts` beside it.
+- **Place on the page:** the stage stands in front of the map during the whole journey. `stage-box.ts` works out its size and place for every screen, and the map uses the same numbers to keep its pins above the letters.
+- **Loading:** the 3D code loads at the visitor's first move, or 3 seconds after the page has finished. `load-scene.ts` does it in steps, so that the page does not freeze.
 - **Original prototype:** `reference/falling-letters-demo.html`. The site does not use it.
 
 ### Motion and Fallbacks
 
-- **Reduced motion on the home page:** the journey becomes one picture of the globe with the stops listed below it, and the letters become plain text.
-- **Letters as plain text:** this also happens when WebGL is missing, the device reports 4 or fewer cores and 4 GB of memory or less, or the first frames of the letters run below 20 a second. The globe needs no WebGL, and lowers its own resolution on a slow device. The rules are in `src/components/home/scene-support.ts` and `scene-support-script.ts`. A slow device is remembered until the tab closes.
+- **Reduced motion on the home page:** the journey becomes one picture of the globe with the stops listed below it, with a drawing of the letters in front of it.
+- **Letters as a drawing:** `StillStage.tsx` also takes the place of the 3D letters when WebGL is missing, the device reports 4 or fewer cores and 4 GB of memory or less, or the first frames of the letters run below 20 a second. The globe needs no WebGL, and lowers its own resolution on a slow device. The rules are in `src/components/home/scene-support.ts` and `scene-support-script.ts`. A slow device is remembered until the tab closes.
 - **Page wipe:** `src/app/(site)/template.tsx` starts it, and `pageWipe` in `src/app/globals.css` sets its look and speed. The browser's back and forward buttons skip it.
 - **Page titles:** use `<PageTitle>` (`src/components/ui/PageTitle.tsx`) for the `<h1>` of every new page.
 - **Reduced motion** also switches off the wipe, the title animation and smooth scrolling. To try it in Chrome: DevTools > Rendering > Emulate CSS media feature prefers-reduced-motion.

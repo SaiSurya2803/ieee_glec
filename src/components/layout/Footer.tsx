@@ -6,16 +6,16 @@ import { NAV_ITEMS } from './nav-items';
 export function Footer({ site }: { site: SiteConfig }) {
   return (
     <footer className="relative z-10 border-t border-[var(--line)] bg-[var(--bg)]">
-      <div className="site-footer container-page py-12 md:py-16">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr] lg:gap-16">
-          <div>
-            <h2 className="font-meta mb-3 uppercase text-[var(--faint)]">Navigate</h2>
-            <ul className="grid grid-cols-2 gap-x-4 text-sm">
+      <div className="site-footer container-page py-5">
+        <div className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-4 sm:gap-x-12 lg:grid-cols-[minmax(0,26rem)_1fr_auto]">
+          <div className="col-span-2 lg:col-span-1">
+            <h2 className="font-meta mb-1.5 uppercase text-[var(--faint)]">Navigate</h2>
+            <ul className="grid grid-cols-3 gap-x-4 text-sm">
               {NAV_ITEMS.map((link) => (
-                <li key={link.href} className="flex min-h-11 items-center">
+                <li key={link.href} className="flex min-h-7 items-center pointer-coarse:min-h-11">
                   <NavLink
                     href={link.href}
-                    className="editorial-link text-[var(--dim)] transition-colors hover:text-[var(--ink)]"
+                    className="editorial-link text-[var(--dim)] transition-colors hover:text-[var(--ink)] pointer-coarse:py-3"
                   >
                     {link.label}
                   </NavLink>
@@ -25,29 +25,30 @@ export function Footer({ site }: { site: SiteConfig }) {
           </div>
 
           <div>
-            <h2 className="font-meta mb-3 uppercase text-[var(--faint)]">Contact</h2>
-            <p className="text-sm text-[var(--dim)]">{site.location}</p>
+            <h2 className="font-meta mb-1.5 uppercase text-[var(--faint)]">Contact</h2>
+            <p className="text-balance text-sm leading-6 text-[var(--dim)]">{site.location}</p>
             <a
               href={`mailto:${site.email}`}
-              className="editorial-link mt-2 text-sm font-medium text-[var(--ink)]"
+              className="editorial-link text-sm font-medium leading-7 text-[var(--ink)] pointer-coarse:leading-[2.75rem]"
             >
               {site.email}
             </a>
           </div>
 
           <div>
-            <h2 className="font-meta mb-3 uppercase text-[var(--faint)]">Follow us</h2>
-            <ul className="flex flex-wrap items-center gap-3">
+            <h2 className="font-meta mb-1.5 uppercase text-[var(--faint)]">Follow us</h2>
+            <ul className="-ml-2.5 flex">
               {site.socials.map((s) => (
                 <li key={s.platform}>
                   <a
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-meta inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-[var(--dim)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--ink)]"
+                    aria-label={s.label}
+                    title={s.label}
+                    className="grid size-10 place-items-center text-[var(--dim)] transition-colors hover:text-[var(--accent-text)] pointer-coarse:size-11"
                   >
-                    <SocialGlyph platform={s.platform} className="h-4 w-4" />
-                    <span>{s.label}</span>
+                    <SocialGlyph platform={s.platform} className="h-5 w-5" />
                   </a>
                 </li>
               ))}
@@ -55,7 +56,8 @@ export function Footer({ site }: { site: SiteConfig }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--line)] pt-6 font-meta text-[11px] text-[var(--faint)] sm:flex-row sm:items-center">
+        {/* Below 1280px the section label floats over the bottom right corner */}
+        <div className="mt-4 flex flex-col justify-between gap-x-6 gap-y-1 border-t border-[var(--line)] pr-32 pt-3 font-meta text-[11px] text-[var(--faint)] xl:flex-row xl:pr-0">
           <span>
             © {new Date().getFullYear()} {site.name}. Est. {site.foundedYear}.
           </span>

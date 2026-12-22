@@ -244,9 +244,10 @@ body {
   background-size: 16px 16px;
 }
 
-/* Home page globe. The map fills the window, with the text over its lower part. */
+/* Home page globe. The map fills the window. The words are at the top, and the letters' round
+   stage and the button at the bottom. */
 .globe-hero {
-  --globe-title: clamp(3.2rem, min(14.5vw, 21svh), 11rem);
+  --globe-title: clamp(1.7rem, min(5vw, 5svh), 2.6rem);
 }
 
 .globe-stage-live {
@@ -260,13 +261,22 @@ body {
 }
 
 .hero-scrim {
-  background: linear-gradient(to top, var(--bg) 12%, transparent);
-  opacity: 0.9;
-  transition: opacity 0.4s;
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
 }
 
-.hero-scrim[data-off] {
-  opacity: 0;
+.hero-scrim-top {
+  top: 0;
+  height: calc(var(--header-h) + 13rem);
+  background: linear-gradient(to bottom, var(--bg) 35%, transparent);
+  opacity: 0.86;
+}
+
+.hero-scrim-bottom {
+  bottom: 0;
+  height: 34%;
+  background: linear-gradient(to top, var(--bg) 40%, transparent);
 }
 
 .rail-scrim {
@@ -275,54 +285,147 @@ body {
   pointer-events: none;
 }
 
-/* Leaves room for the section label in the bottom corner, below 1280px */
-.hero-text {
+.hero-words {
+  top: calc(var(--header-h) + clamp(0.75rem, 2.4svh, 1.5rem));
+  justify-items: center;
+  text-align: center;
+}
+
+.hero-words > ol {
+  justify-items: center;
+}
+
+/* stage-box.ts knows how much room these take. The section label is in the bottom corner below 1280px. */
+.hero-controls {
   padding-bottom: 3.25rem;
 }
 
 .map-credit {
-  bottom: 1.25rem;
+  bottom: 0.8rem;
 }
 
-/* The letters' text sits above the button */
-.letters-hint {
-  bottom: 9.25rem;
+/* The letters. The canvas lets the pointer through, so the area around it shows the cursor. */
+.letters-area[data-letters="letter"],
+.letters-area[data-letters="letter"] .globe-stage-live {
+  cursor: grab;
 }
 
-.letters-stage {
-  background-color: #0d0f12;
+.letters-area[data-letters="held"],
+.letters-area[data-letters="held"] * {
+  cursor: grabbing;
 }
 
-:root[data-theme="light"] .letters-stage {
-  background-color: #eef1f4;
+.letters-area[data-letters="stage"] .globe-stage-live {
+  cursor: default;
+}
+
+.letters-rise {
+  opacity: 0;
+  transform: translateY(12%);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.letters-rise[data-ready] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Stands in for the pointer while a letter moves by itself */
+.letters-ghost {
+  position: absolute;
+  top: -17px;
+  left: -17px;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background-color: rgb(12 12 13 / 0.35);
+  opacity: 0;
+}
+
+.still-stage {
+  --stage-top: #17191c;
+  --stage-side: #3c4147;
+  --stage-rim: #8d949c;
+  --silver-bright: #f4f6f8;
+  --silver-mid: #c3c9cf;
+  --silver-dark: #8b939b;
+}
+
+:root[data-theme="light"] .still-stage {
+  --stage-top: #e6eaee;
+  --stage-side: #aab3bc;
+  --stage-rim: #7f8a95;
+  --silver-bright: #c6cdd4;
+  --silver-mid: #8e98a2;
+  --silver-dark: #5f6973;
+}
+
+.still-stage-top {
+  fill: var(--stage-top);
+  stroke: var(--stage-rim);
+  stroke-width: 1.5px;
+}
+
+.still-stage-side {
+  fill: var(--stage-side);
+}
+
+.still-stage-bright {
+  stop-color: var(--silver-bright);
+}
+
+.still-stage-mid {
+  stop-color: var(--silver-mid);
+}
+
+.still-stage-dark {
+  stop-color: var(--silver-dark);
 }
 
 @media (min-width: 1280px) {
-  .hero-text {
+  .hero-controls {
     padding-bottom: 1.5rem;
-  }
-
-  .letters-hint {
-    bottom: 7.5rem;
   }
 }
 
-/* A phone held sideways: smaller words, so that the map still shows above them */
+/* A phone held sideways: the words go to the side, so that the map still shows between them */
 @media (max-height: 520px) and (orientation: landscape) {
-  .globe-hero {
-    --globe-title: 17svh;
+  .hero-words {
+    justify-items: start;
+    max-width: 17rem;
+    margin-inline: 0;
+    text-align: left;
   }
 
-  .hero-text {
-    padding-bottom: 0.5rem;
+  .hero-words > ol {
+    justify-items: start;
   }
 
-  .hero-text > :not(:last-child) {
-    margin-top: 0.5rem;
+  .hero-scrim-top {
+    height: calc(var(--header-h) + 2rem);
   }
 
-  .letters-hint {
-    bottom: 5.75rem;
+  .hero-controls {
+    padding-bottom: 0.4rem;
+  }
+
+  .hero-controls > p {
+    position: absolute;
+    bottom: 1.25rem;
+    left: var(--gutter);
+    max-width: 30vw;
+  }
+
+  .map-credit {
+    bottom: 2.9rem;
+    max-width: 11rem;
+  }
+
+  .hero-controls > div {
+    margin-top: 0;
   }
 }
 
@@ -403,6 +506,12 @@ body {
   transform: translate(-50%, 0);
 }
 
+@media (max-width: 639px) {
+  .map-pin-college .map-pin-label {
+    max-width: 12.5rem;
+  }
+}
+
 .map-pin-label strong,
 .map-pin-label strong + span {
   display: block;
@@ -427,8 +536,8 @@ body {
   }
 }
 
-/* Turning the globe with the keyboard. Shows only while one of the buttons has the focus. */
-.country-keys {
+/* Moving the globe or the letters with the keyboard. Shows only while one of the buttons has the focus. */
+.focus-keys {
   position: absolute;
   top: calc(var(--header-h) + 1.25rem);
   left: var(--gutter);
@@ -437,14 +546,14 @@ body {
   gap: 0.5rem;
 }
 
-.country-keys:not(:focus-within) {
+.focus-keys:not(:focus-within) {
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
 }
 
-.country-keys button {
+.focus-keys button {
   min-height: 2.75rem;
   padding: 0 1.1rem;
   border: 1px solid var(--line);
@@ -452,22 +561,6 @@ body {
   background-color: var(--bg);
   font-size: 0.875rem;
   color: var(--ink);
-}
-
-/* Plain text in place of the 3D letters */
-.letters-still-frame {
-  container-type: inline-size;
-}
-
-.letters-still-word {
-  font-size: min(23cqw, 17rem);
-  text-align: center;
-  white-space: nowrap;
-  color: #ffffff;
-}
-
-:root[data-theme="light"] .letters-still-word {
-  color: var(--accent);
 }
 
 /* The server sends the moving journey. With reduced motion the still one replaces it, so hide it
@@ -845,9 +938,9 @@ body:has(.side-rail) .site-footer {
   padding-right: calc(var(--gutter) + var(--rail-space));
 }
 
-/* Room for the button that brings the section list back */
+/* The button that brings the section list back takes the same room as the list */
 @media (min-width: 1280px) {
   :root[data-rail="off"] body:has(.side-rail) .site-footer {
-    padding-bottom: 6rem;
+    padding-right: calc(var(--gutter) + 164px);
   }
 }

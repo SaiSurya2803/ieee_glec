@@ -16,10 +16,12 @@ export interface View extends GeoPoint {
   y: number;
 }
 
-/** The part of the window the map can use. `width` leaves out the section list. */
+/** The map's size, and the part of it between the words at the top and the letters' stage. */
 export interface Frame {
   width: number;
   height: number;
+  top: number;
+  bottom: number;
 }
 
 export const NEW_YORK: GeoPoint = { lat: 40.7128, lng: -74.006 };
@@ -27,12 +29,8 @@ const EARTH_KM = 6371;
 
 /** Below this the journey has not started, and the title is showing. */
 export const JOURNEY_START = 0.004;
-/** From here on the 3D letters are on the screen instead of the map. */
-export const LETTERS_FROM = 0.955;
-/** The 3D code starts loading here, where the globe stands still, because it takes a moment. */
-export const LOAD_LETTERS_FROM = 0.42;
-/** Where the map gives way to the letters. */
-const MAP_FADE = [0.93, 0.965] as const;
+/** From here on the map stands still at the college. */
+export const ARRIVED_FROM = 0.925;
 
 /** How far through the journey each stop's caption takes over, in the order of site.json. */
 const STOP_STARTS = [0.02, 0.105, 0.21, 0.46, 0.575, 0.69, 0.8];
@@ -55,34 +53,33 @@ export function ramp(progress: number, from: number, to: number): number {
 export const during = (p: number, a: number, b: number, c: number, d: number) =>
   ramp(p, a, b) * (1 - ramp(p, c, d));
 
-/** The stop whose caption is showing, or -1 before the first one and once the letters are up. */
+/** The stop whose caption is showing, or -1 before the first one. */
 export function stopAt(progress: number): number {
-  if (progress >= LETTERS_FROM) return -1;
   return STOP_STARTS.filter((start) => progress >= start).length - 1;
 }
 
-export const lettersShown = (progress: number) => ramp(progress, ...MAP_FADE);
-
-/** Shows `km` across the shorter side of the frame. */
+/** Shows `km` across that many pixels. */
 const across = (km: number, pixels: number) => (EARTH_KM * pixels) / km;
 
+/** `y` is where the place itself is on the screen, in pixels from the top. */
 type Place = GeoPoint & { radius: number; y: number };
 
-function stopViews(campus: GeoPoint, { width, height }: Frame) {
-  const short = Math.min(width, height);
+function stopViews(campus: GeoPoint, { width, height, top, bottom }: Frame) {
+  const middle = (top + bottom) / 2;
+  const short = Math.min(width, (bottom - top) * 1.2);
   const globe = height > width ? Math.min(width * 0.62, height * 0.4) : height * 0.56;
-  const start: Place = { ...NEW_YORK, radius: across(430, short), y: 0.3 };
+  const start: Place = { ...NEW_YORK, radius: across(430, short), y: mix(top, bottom, 0.65) };
   const america: Place = {
     lat: 38.5,
     lng: -96,
-    radius: across(5300, Math.min(width, height * 1.5)),
-    y: 0.41,
+    radius: across(5300, Math.min(width, (bottom - top) * 1.7)),
+    y: middle,
   };
-  const world: Place = { lat: 20, lng: 38, radius: globe, y: 0.45 };
-  const india: Place = { lat: 22, lng: 82.5, radius: across(4000, short), y: 0.41 };
-  const telangana: Place = { lat: 17.9, lng: 79.25, radius: across(640, short), y: 0.41 };
-  const city: Place = { lat: 17.52, lng: 78.55, radius: across(84, short), y: 0.41 };
-  const college: Place = { ...campus, radius: across(1.7, short), y: 0.47 };
+  const world: Place = { lat: 20, lng: 38, radius: globe, y: middle + globe * 0.12 };
+  const india: Place = { lat: 22, lng: 82.5, radius: across(4000, short), y: middle };
+  const telangana: Place = { lat: 17.9, lng: 79.25, radius: across(640, short), y: middle };
+  const city: Place = { lat: 17.52, lng: 78.55, radius: across(84, short), y: middle };
+  const college: Place = { ...campus, radius: across(1.4, short), y: mix(top, bottom, 0.68) };
   return { start, america, world, india, telangana, city, college };
 }
 
@@ -114,11 +111,12 @@ export function viewAt(progress: number, campus: GeoPoint, frame: Frame): View {
       y: mix(view.y, next.y, t),
     };
   }
-  return { ...view, x: frame.width / 2, y: view.y * frame.height };
+  return { ...view, x: frame.width / 2, y: view.y };
 }
 
 /** The one picture used in place of the journey when the visitor prefers reduced motion. */
 export const STILL_PROGRESS = 0.44;
-export function stillView({ width, height }: Frame): View {
-  return { lat: 22, lng: 3, radius: Math.min(width, height) * 0.46, x: width / 2, y: height / 2 };
+export function stillView(width: number, height: number): View {
+  const radius = Math.min(width * 0.43, height * 0.45);
+  return { lat: 22, lng: 3, radius, x: width / 2, y: height * 0.47 };
 }

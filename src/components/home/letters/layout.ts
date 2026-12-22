@@ -2,11 +2,13 @@ import type { useFont } from '@react-three/drei';
 import {
   BEVEL_SIZE,
   BEVEL_THICKNESS,
+  CURVE,
   LETTER_DEPTH,
   LETTER_GAP,
   LETTER_HEIGHT,
   MAX_WORD_WIDTH,
   WORD,
+  WORD_FORWARD,
   WORD_GAP,
 } from './tuning';
 
@@ -14,8 +16,10 @@ type Font = ReturnType<typeof useFont>;
 
 export interface LetterLayout {
   character: string;
-  /** Middle of the letter, standing on the platform. */
+  /** Middle of the letter, standing on the stage. */
   position: [x: number, y: number, z: number];
+  /** How far it is turned to follow the curve, in radians. */
+  turn: number;
   /** Half the letter's size on each axis, for its box collider. */
   half: [x: number, y: number, z: number];
   /** Moves the font's own origin (bottom left, at the back) to the middle of the letter. */
@@ -45,7 +49,7 @@ function measure(font: Font, character: string) {
   };
 }
 
-/** Places every letter on one line, centred, whatever font is loaded. */
+/** Places the letters side by side in a gentle curve, centred, whatever font is loaded. */
 export function layoutWord(font: Font): WordLayout {
   const capital = measure(font, 'I');
   const tallSize = LETTER_HEIGHT / (capital.top - capital.bottom);
@@ -68,6 +72,7 @@ export function layoutWord(font: Font): WordLayout {
       letters.push({
         character,
         position: [x + width / 2, height / 2 + 0.002, 0],
+        turn: 0,
         half: [width / 2, height / 2, LETTER_DEPTH / 2 + BEVEL_THICKNESS],
         offset: [
           (-(box.left + box.right) / 2) * fontSize,
@@ -78,7 +83,13 @@ export function layoutWord(font: Font): WordLayout {
       x += width;
       previous = character;
     }
-    for (const letter of letters) letter.position[0] -= x / 2;
+    // Bends the line, which so far runs from 0 to x, around a circle.
+    const radius = x / 2 / CURVE;
+    for (const letter of letters) {
+      letter.turn = (letter.position[0] - x / 2) / radius;
+      letter.position[0] = Math.sin(letter.turn) * radius;
+      letter.position[2] = WORD_FORWARD - (1 - Math.cos(letter.turn)) * radius;
+    }
     return { letters, fontSize, width: x };
   };
 

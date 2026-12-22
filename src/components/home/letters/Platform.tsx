@@ -3,14 +3,14 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { CuboidCollider, CylinderCollider, RigidBody, useRapier } from '@react-three/rapier';
 import { BufferGeometry, Vector3, type LineLoop } from 'three';
-import { BOUNCE, FRICTION, PLATFORM_RADIUS, RING_RADII } from './tuning';
+import { BOUNCE, FRICTION, PLATFORM_RADIUS, PLATFORM_THICKNESS, RING_RADII } from './tuning';
 
 const RIM_PARTS = 32;
 /** Higher than any throw can reach. */
 const RIM_HEIGHT = 40;
 const RIM_THICKNESS = 2;
 
-function Ring({ radius, color }: { radius: number; color: string }) {
+function Ring({ radius, color, solid }: { radius: number; color: string; solid?: boolean }) {
   const ref = useRef<LineLoop | null>(null);
   const geometry = useMemo(() => {
     const points = Array.from({ length: 200 }, (_, index) => {
@@ -27,23 +27,37 @@ function Ring({ radius, color }: { radius: number; color: string }) {
 
   return (
     <lineLoop ref={ref} geometry={geometry}>
-      <lineDashedMaterial color={color} dashSize={0.08} gapSize={0.2} transparent opacity={0.8} />
+      {solid ? (
+        <lineBasicMaterial color={color} />
+      ) : (
+        <lineDashedMaterial color={color} dashSize={0.05} gapSize={0.14} transparent opacity={0.8} />
+      )}
     </lineLoop>
   );
 }
 
-/** The round floor, its dashed rings, and the invisible rim that keeps the letters on it. */
-export function Platform({ color, ringColor }: { color: string; ringColor: string }) {
+interface PlatformProps {
+  color: string;
+  sideColor: string;
+  rimColor: string;
+  ringColor: string;
+}
+
+/** The round stage with its rings, and the invisible rim that keeps the letters on it. */
+export function Platform({ color, sideColor, rimColor, ringColor }: PlatformProps) {
   const { rapier } = useRapier();
   const rimDistance = PLATFORM_RADIUS + RIM_THICKNESS / 2;
   const rimHalfWidth = Math.tan(Math.PI / RIM_PARTS) * (PLATFORM_RADIUS + RIM_THICKNESS);
 
   return (
     <>
-      <mesh position={[0, -0.25, 0]} receiveShadow>
-        <cylinderGeometry args={[PLATFORM_RADIUS, PLATFORM_RADIUS, 0.5, 120]} />
-        <meshStandardMaterial color={color} roughness={0.9} metalness={0} />
+      <mesh position={[0, -PLATFORM_THICKNESS / 2, 0]} receiveShadow>
+        <cylinderGeometry args={[PLATFORM_RADIUS, PLATFORM_RADIUS, PLATFORM_THICKNESS, 160]} />
+        <meshStandardMaterial attach="material-0" color={sideColor} roughness={0.55} metalness={0.4} />
+        <meshLambertMaterial attach="material-1" color={color} />
+        <meshStandardMaterial attach="material-2" color={sideColor} />
       </mesh>
+      <Ring radius={PLATFORM_RADIUS} color={rimColor} solid />
       {RING_RADII.map((radius) => (
         <Ring key={radius} radius={radius} color={ringColor} />
       ))}

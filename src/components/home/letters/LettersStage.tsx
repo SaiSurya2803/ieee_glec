@@ -1,16 +1,26 @@
 'use client';
 
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import dynamic from 'next/dynamic';
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { rememberSlowDevice, turnOffLetters, useLettersOff } from '../scene-support';
 import type { LettersHandle } from './Letters';
+import { StillStage } from './StillStage';
+import { controlsHeight } from './stage-box';
 import { WORD } from './tuning';
-import { warmUpGraphics } from './warm-up';
+import { loadScene } from './load-scene';
 
-const LettersScene = dynamic(() => import('./LettersScene'), { ssr: false });
+const LettersScene = dynamic(loadScene, { ssr: false });
 
-/** Shows the word as plain text if WebGL, the font or the physics cannot start. */
+/** Falls back to the still picture if WebGL, the font or the physics cannot start. */
 class SceneBoundary extends Component<
   { children: ReactNode; onFail: () => void },
   { failed: boolean }
@@ -30,68 +40,49 @@ class SceneBoundary extends Component<
   }
 }
 
-/** Plain text in place of the 3D letters. */
-export function StillWord() {
-  return (
-    <div className="letters-still-frame py-[clamp(4rem,10vw,8rem)]">
-      <h2 className="letters-still-word font-display">{WORD}</h2>
-    </div>
-  );
-}
-
 interface LettersStageProps {
+  /** Hears the pointer for the letters, before the map does. */
+  areaRef: RefObject<HTMLElement | null>;
   /** Start loading the 3D code. */
   load: boolean;
-  /** The letters are what the visitor sees, rather than the map. */
-  active: boolean;
+  /** One letter lifts by itself now and then, to show that they can be moved. */
+  demo: boolean;
+  /** Reports whether there are letters to move. */
+  onMovable: (movable: boolean) => void;
 }
 
-/** The 3D letters to knock over and throw, which end the globe's journey. */
-export function LettersStage({ load, active }: LettersStageProps) {
+/** The silver letters on their round stage, in front of the map. */
+export function LettersStage({ areaRef, load, demo, onMovable }: LettersStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const railRef = useRef<HTMLDivElement | null>(null);
+  const ghostRef = useRef<HTMLDivElement | null>(null);
   const lettersRef = useRef<LettersHandle | null>(null);
   const { theme } = useTheme();
-  const [warm, setWarm] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [inView, setInView] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
-  const [round, setRound] = useState(0);
-  const [railWidth, setRailWidth] = useState(0);
   const still = useLettersOff() || failed;
+  const movable = ready && !still;
 
-  useEffect(() => {
-    if (!load || still) return;
-    let cancelled = false;
-    warmUpGraphics().then(() => {
-      if (!cancelled) setWarm(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [load, still]);
+  useEffect(() => onMovable(movable), [movable, onMovable]);
 
   useEffect(() => {
     const stage = stageRef.current;
-    const rail = railRef.current;
-    if (!stage || !rail) return;
-    const viewObserver = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
-    viewObserver.observe(stage);
-    // Follows the section list as it opens and closes, so that the word stays centred beside it.
-    const sizeObserver = new ResizeObserver(() => setRailWidth(rail.offsetWidth));
-    sizeObserver.observe(rail);
-    return () => {
-      viewObserver.disconnect();
-      sizeObserver.disconnect();
-    };
+    if (!stage) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.isIntersecting);
+      // Whoever comes back finds the word in one piece.
+      if (!entry.isIntersecting) lettersRef.current?.standUp();
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     const onVisibilityChange = () => setTabHidden(document.hidden);
     // Back and forward can bring the page back exactly as it was left, fallen letters included.
     const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) setRound((current) => current + 1);
+      if (event.persisted) lettersRef.current?.standUp();
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pageshow', onPageShow);
@@ -109,62 +100,48 @@ export function LettersStage({ load, active }: LettersStageProps) {
   }, []);
 
   return (
-    <div ref={stageRef} className="letters-stage absolute inset-0 select-none [-webkit-touch-callout:none]">
-      <div ref={railRef} className="absolute right-0 top-0 h-px w-[var(--rail-space)]" />
+    <>
+      <div
+        ref={stageRef}
+        className="pointer-events-none absolute inset-0 select-none [-webkit-touch-callout:none]"
+      >
+        {still ? (
+          <StillStage below={controlsHeight} />
+        ) : (
+          <>
+            <h2 className="sr-only">{WORD}</h2>
+            {load && (
+              <div className="letters-rise h-full w-full" data-ready={ready || undefined}>
+                <SceneBoundary onFail={handleFail}>
+                  <LettersScene
+                    lettersRef={lettersRef}
+                    areaRef={areaRef}
+                    ghostRef={ghostRef}
+                    fontUrl={process.env.LETTERS_FONT_URL ?? ''}
+                    theme={theme}
+                    active={inView && !tabHidden}
+                    demo={demo}
+                    onReady={handleReady}
+                    onSlow={handleSlow}
+                  />
+                </SceneBoundary>
+              </div>
+            )}
+            <div ref={ghostRef} className="letters-ghost" aria-hidden="true" />
+          </>
+        )}
+      </div>
 
-      {still ? (
-        <div className="container-page has-side-rail flex h-full items-center pb-28">
-          <div className="w-full">
-            <StillWord />
-          </div>
-        </div>
-      ) : (
-        <>
-          <h2 className="sr-only">{WORD}</h2>
-          {warm && (
-            <div
-              className={`h-full w-full transition-opacity duration-500 ${ready ? '' : 'opacity-0'}`}
-            >
-              <SceneBoundary onFail={handleFail}>
-                <LettersScene
-                  lettersRef={lettersRef}
-                  fontUrl={process.env.LETTERS_FONT_URL ?? ''}
-                  theme={theme}
-                  active={active && inView && !tabHidden}
-                  round={round}
-                  railWidth={railWidth}
-                  onReady={handleReady}
-                  onSlow={handleSlow}
-                />
-              </SceneBoundary>
-            </div>
-          )}
-        </>
-      )}
-
-      {ready && !still && (
-        <div
-          className={`letters-hint pointer-events-none absolute inset-x-0 pr-[var(--rail-space)] text-center transition-opacity duration-300 ${
-            active ? '' : 'invisible opacity-0'
-          }`}
-        >
-          <p className="text-balance px-4 text-[15px] text-[var(--dim)]">
-            <span className="[@media(hover:none)]:hidden">
-              Swipe across a letter to knock it over, or hold and drag it
-            </span>
-            <span className="hidden [@media(hover:none)]:inline">
-              Tap a letter to knock it over, or hold and drag it
-            </span>
-          </p>
-          <button
-            type="button"
-            onClick={() => lettersRef.current?.knockNext()}
-            className="pointer-events-auto sr-only focus-visible:not-sr-only focus-visible:mt-3 focus-visible:inline-block focus-visible:rounded-full focus-visible:bg-[var(--pill-bg)] focus-visible:px-5 focus-visible:py-2.5 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-[var(--pill-ink)]"
-          >
-            Knock over the next letter
+      {movable && (
+        <div className="focus-keys">
+          <button type="button" onClick={() => lettersRef.current?.tipNext()}>
+            Tip over the next letter
+          </button>
+          <button type="button" onClick={() => lettersRef.current?.standUp()}>
+            Stand the letters up
           </button>
         </div>
       )}
-    </div>
+    </>
   );
 }

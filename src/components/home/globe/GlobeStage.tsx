@@ -2,6 +2,7 @@
 
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { useTheme } from '@/components/providers/ThemeProvider';
+import { mapRoom } from '../letters/stage-box';
 import { drawMap, routeShare, routeTo } from './draw-map';
 import {
   NEW_YORK,
@@ -10,7 +11,6 @@ import {
   ramp,
   stillView,
   viewAt,
-  type Frame,
   type GeoPoint,
   type View,
 } from './journey';
@@ -44,7 +44,6 @@ const PICK_TOUCH = 30;
 /** Between these the globe can be turned, and lights run along the lines. */
 const WORLD_FROM = 0.2;
 const WORLD_TO = 0.52;
-const MAP_ENDS = 0.97;
 /** The fastest the globe spins when it is thrown, in degrees per millisecond. */
 const FASTEST = 0.12;
 /** The space between a pin's label and the edge of the map, in pixels. */
@@ -54,7 +53,6 @@ const DEGREES = 180 / Math.PI;
 
 export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const frameRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pinRefs = useRef<Partial<Record<PinId, HTMLDivElement | null>>>({});
   const progressRef = useRef(0);
@@ -84,10 +82,9 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
 
   useEffect(() => {
     const stage = stageRef.current;
-    const frameElement = frameRef.current;
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
-    if (!stage || !frameElement || !canvas || !context) return;    const phone = window.matchMedia('(max-width: 767px)').matches;
+    if (!stage || !canvas || !context) return;    const phone = window.matchMedia('(max-width: 767px)').matches;
     const routes = COUNTRIES.slice(0, phone ? LINES_PHONE : LINES_DESKTOP).map(routeTo);
     // India's own line, which is the one the journey follows.
     const home = routeTo({ name: 'India', lat: 22, lng: 79 });
@@ -98,6 +95,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
     const requested = new Set<MapFile>();
     const abort = new AbortController();
     let size = { width: 0, height: 0 };
+    let frameSize = { width: 0, height: 0, top: 0, bottom: 0 };
     let view: View | null = null;
     let frame = 0;
     let lastFrame = 0;
@@ -128,12 +126,10 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
         });
     };
 
-    const mapFrame = (): Frame => ({ width: frameElement.clientWidth, height: size.height });
-
     /** The journey's view, plus however far the visitor has turned it. */
     const currentView = (progress: number): View => {
-      if (still) return stillView(mapFrame());
-      const base = viewAt(progress, place, mapFrame());
+      if (still) return stillView(size.width, size.height);
+      const base = viewAt(progress, place, frameSize);
       // Close up there is only so much map to look at, so turning stops at half a screen.
       const most = progress > WORLD_FROM && progress < WORLD_TO
         ? Infinity
@@ -176,7 +172,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
         time: still ? null : now / 1000,
       });
       setPin('newYork', NEW_YORK, still ? 1 : 1 - ramp(progress, 0.46, 0.5));
-      setPin('college', place, still ? 1 : during(progress, 0.79, 0.81, 0.922, 0.938));
+      setPin('college', place, still ? 1 : ramp(progress, 0.79, 0.81));
       pinRefs.current.college?.toggleAttribute('data-named', still || progress > 0.87);
       if (picked >= 0) setPin('country', countries[picked], during(progress, 0.2, 0.22, 0.49, 0.52));
     };
@@ -196,7 +192,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
 
     const draw = (now: number) => {
       frame = 0;
-      if (!visible || document.hidden || (!still && progressRef.current >= MAP_ENDS)) {
+      if (!visible || document.hidden) {
         busy = false;
         return;
       }
@@ -254,6 +250,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
 
     const fit = () => {
       size = { width: stage.clientWidth, height: stage.clientHeight };
+      frameSize = { ...size, ...mapRoom(size.width, size.height) };
       canvas.width = Math.round(size.width * pixelRatio);
       canvas.height = Math.round(size.height * pixelRatio);
     };
@@ -263,7 +260,6 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
       paint(performance.now());
     });
     sizeObserver.observe(stage);
-    sizeObserver.observe(frameElement);
 
     const viewObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -366,7 +362,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
       if (!view) return;
       const count = countries.length;
       const next = picked < 0 ? (step > 0 ? 0 : count - 1) : (picked + step + count) % count;
-      const base = viewAt(progressRef.current, place, mapFrame());
+      const base = viewAt(progressRef.current, place, frameSize);
       const target = countries[next];
       turnTo = {
         lng: ((((target.lng - base.lng - turn.lng + 180) % 360) + 360) % 360) - 180 + turn.lng,
@@ -416,8 +412,6 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
         }
         className={`globe-stage absolute inset-0 select-none overflow-hidden ${still ? '' : 'globe-stage-live'}`}
       >
-        {/* As wide as the space beside the section list, which is what the map is centred in */}
-        <div ref={frameRef} className="absolute inset-y-0 left-0 right-[var(--rail-space)]" />
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
         <div ref={pinRef('newYork')} className="map-pin">
           <span className="map-pin-dot" />
@@ -435,7 +429,7 @@ export function GlobeStage({ ref, campus, college, still }: GlobeStageProps) {
         </div>
       </div>
       {!still && (
-        <div className="country-keys">
+        <div className="focus-keys">
           <button type="button" onClick={() => stepCountryRef.current(-1)}>
             Previous country
           </button>
