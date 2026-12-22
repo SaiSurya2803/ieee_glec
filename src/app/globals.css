@@ -6,8 +6,9 @@
   --surface: #131416;
   --surface-elevated: #191b1f;
   --ink: #ece9e3;
-  --dim: rgba(236, 233, 227, 0.62);
-  --faint: rgba(236, 233, 227, 0.36);
+  /* Both greys keep a contrast of at least 4.5:1, for small text */
+  --dim: rgba(236, 233, 227, 0.68);
+  --faint: rgba(236, 233, 227, 0.54);
   --line: rgba(236, 233, 227, 0.16);
   --grid-line: rgba(236, 233, 227, 0.085);
   --accent: #00629B;
@@ -37,8 +38,8 @@
   --surface: #eaeae5;
   --surface-elevated: #ffffff;
   --ink: #0c0c0d;
-  --dim: rgba(12, 12, 13, 0.64);
-  --faint: rgba(12, 12, 13, 0.38);
+  --dim: rgba(12, 12, 13, 0.7);
+  --faint: rgba(12, 12, 13, 0.6);
   --line: rgba(12, 12, 13, 0.16);
   --grid-line: rgba(12, 12, 13, 0.075);
   --accent: #00629B;
@@ -94,7 +95,7 @@ html.lenis body {
 }
 
 body {
-  min-height: 100svh;
+  min-height: 100dvh;
   margin: 0;
   background-color: var(--bg);
   color: var(--ink);
@@ -214,7 +215,7 @@ body {
 
 @media (min-width: 768px) {
   .letters-section {
-    height: min(100svh, 780px);
+    height: min(100dvh, 780px);
     min-height: 440px;
   }
 }
@@ -276,6 +277,22 @@ body {
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: clamp(64px, 8vw, 128px) clamp(64px, 8vw, 128px);
+}
+
+/* Makes a small link or button easy to tap without making it look bigger */
+.tap-area {
+  position: relative;
+}
+
+.tap-area::before,
+.editorial-link::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
 /* Editorial underline link hover */

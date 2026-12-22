@@ -4,7 +4,6 @@ import { useLayoutEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight } from 'lucide-react';
 import type { BranchEvent, SiteConfig } from '@/lib/types';
 import { societyLabel } from '@/components/events/event-labels';
@@ -13,8 +12,6 @@ import { LettersSection } from '@/components/home/letters/LettersSection';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { StatValue } from '@/components/ui/StatValue';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const HOME_RAIL: RailItem[] = [
   { id: 'hero', label: 'Journey', sublabel: 'New York → GLEC' },
@@ -38,6 +35,29 @@ interface HomeExperienceProps {
   nextEvents: BranchEvent[];
 }
 
+/** Fades a block in from below and counts up the branch numbers inside it. */
+function reveal(element: HTMLElement) {
+  element.style.opacity = '';
+  element.animate(
+    [
+      { opacity: 0, transform: 'translateY(26px)' },
+      { opacity: 1, transform: 'none' },
+    ],
+    { duration: 720, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+  );
+  for (const stat of element.querySelectorAll<HTMLElement>('.home-stat-value')) {
+    const count = { value: 0 };
+    gsap.to(count, {
+      value: Number(stat.dataset.target || '0'),
+      duration: 1.15,
+      ease: 'power3.out',
+      onUpdate: () => {
+        stat.textContent = String(Math.round(count.value));
+      },
+    });
+  }
+}
+
 export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const { reducedMotion } = useLenisScroll();
@@ -45,57 +65,28 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
   // A layout effect, so that nothing shows for a moment before its reveal hides it.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      const reveals = root.querySelectorAll<HTMLElement>('.home-reveal');
+    const reveals = Array.from(root.querySelectorAll<HTMLElement>('.home-reveal'));
+    for (const element of reveals) element.style.opacity = '0';
 
-      if (reducedMotion) {
-        gsap.set(reveals, { opacity: 1, y: 0 });
-        return;
-      }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          reveal(target as HTMLElement);
+        }
+      },
+      // The huge margin at the top includes everything the visitor has already jumped past.
+      { rootMargin: '100000px 0px -16% 0px' },
+    );
+    for (const element of reveals) observer.observe(element);
 
-      reveals.forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 26, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.72,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 84%',
-              once: true,
-            },
-          },
-        );
-      });
-
-      // Count up branch stats
-      root.querySelectorAll<HTMLElement>('.home-stat-value').forEach((el) => {
-        const target = Number(el.dataset.target || '0');
-        const obj = { val: 0 };
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 88%',
-          once: true,
-          onEnter: () => {
-            gsap.to(obj, {
-              val: target,
-              duration: 1.15,
-              ease: 'power3.out',
-              onUpdate: () => {
-                el.textContent = String(Math.round(obj.val));
-              },
-            });
-          },
-        });
-      });
-    }, root);
-
-    return () => ctx.revert();
+    return () => {
+      observer.disconnect();
+      for (const element of reveals) element.style.opacity = '';
+    };
   }, [reducedMotion]);
 
   return (

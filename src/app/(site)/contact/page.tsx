@@ -37,7 +37,7 @@ export default function ContactPage() {
               <h2 className="font-display text-3xl uppercase text-[var(--ink)]">Email us</h2>
               <a
                 href={`mailto:${site.email}`}
-                className="mt-4 inline-block break-all text-lg text-[var(--accent-text)] underline underline-offset-4"
+                className="tap-area mt-4 inline-block break-all text-lg text-[var(--accent-text)] underline underline-offset-4"
               >
                 {site.email}
               </a>

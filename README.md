@@ -1,45 +1,64 @@
 # IEEE x GLEC — Student Branch Website
 
-A scroll-driven, editorial Next.js website for the **IEEE x GLEC** Student Branch, featuring a scroll-driven globe journey from New York to GLEC, smooth Lenis scrolling, GSAP ScrollTrigger scenes, a page and photo gallery for every event, light/dark modes, and editable JSON/MDX content under `/content`.
+The website of the IEEE Student Branch at Gokaraju Lailavathi Engineering College (GLEC) in Nizampet, Hyderabad.
 
----
+- **Home:** a globe that travels from New York to GLEC as you scroll, and 3D letters you can knock over and throw
+- **Pages:** About and the team, Events with a page and photo gallery for each one, Societies, Membership, Articles and Contact
+- **Editing:** an admin panel at `/admin`, so the club can update the site without code
+- **Everywhere:** dark and light themes, keyboard access, and calmer versions for visitors who prefer less motion
+
+| Document | What it is for |
+| :--- | :--- |
+| [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md) | Step-by-step guide for editors. No code |
+| [TODO.md](TODO.md) | What the site still needs before and after it goes live |
+| [PLACEHOLDERS.md](PLACEHOLDERS.md) | Every sample text and picture that needs real information |
+| [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | The original brief |
+
+**In this file:** [Run it](#quick-start) · [Edit the content](#editing-content) · [Deploy](#deploying-to-vercel) · [Environment variables](#environment-variables) · [Domain name](#domain-name) · [Contact form](#contact-form) · [Admin panel](#admin-panel) · [Logos](#logos-and-icons) · [Home page](#home-page) · [Security](#security) · [Checks](#checks-before-you-publish-code-changes)
 
 ## Quick Start
+
+You need [Node.js](https://nodejs.org/) 22 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000). No settings are needed. The admin panel is at [http://localhost:3000/admin](http://localhost:3000/admin).
 
-> **Windows PowerShell note:** If script execution policy blocks `npm`, run `npm.cmd install` and `npm.cmd run dev`.
+> **Windows PowerShell:** if it blocks `npm`, use `npm.cmd install` and `npm.cmd run dev`.
 
-For a production build:
+To run the site the way visitors get it:
 
 ```bash
 npm run build
 npm run start
 ```
 
----
-
 ## Tech Stack
 
 - **Framework:** Next.js (App Router) + TypeScript
 - **Styling:** Tailwind CSS v4 + CSS custom properties (`--bg`, `--ink`, `--accent`, Light/Dark toggle)
 - **Motion:** GSAP + ScrollTrigger + Lenis smooth scroll (`prefers-reduced-motion` supported)
-- **Hero globe:** `cobe` (WebGL, about 8 KB), pinned and driven by ScrollTrigger
+- **3D:** `cobe` for the globe, and React Three Fiber with the Rapier physics engine for the letters
 - **Typography:** `Archivo` (variable condensed display + grotesque body) & `JetBrains Mono`
-- **Content:** Typed JSON & MDX files under `/content`, edited by hand or in the admin panel ([Keystatic](https://keystatic.com/))
+- **Content:** Typed JSON & MDX files under `/content`, edited by hand or in the admin panel ([Keystatic](https://keystatic.com/)). There is no database
 
----
+## Editing Content
 
-## Editing Content (`/content`)
+There are two ways, and both change the same files.
 
-The easiest way is the admin panel: run `npm run dev` and open [http://localhost:3000/admin](http://localhost:3000/admin). It edits the files below on your computer. The guide for editors is [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md).
+### In the Admin Panel
 
-Every sample entry is clearly labelled `[PLACEHOLDER]` so you can find and replace it easily.
+- **On the live site:** open `/admin` and sign in with GitHub. A save appears on the site after a few minutes. It has to be [set up once](#admin-panel) first.
+- **On your computer:** run `npm run dev` and open [http://localhost:3000/admin](http://localhost:3000/admin). Then commit and push the changed files.
+
+[docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md) explains every step for editors.
+
+### In the Files
+
+Sample content is marked `[PLACEHOLDER]`. [PLACEHOLDERS.md](PLACEHOLDERS.md) lists all of it.
 
 | File | Controls |
 | :--- | :--- |
@@ -82,30 +101,7 @@ Write standard Markdown or MDX content here. `##` headings automatically populat
 
 The panel keeps an entry's pictures in a folder named after its file, such as `public/images/articles/my-article/`. It cannot show or replace pictures stored elsewhere.
 
----
-
-## Home Page Globe
-
-- **Words:** edit `journey` in `content/site.json`. Keep the four stops in the same order.
-- **Last stop:** set `campusLat` and `campusLng` in the same file to the exact campus position.
-- **Timing, views and country markers:** `src/components/home/globe/journey.ts`. Colours for each theme are in `palette.ts` beside it.
-- **Still images:** `public/images/globe/` holds the globe's first frame for each theme. It shows while the globe loads, and in its place for visitors who prefer reduced motion or have no WebGL. If you change the colours or the starting view, replace these too.
-
-## Home Page 3D Letters
-
-- **Club font:** convert the font with [facetype.js](https://gero3.github.io/facetype.js/) and save it as `public/fonts/club-font.typeface.json`. Then restart the dev server, or rebuild. Until that file exists, the letters use `placeholder-bold.typeface.json`, a [PLACEHOLDER] font (Helvetiker Bold, free to use).
-- **Feel and colours:** swipe speed, throw strength, gravity, particle counts and theme colours are all in `src/components/home/letters/tuning.ts`.
-- **One scene at a time:** `src/components/home/scene-turn.ts` lets only the globe or the letters render, whichever fills more of the screen.
-- **Original prototype:** `reference/falling-letters-demo.html`. The site does not use it.
-
-## Motion and Fallbacks
-
-- **Still home page:** the globe and the 3D letters become a picture and plain text when the visitor prefers reduced motion, WebGL is missing, the device reports 4 or fewer cores and 4 GB of memory or less, or the first frames run below 20 a second. The rules are in `src/components/home/scene-support.ts` and `scene-support-script.ts`. A slow device is remembered until the tab closes.
-- **Page wipe:** `src/app/(site)/template.tsx` starts it, and `pageWipe` in `src/app/globals.css` sets its look and speed. The browser's back and forward buttons skip it.
-- **Page titles:** use `<PageTitle>` (`src/components/ui/PageTitle.tsx`) for the `<h1>` of every new page.
-- **Reduced motion** also switches off the wipe, the title animation and smooth scrolling. To try it in Chrome: DevTools > Rendering > Emulate CSS media feature prefers-reduced-motion.
-
-## Events and Photo Galleries
+### Events and Photo Galleries
 
 Every file in `content/events` gets its own page at `/events/<file name>`. Keep the name the same once its link has been shared.
 
@@ -113,35 +109,7 @@ Every file in `content/events` gets its own page at `/events/<file name>`. Keep 
 - **Registration:** the button shows only while the event is upcoming and has a `registerUrl`.
 - **Gallery:** photos show only once the event is past. Each one needs an `alt` describing it. The grid also needs the size of each photo, which `scripts/photo-sizes.mjs` measures before every `npm run build`.
 
-## Swapping the Official IEEE Logo & Placeholder Images
-
-### Club Logo and Tab Icon
-
-The logo beside the menu is a placeholder. Replace both files, keeping the names:
-
-- `public/brand/club-logo-dark.svg`: shown on the dark theme, so use light artwork
-- `public/brand/club-logo-light.svg`: shown on the light theme, so use dark artwork
-
-The icon in the browser tab is a placeholder too. Replace these files, keeping the names:
-
-- `public/brand/club-icon-dark.svg` and `club-icon-light.svg`: square, for dark and light browsers
-- `public/brand/club-icon.png`: 48 × 48 pixels, for browsers that cannot show the SVG ones
-- `public/brand/club-icon-apple.png`: 180 × 180 pixels without transparency, for iPhone home screens
-
-### IEEE Logo
-
-The repository ships with an unaltered copy of the official IEEE logo vector sourced from Wikimedia Commons (`File:IEEE_logo.svg`) at:
-
-```text
-public/brand/ieee-logo.svg
-```
-
-To replace it with your official branch-issued asset from the [IEEE Brand Experience](https://brand-experience.ieee.org/) portal:
-
-1. Overwrite `public/brand/ieee-logo.svg` with your official SVG file (keep clear space intact).
-2. Reload the page — the Home page and the Open Graph image automatically read `/public/brand/ieee-logo.svg`.
-
-### Member Portraits, Event & Article Covers
+### Pictures
 
 The sample SVGs are in `public/images/members`, `public/images/events` and `public/images/articles`, in one folder for each entry. Replace them in the admin panel, which saves the new picture and updates its path.
 
@@ -154,13 +122,47 @@ New photos can be large files straight from a camera. The site makes smaller Web
 
 The button on `/membership` opens the club's Google Form. Paste the form's link in the admin panel under **Site settings → Join form** (`joinFormUrl` in `content/site.json`). While it is empty, the page says that sign-up is not open yet and links to the contact page.
 
-### Setting the Site Address
+## Deploying to Vercel
 
-Set `NEXT_PUBLIC_SITE_URL` to the public address of the site, for example in your hosting provider's environment variables. Page metadata, `sitemap.xml`, `robots.txt` and the social share image all use it. Without it they point to `http://localhost:3000`.
+1. Push the repository to GitHub. If it is private, read [Vercel Plan and Private Repositories](#vercel-plan-and-private-repositories) first.
+2. Import it at [vercel.com/new](https://vercel.com/new). Vercel recognises Next.js by itself, so leave the build settings alone.
+3. Click **Deploy**. The site works without any variables, but the contact form and the live admin panel stay off.
+4. Connect your [domain name](#domain-name) and set `NEXT_PUBLIC_SITE_URL`.
+5. Set up the [contact form](#contact-form) and the [admin panel](#admin-panel).
+6. Open **Analytics** in the project and turn it on, then redeploy to start counting visits.
 
-The value is read at build time, so redeploy after changing it. For local use, copy `.env.example` to `.env.local`.
+After that, every push to `main` updates the live site.
 
----
+### Environment Variables
+
+Add them in Vercel under **Settings → Environment Variables**, for **Production**, and redeploy. On your computer they go in `.env.local`: copy `.env.example` to start. All of them are optional.
+
+| Variable | Secret | Used for |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SITE_URL` | No | The site's public address. See [Domain Name](#domain-name) |
+| `RESEND_API_KEY` | **Yes** | [Contact form](#contact-form): sends the email |
+| `CONTACT_FROM_EMAIL` | No | [Contact form](#contact-form): the sender |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | No | [Contact form](#contact-form): shows the bot check |
+| `TURNSTILE_SECRET_KEY` | **Yes** | [Contact form](#contact-form): checks the answer |
+| `NEXT_PUBLIC_KEYSTATIC_GITHUB_REPO` | No | [Admin panel](#admin-panel): the repository to edit |
+| `KEYSTATIC_GITHUB_CLIENT_ID` | No | [Admin panel](#admin-panel): the GitHub App |
+| `KEYSTATIC_GITHUB_CLIENT_SECRET` | **Yes** | [Admin panel](#admin-panel): the app's password |
+| `KEYSTATIC_SECRET` | **Yes** | [Admin panel](#admin-panel): protects sign-ins |
+| `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | No | [Admin panel](#admin-panel): the app's name |
+
+Names that start with `NEXT_PUBLIC_` are visible to visitors and are read when the site is built. Never put a secret in one.
+
+### Domain Name
+
+1. In Vercel, open **Settings → Domains** and add the domain. Vercel shows the DNS records it needs.
+2. Add those records where the domain was bought. If it belongs to the college, ask the college's IT team. Vercel shows when the domain is ready and sets up HTTPS by itself.
+3. Set `NEXT_PUBLIC_SITE_URL` to the full address, such as `https://your-domain`, without a slash at the end. Then redeploy. Search engines, `sitemap.xml`, `robots.txt` and the previews of shared links all use it. Without it they point to `http://localhost:3000`.
+4. If the admin panel is already set up, add the new **Callback URL** described under [Admin Panel](#admin-panel).
+5. If the contact form is already set up, add the new address to the Turnstile widget in Cloudflare.
+
+### Vercel Plan and Private Repositories
+
+Vercel's free Hobby plan can block a deployment from a **private** repository when the commit was made by someone other than the owner of the Vercel account. Saves in the panel are commits by the editor, so they could reach GitHub without appearing on the site. A public repository avoids this. If the repository has to be private, check Vercel's current rules before you add editors.
 
 ## Contact Form
 
@@ -184,14 +186,6 @@ The form appears once all four variables below are set and the contact email is 
 - **No domain yet?** Resend's test sender, `onboarding@resend.dev`, [only delivers to the address of the Resend account](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). If that is also the contact email, you can try the form with it. Resend offers it for testing only.
 - **On your computer:** put the variables in `.env.local`. Cloudflare's [test keys](https://developers.cloudflare.com/turnstile/reference/testing/) work on `localhost`.
 - **Limit:** each visitor can try five times in ten minutes. The count is kept in the server's memory, so it starts again after a deploy, and Vercel can run several copies that count separately.
-
-## Security
-
-- **Headers:** `next.config.ts` sends a Content-Security-Policy and other security headers with every page. The policy lists every other website that the pages may load from. If you add a video, map or outside script, the browser blocks it until you add its address there. The admin panel has its own policy.
-- **Articles:** HTML typed into an article is filtered. Scripts, frames, styles and code never reach the page.
-- **Secrets:** keep them in `.env.local` and in Vercel, never in the repository. `npm audit` lists known problems in the packages.
-
----
 
 ## Admin Panel
 
@@ -236,20 +230,75 @@ GitHub decides, not the website. Anyone can open the sign-in page, but GitHub re
 - Write access also covers the code, so give it only to people you trust with the whole site.
 - For an organisation's repository, give people the **Write** role.
 
-### Vercel Plan and Private Repositories
+## Logos and Icons
 
-Vercel's free Hobby plan can block a deployment from a **private** repository when the commit was made by someone other than the owner of the Vercel account. Saves in the panel are commits by the editor, so they could reach GitHub without appearing on the site. A public repository avoids this. If the repository has to be private, check Vercel's current rules before you add editors.
+### Club Logo and Tab Icon
 
----
+The logo beside the menu is a placeholder. Replace both files, keeping the names:
 
-## Deploying to Vercel
+- `public/brand/club-logo-dark.svg`: shown on the dark theme, so use light artwork
+- `public/brand/club-logo-light.svg`: shown on the light theme, so use dark artwork
 
-1. Push the repository to GitHub.
-2. Import the project at [vercel.com/new](https://vercel.com/new).
-3. Vercel automatically detects Next.js (`npm run build`). Click **Deploy**.
-4. Add your custom domain in **Project Settings → Domains** and set `NEXT_PUBLIC_SITE_URL` to match.
-5. Set up the contact form: see [Contact Form](#contact-form).
-6. Set up the admin panel for the live site: see [Admin Panel](#admin-panel).
-7. Open **Analytics** in the project and turn it on, then redeploy to start counting visits.
+The icon in the browser tab is a placeholder too. Replace these files, keeping the names:
 
-[TODO.md](TODO.md) lists everything that the site still needs.
+- `public/brand/club-icon-dark.svg` and `club-icon-light.svg`: square, for dark and light browsers
+- `public/brand/club-icon.png`: 48 × 48 pixels, for browsers that cannot show the SVG ones
+- `public/brand/club-icon-apple.png`: 180 × 180 pixels without transparency, for iPhone home screens
+
+### IEEE Logo
+
+The repository ships with an unaltered copy of the official IEEE logo vector sourced from Wikimedia Commons (`File:IEEE_logo.svg`) at:
+
+```text
+public/brand/ieee-logo.svg
+```
+
+To replace it with your official branch-issued asset from the [IEEE Brand Experience](https://brand-experience.ieee.org/) portal:
+
+1. Overwrite `public/brand/ieee-logo.svg` with your official SVG file (keep clear space intact).
+2. Reload the page — the Home page and the Open Graph image automatically read `/public/brand/ieee-logo.svg`.
+
+## Home Page
+
+### Globe
+
+- **Words:** edit `journey` in `content/site.json`. Keep the four stops in the same order.
+- **Last stop:** set `campusLat` and `campusLng` in the same file to the exact campus position.
+- **Timing, views and country markers:** `src/components/home/globe/journey.ts`. Colours for each theme are in `palette.ts` beside it.
+- **Still images:** `public/images/globe/` holds the globe's first frame for each theme. It shows while the globe loads, and in its place for visitors who prefer reduced motion or have no WebGL. If you change the colours or the starting view, replace these too.
+- **Start-up:** `warm-up.ts` and `build-globe.ts` prepare the graphics in the background, so the page does not freeze while the globe loads. `build-globe.ts` relies on how version 2.2.1 of `cobe` works inside, so `package.json` fixes that version. Test the globe if you ever update it.
+
+### Home Page 3D Letters
+
+- **Club font:** convert the font with [facetype.js](https://gero3.github.io/facetype.js/) and save it as `public/fonts/club-font.typeface.json`. Then restart the dev server, or rebuild. Until that file exists, the letters use `placeholder-bold.typeface.json`, a [PLACEHOLDER] font (Helvetiker Bold, free to use).
+- **Feel and colours:** swipe speed, throw strength, gravity, particle counts and theme colours are all in `src/components/home/letters/tuning.ts`.
+- **One scene at a time:** `src/components/home/scene-turn.ts` lets only the globe or the letters render, whichever fills more of the screen.
+- **Original prototype:** `reference/falling-letters-demo.html`. The site does not use it.
+
+### Motion and Fallbacks
+
+- **Still home page:** the globe and the 3D letters become a picture and plain text when the visitor prefers reduced motion, WebGL is missing, the device reports 4 or fewer cores and 4 GB of memory or less, or the first frames run below 20 a second. The rules are in `src/components/home/scene-support.ts` and `scene-support-script.ts`. A slow device is remembered until the tab closes.
+- **Page wipe:** `src/app/(site)/template.tsx` starts it, and `pageWipe` in `src/app/globals.css` sets its look and speed. The browser's back and forward buttons skip it.
+- **Page titles:** use `<PageTitle>` (`src/components/ui/PageTitle.tsx`) for the `<h1>` of every new page.
+- **Reduced motion** also switches off the wipe, the title animation and smooth scrolling. To try it in Chrome: DevTools > Rendering > Emulate CSS media feature prefers-reduced-motion.
+
+## Security
+
+- **Headers:** `next.config.ts` sends a Content-Security-Policy and other security headers with every page. The policy lists every other website that the pages may load from. If you add a video, map or outside script, the browser blocks it until you add its address there. The admin panel has its own policy.
+- **Articles:** HTML typed into an article is filtered. Scripts, frames, styles and code never reach the page.
+- **Secrets:** keep them in `.env.local` and in Vercel, never in the repository. `npm audit` lists known problems in the packages.
+
+## Checks Before You Publish Code Changes
+
+Changes to the content do not need these.
+
+1. `npx tsc --noEmit` finds type mistakes.
+2. `npm run build` has to finish without errors or warnings.
+3. Run `npm run start` and look at the page you changed in both themes, on a narrow and a wide window, and with the keyboard only.
+4. In Chrome, open **DevTools → Lighthouse** and test the page for **Mobile** in a private window. Aim for at least 90 in every category. On your own computer it always reports one missing file, `/_vercel/insights/script.js`, because the visit counter exists only on Vercel.
+
+When you add to the site:
+
+- Use `<PageTitle>` for the one `<h1>` of a page, and give every picture an `alt`.
+- Use the colours from `src/app/globals.css`. `--ink`, `--dim` and `--faint` are all easy to read in both themes.
+- Buttons and links need at least 44 × 44 pixels to tap. The class `tap-area` enlarges the area around a small one without changing how it looks.

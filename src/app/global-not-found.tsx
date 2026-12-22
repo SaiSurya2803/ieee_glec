@@ -10,6 +10,7 @@ export function generateMetadata(): Metadata {
     metadataBase: new URL(SITE_URL),
     icons: SITE_ICONS,
     title: `Page not found · ${getSiteConfig().name}`,
+    description: 'This page does not exist or has moved.',
   };
 }
 

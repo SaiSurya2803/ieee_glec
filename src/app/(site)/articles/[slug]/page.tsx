@@ -98,7 +98,7 @@ export default async function ArticleDetailPage({
           <div className="max-w-3xl">
             <Link
               href="/articles"
-              className="font-meta inline-flex items-center gap-2 text-[var(--dim)] transition-colors hover:text-[var(--accent-text)]"
+              className="tap-area font-meta inline-flex items-center gap-2 text-[var(--dim)] transition-colors hover:text-[var(--accent-text)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Back to Articles</span>

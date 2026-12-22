@@ -72,7 +72,7 @@ export function SocietiesExperience({ societies }: { societies: Society[] }) {
             }, one branch.`}
           </PageTitle>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--dim)] md:text-lg">
-            [PLACEHOLDER] Scroll through each IEEE Technical Society and Affinity Group active at IEEE x GLEC to meet chapter chairs, weekly sessions, and focus areas.
+            Meet the IEEE societies and affinity groups at IEEE x GLEC: who leads them, when they meet and what they work on.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3">
@@ -205,7 +205,7 @@ export function SocietiesExperience({ societies }: { societies: Society[] }) {
                   <div className="flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-6">
                     <a
                       href={`mailto:${soc.contactEmail}`}
-                      className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-5 py-2.5 font-meta text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-5 font-meta text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
                     >
                       <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{soc.contactEmail}</span>

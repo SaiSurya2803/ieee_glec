@@ -5,7 +5,7 @@ const LOGO_ALT = 'IEEE GLEC Student Branch — home';
 /** Both logos are rendered and CSS shows the one for the current theme, so it never flashes. */
 export function ClubLogo({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <NavLink href="/" onNavigate={onNavigate} className="inline-block shrink-0">
+    <NavLink href="/" onNavigate={onNavigate} className="tap-area inline-block shrink-0">
       <img
         src="/brand/club-logo-dark.svg"
         alt={LOGO_ALT}

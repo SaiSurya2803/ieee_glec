@@ -245,7 +245,7 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
       {isDesktopPin ? (
         <div
           ref={pinnedWrapRef}
-          className="relative h-svh w-full overflow-hidden border-t border-[var(--line)] bg-[var(--bg)]"
+          className="relative h-dvh w-full overflow-hidden border-t border-[var(--line)] bg-[var(--bg)]"
         >
           {/* Ambient progress line along top of stage */}
           <div className="absolute inset-x-0 top-[var(--header-h)] h-[2px] bg-[var(--line)]">
@@ -265,7 +265,8 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
                 <article
                   key={member.id}
                   id={`member-${member.id}`}
-                  aria-hidden={!isActive}
+                  // Hides the other members from the keyboard and screen readers too.
+                  inert={!isActive}
                   className="pointer-events-none absolute inset-x-[var(--gutter)] top-[calc(var(--header-h)+28px)] bottom-10 grid grid-cols-12 items-center gap-10 xl:right-[calc(var(--gutter)+var(--rail-space))]"
                   style={{
                     opacity: isActive ? 1 : 0,
@@ -332,7 +333,7 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
                       ))}
                     </div>
 
-                    <div className="mt-8 flex flex-wrap items-center gap-4">
+                    <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-7">
                       {member.links.map((link) => (
                         <a
                           key={link.label}
@@ -398,7 +399,7 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
                       </span>
                     ))}
                   </div>
-                  <div className="mt-6 flex flex-wrap gap-4">
+                  <div className="mt-6 flex flex-wrap gap-x-5 gap-y-7">
                     {member.links.map((link) => (
                       <a
                         key={link.label}

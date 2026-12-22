@@ -72,7 +72,7 @@ export default async function EventPage({ params }: EventPageProps) {
         <div className="container-page has-side-rail">
           <Link
             href="/events"
-            className="font-meta inline-flex items-center gap-2 text-[var(--dim)] transition-colors hover:text-[var(--accent-text)]"
+            className="tap-area font-meta inline-flex items-center gap-2 text-[var(--dim)] transition-colors hover:text-[var(--accent-text)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>All events</span>

@@ -6,7 +6,7 @@ export function NotFoundMessage() {
   return (
     <section
       aria-labelledby="not-found-heading"
-      className="dotted-stage flex min-h-svh items-center pt-[var(--header-h)]"
+      className="dotted-stage flex min-h-dvh items-center pt-[var(--header-h)]"
     >
       <div className="container-page py-16 md:py-24">
         <p

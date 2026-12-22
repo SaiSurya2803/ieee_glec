@@ -64,8 +64,8 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
     else turnOffScenes('globe', 'letters');
   }, []);
 
-  // Pin the section and let the scroll position drive everything in it. This runs before the
-  // home page's own layout effect, whose reveals need to know how long the pin is.
+  // Pin the section and let the scroll position drive everything in it. A layout effect, so
+  // that the page has its full length before the visitor sees it.
   useLayoutEffect(() => {
     const pin = pinRef.current;
     if (!pin || still) return;
@@ -196,7 +196,7 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
         ref={pinRef}
         data-live={still ? undefined : ''}
         className={`globe-hero relative flex flex-col overflow-x-clip pt-[var(--header-h)] ${
-          still ? 'pb-20' : 'h-svh'
+          still ? 'pb-20' : 'h-dvh'
         }`}
       >
         <div

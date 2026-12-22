@@ -33,7 +33,7 @@ export function ShareLinks({ title }: { title: string }) {
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 font-meta text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 font-meta text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
       >
         {copied ? (
           <>
@@ -50,7 +50,7 @@ export function ShareLinks({ title }: { title: string }) {
       <button
         type="button"
         onClick={handleNativeShare}
-        className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 font-meta text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 font-meta text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
       >
         <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Share</span>

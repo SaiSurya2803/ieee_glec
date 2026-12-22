@@ -20,7 +20,7 @@ export function Footer({ site }: { site: SiteConfig }) {
                 href={site.parentOrgUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-meta inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-3 py-1.5 text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
+                className="font-meta inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
               >
                 <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
                 <span>{site.parentOrg}</span>
@@ -30,9 +30,9 @@ export function Footer({ site }: { site: SiteConfig }) {
 
           <div className="md:col-span-3">
             <h2 className="font-meta mb-3 uppercase text-[var(--faint)]">Navigate</h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="grid grid-cols-2 gap-x-4 text-sm">
               {NAV_ITEMS.map((link) => (
-                <li key={link.href}>
+                <li key={link.href} className="flex min-h-11 items-center">
                   <NavLink
                     href={link.href}
                     className="editorial-link text-[var(--dim)] transition-colors hover:text-[var(--ink)]"
@@ -60,7 +60,7 @@ export function Footer({ site }: { site: SiteConfig }) {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-meta inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-[var(--dim)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--ink)]"
+                    className="font-meta inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-[var(--dim)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--ink)]"
                   >
                     <SocialGlyph platform={s.platform} className="h-4 w-4" />
                     <span>{s.label}</span>

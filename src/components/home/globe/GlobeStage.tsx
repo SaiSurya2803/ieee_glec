@@ -5,6 +5,7 @@ import type { COBEOptions, Globe } from 'cobe';
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { timeFirstFrames } from '../scene-support';
 import { watchScene } from '../scene-turn';
+import { buildGlobe } from './build-globe';
 import {
   JOURNEY_START,
   START_VIEW,
@@ -17,6 +18,7 @@ import {
   type PinId,
 } from './journey';
 import { GLOBE_PALETTE } from './palette';
+import { warmUpGraphics } from './warm-up';
 
 export interface GlobeStageHandle {
   setProgress: (progress: number) => void;
@@ -96,15 +98,7 @@ export function GlobeStage({ ref, campus, still, onUnsupported, onSlow }: GlobeS
     const canvas = document.createElement('canvas');
     canvas.className = 'block h-full w-full';
     host.append(canvas);
-    const attributes = { alpha: true, antialias: false, depth: false, stencil: false };
-    const gl = (canvas.getContext('webgl2', attributes) ??
-      canvas.getContext('webgl', attributes)) as WebGLRenderingContext | null;
-    if (!gl) {
-      host.replaceChildren();
-      onUnsupported();
-      return;
-    }
-
+    let gl: WebGLRenderingContext | null = null;
     const place: GeoPoint = { lat, lng };
     const fewerMarkers = window.matchMedia('(max-width: 767px)').matches;
     let globe: Globe | null = null;
@@ -250,21 +244,33 @@ export function GlobeStage({ ref, campus, still, onUnsupported, onSlow }: GlobeS
     canvas.addEventListener('webglcontextlost', onContextLost);
 
     const cancelLoad = afterFirstPaint(async () => {
+      await warmUpGraphics();
+      if (cancelled) return;
+      const attributes = { alpha: true, antialias: false, depth: false, stencil: false };
+      gl = (canvas.getContext('webgl2', attributes) ??
+        canvas.getContext('webgl', attributes)) as WebGLRenderingContext | null;
+      if (!gl) {
+        onUnsupported();
+        return;
+      }
       try {
         const { default: createGlobe } = await import('cobe');
         if (cancelled) return;
-        const pixels = Math.max(1, Math.round(size * pixelRatio));
-        const created = createGlobe(canvas, {
-          ...state().options,
-          width: pixels,
-          height: pixels,
-          // The pixel ratio is already in the width, so it can change while running.
-          devicePixelRatio: 1,
-          mapSamples: 9000,
-          markerElevation: 0,
-        } as COBEOptions);
+        const getOptions = () => {
+          const pixels = Math.max(1, Math.round(size * pixelRatio));
+          return {
+            ...state().options,
+            width: pixels,
+            height: pixels,
+            // The pixel ratio is already in the width, so it can change while running.
+            devicePixelRatio: 1,
+            mapSamples: 9000,
+            markerElevation: 0,
+          } as COBEOptions;
+        };
+        const created = await buildGlobe(createGlobe, canvas, gl, getOptions, () => cancelled);
         // cobe reports no errors. It only wraps the canvas when its shaders compiled.
-        if (canvas.parentElement === host) return;
+        if (cancelled || !created || canvas.parentElement === host) return;
         globe = created;
         requestDraw();
         checkFirstFrames();
@@ -285,7 +291,7 @@ export function GlobeStage({ ref, campus, still, onUnsupported, onSlow }: GlobeS
       document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       globe?.destroy();
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
       host.replaceChildren();
       setReady(false);
     };

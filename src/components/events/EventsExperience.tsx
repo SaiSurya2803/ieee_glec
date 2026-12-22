@@ -51,7 +51,7 @@ function FilterGroup<T extends string | number>({
             type="button"
             aria-pressed={active}
             onClick={() => onSelect(option)}
-            className={`min-h-9 rounded-full border px-3.5 font-meta text-[11px] uppercase tabular-nums transition-colors ${
+            className={`min-h-11 rounded-full border px-3.5 font-meta text-[11px] uppercase tabular-nums transition-colors ${
               active
                 ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
                 : 'border-[var(--line)] text-[var(--dim)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
@@ -169,7 +169,7 @@ export function EventsExperience({ events, societies }: EventsExperienceProps) {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="mt-4 min-h-9 rounded-full border border-[var(--line)] px-4 text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
+                    className="mt-4 min-h-11 rounded-full border border-[var(--line)] px-4 text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
                   >
                     Clear filters
                   </button>

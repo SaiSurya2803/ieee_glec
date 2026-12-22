@@ -12,7 +12,7 @@ import { ThemeToggle } from './ThemeToggle';
 const CLOSE_MS = 200;
 
 const ICON_BUTTON =
-  'inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]';
+  'inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]';
 
 /** Slim bar and slide-in drawer for screens under 1024px. */
 export function MobileNav() {

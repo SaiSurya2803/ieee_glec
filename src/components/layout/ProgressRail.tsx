@@ -134,7 +134,7 @@ export function ProgressRail({
             aria-hidden="true"
           />
 
-          <ol className="space-y-2.5">
+          <ol className="space-y-2.5 pointer-coarse:space-y-0">
             {items.map((item, idx) => {
               const isActive = item.id === activeId;
               return (
@@ -151,7 +151,7 @@ export function ProgressRail({
                     type="button"
                     onClick={() => handleClick(item.id)}
                     aria-current={isActive ? 'true' : undefined}
-                    className={`group flex w-full flex-col text-left font-meta text-[11px] leading-tight transition-colors ${
+                    className={`group flex w-full flex-col text-left pointer-coarse:min-h-11 font-meta text-[11px] leading-tight transition-colors ${
                       isActive
                         ? 'text-[var(--ink)] font-semibold'
                         : 'text-[var(--dim)] hover:text-[var(--ink)]'

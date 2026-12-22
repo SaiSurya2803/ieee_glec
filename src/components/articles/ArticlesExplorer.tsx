@@ -48,7 +48,7 @@ export function ArticlesExplorer({ articles }: { articles: ArticleSummary[] }) {
             Lab notes & write-ups.
           </PageTitle>
           <p className="mt-5 max-w-2xl text-base text-[var(--dim)] md:text-lg">
-            [PLACEHOLDER] Technical essays, workshop retrospectives, and system notes authored by IEEE x GLEC members via MDX files in /content/articles.
+            Technical essays, workshop write-ups and lab notes by IEEE x GLEC members.
           </p>
 
           <div className="mt-10 flex flex-col gap-5 border-t border-[var(--line)] pt-7 md:flex-row md:items-center md:justify-between">
@@ -63,7 +63,7 @@ export function ArticlesExplorer({ articles }: { articles: ArticleSummary[] }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search title, author, or tag..."
-                className="w-full rounded-full border border-[var(--line)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-sm text-[var(--ink)] placeholder:text-[var(--faint)] focus:border-[var(--accent-text)] focus:outline-none"
+                className="w-full rounded-full border border-[var(--line)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-base text-[var(--ink)] placeholder:text-[var(--faint)] focus:border-[var(--accent-text)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--accent-text)]"
               />
             </label>
 
@@ -72,7 +72,7 @@ export function ArticlesExplorer({ articles }: { articles: ArticleSummary[] }) {
                 type="button"
                 aria-pressed={activeTag === 'all'}
                 onClick={() => setActiveTag('all')}
-                className={`rounded-full border px-3.5 py-1.5 font-meta text-[11px] uppercase transition-colors ${
+                className={`min-h-11 rounded-full border px-3.5 font-meta text-[11px] uppercase transition-colors ${
                   activeTag === 'all'
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
                     : 'border-[var(--line)] text-[var(--dim)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
@@ -88,7 +88,7 @@ export function ArticlesExplorer({ articles }: { articles: ArticleSummary[] }) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setActiveTag(tag)}
-                    className={`rounded-full border px-3.5 py-1.5 font-meta text-[11px] transition-colors ${
+                    className={`min-h-11 rounded-full border px-3.5 font-meta text-[11px] transition-colors ${
                       active
                         ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
                         : 'border-[var(--line)] text-[var(--dim)] hover:border-[var(--ink)] hover:text-[var(--ink)]'

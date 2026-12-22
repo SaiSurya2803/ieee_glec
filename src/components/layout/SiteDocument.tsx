@@ -4,7 +4,7 @@ import { Archivo, JetBrains_Mono } from 'next/font/google';
 import { getSiteConfig } from '@/lib/content';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LenisProvider } from '@/components/providers/LenisProvider';
-import { SCENE_SUPPORT_SCRIPT } from '@/components/home/scene-support-script';
+import { GLOBE_PRELOAD_SCRIPT, SCENE_SUPPORT_SCRIPT } from '@/components/home/scene-support-script';
 import { Sidebar } from './Sidebar';
 import { MobileNav } from './MobileNav';
 import { Footer } from './Footer';
@@ -39,9 +39,9 @@ export function SiteDocument({ children }: { children: ReactNode }) {
       className={`${archivo.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + SCENE_SUPPORT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + SCENE_SUPPORT_SCRIPT + GLOBE_PRELOAD_SCRIPT }} />
       </head>
-      <body className="flex min-h-svh flex-col pl-[var(--sidebar-w)]">
+      <body className="flex min-h-dvh flex-col pl-[var(--sidebar-w)]">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:font-meta focus:text-white"

@@ -13,7 +13,7 @@ Never write passwords, API keys or other secrets in this file.
 - [ ] **Club logo:** replace the logos and the tab icons in `public/brand/`. See [Club Logo and Tab Icon](README.md#club-logo-and-tab-icon).
 - [ ] **Social links:** add the club's real Instagram and LinkedIn addresses in **Site settings**.
 - [ ] **Campus:** add the exact address and coordinates in **Site settings**.
-- [ ] **Real content:** replace every `[PLACEHOLDER]` text and sample picture for events, articles, team members, societies, FAQs and the branch numbers.
+- [ ] **Real content:** replace every `[PLACEHOLDER]` text and sample picture for events, articles, team members, societies, FAQs and the branch numbers. [PLACEHOLDERS.md](PLACEHOLDERS.md) lists every one.
 - [ ] **Membership page text:** the benefits and joining steps are in `content/membership.json`, not in the panel.
 - [ ] **Hosting:** push `main` to GitHub and import the repository in Vercel. If the repository is private, read [Vercel Plan and Private Repositories](README.md#vercel-plan-and-private-repositories) first.
 - [ ] **Admin panel:** set up the GitHub sign-in and invite the editors. See [Admin Panel](README.md#admin-panel).
