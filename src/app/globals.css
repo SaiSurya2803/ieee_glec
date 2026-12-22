@@ -198,6 +198,32 @@ body {
   }
 }
 
+/* 3D letters. The section matches the scene's own background, so there is no flash on load. */
+.letters-section {
+  height: min(70svh, 520px);
+  min-height: 380px;
+  overflow: hidden;
+  background-color: #0d0f12;
+}
+
+:root[data-theme="light"] .letters-section {
+  background-color: #eef1f4;
+}
+
+@media (min-width: 768px) {
+  .letters-section {
+    height: min(100svh, 780px);
+    min-height: 440px;
+  }
+}
+
+.letters-fallback {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  font-size: clamp(3rem, 12vw, 8.75rem);
+}
+
 /* The first frame of the globe, shown until WebGL is ready and when it is not available */
 .globe-still {
   background: url("/images/globe/dark.webp") center / contain no-repeat;

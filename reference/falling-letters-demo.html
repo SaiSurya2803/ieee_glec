@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEEE GLEC falling letters</title>
+<meta name="claude:search" content="An interactive 3D hero where the letters IEEE GLEC stand in one line on a round dark platform under a drifting particle cloud. Swiping across a letter knocks it over with real physics, and letters can be held, dragged and thrown. Fallen letters stay down until the page is loaded again. It is a prototype landing-page header for a student club website, similar to playful WebGL portfolio intros.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0d0f12);--ink:light-dark(#0d1b2a,#eef1f4);--mut:light-dark(#4a5868,#9aa3ad);--line:light-dark(#cfd6de,#24282e);--acc:light-dark(#00629b,#5cb8ea);--card:light-dark(#ffffff,#15181c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:absolute;inset:0 0 auto 0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,40px);pointer-events:none}
+.mark{font-weight:800;letter-spacing:.02em}.mark b{color:var(--acc)}
+.sub{color:var(--mut);font-size:14px}
+#stage{position:relative;height:min(100svh,780px);min-height:440px;overflow:hidden}
+#c{display:block;width:100%;height:100%;touch-action:pan-y}
+.fallback{display:none;position:absolute;inset:0;place-items:center;font:800 clamp(48px,12vw,140px)/1 Archivo,sans-serif;letter-spacing:.02em;color:var(--ink)}
+.nogl .fallback{display:grid}.nogl #c,.nogl .hud{display:none}
+.hud{position:absolute;inset:auto 0 0 0;padding:18px clamp(16px,4vw,40px);pointer-events:none}
+#hint{color:var(--mut);font-size:15px}
+</style>
+<h1 class="sr">IEEE GLEC</h1>
+<header class="bar"><span class="mark">IEEE <b>GLEC</b></span><span class="sub">Student Branch, Hyderabad</span></header>
+<section id="stage">
+  <canvas id="c" aria-label="3D letters IEEE GLEC standing on a round platform. Swipe across a letter to knock it over, or hold and drag it."></canvas>
+  <div class="fallback" aria-hidden="true">IEEE GLEC</div>
+  <div class="hud"><span id="hint">Swipe across a letter to knock it over, or hold and drag it</span></div>
+</section>
+
+<style>
+.how{max-width:1240px;margin:0 auto;padding:56px clamp(16px,4vw,40px) 72px;border-top:1px solid var(--line)}
+.how h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:28px}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px 40px}
+.rows h3{margin:0 0 6px;font-size:17px;color:var(--acc)}
+.rows p{margin:0;color:var(--mut);max-width:62ch}
+.stack{margin-top:36px;padding-top:24px;border-top:1px solid var(--line);color:var(--mut)}
+.stack code{color:var(--ink);font-size:15px}
+</style>
+<section class="how">
+  <h2>How this hero works</h2>
+  <div class="rows">
+    <div><h3>Letters</h3><p>Each of the 8 letters is a 3D shape extruded from a flat outline drawn in code, so no font file has to load.</p></div>
+    <div><h3>Physics</h3><p>Every letter is a solid box with weight. They stand on a fixed round platform, and gravity and friction do the rest.</p></div>
+    <div><h3>Knocking over</h3><p>Moving the cursor quickly across a letter pushes it at the point it touched, harder the faster you move. Moving slowly lets you reach a letter without knocking it. A click or tap also knocks it.</p></div>
+    <div><h3>Hold and drag</h3><p>Press on a letter and hold to pick it up. It follows the cursor or finger, can be lifted and swung, and keeps its speed when you let go, so you can throw it.</p></div>
+    <div><h3>No automatic reset</h3><p>Fallen letters stay where they land. They stand back up only when the page loads again: a refresh, or leaving and coming back. A letter thrown off the edge stays gone until then.</p></div>
+    <div><h3>Staying smooth</h3><p>Rendering stops when the hero is off-screen. Pixel density is capped, phones get fewer particles, and browsers without WebGL see plain text.</p></div>
+  </div>
+  <p class="stack">Built here with <code>three.js</code> and <code>cannon-es</code>. In your Next.js site, the same thing is <code>@react-three/fiber</code> with <code>@react-three/rapier</code> for physics. Because the scene is created when the landing page mounts, Next.js resets it every time someone navigates back to it.</p>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import * as CANNON from 'cannon-es';
+{
+const canvas = document.getElementById('c');
+const stage = document.getElementById('stage');
+const hint = document.getElementById('hint');
+const touchOnly = matchMedia('(hover: none)').matches;
+const reduce = () => document.documentElement.hasAttribute('data-reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (touchOnly) hint.textContent = 'Tap a letter to knock it over, or hold and drag it';
+
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { renderer = null; }
+
+if (!renderer) {
+  document.body.classList.add('nogl');
+} else {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 120);
+  const target = new THREE.Vector3(0, 1.1, 0);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.9);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+  sun.position.set(-5, 11, 8);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(touchOnly ? 1024 : 2048, touchOnly ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 40 });
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.6);
+  rim.position.set(6, 5, -7);
+  scene.add(rim);
+
+  const S = 1.6, T = 0.23;
+  const rect = (x0, y0, x1, y1) => { const s = new THREE.Shape(); s.moveTo(x0, y0); s.lineTo(x1, y0); s.lineTo(x1, y1); s.lineTo(x0, y1); s.closePath(); return s; };
+  const poly = pts => { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) s.lineTo(p[0], p[1]); s.closePath(); return s; };
+  const arc = (R, r, a0, a1) => { const s = new THREE.Shape(); s.absarc(0.5, 0.5, R, a0, a1, false); s.absarc(0.5, 0.5, r, a1, a0, true); s.closePath(); return s; };
+  const glyphs = {
+    I: { w: 0.26, make: () => [rect(0, 0, 0.26, 1)] },
+    E: { w: 0.62, make: () => [poly([[0,0],[0.62,0],[0.62,T],[T,T],[T,0.39],[0.55,0.39],[0.55,0.61],[T,0.61],[T,1-T],[0.62,1-T],[0.62,1],[0,1]])] },
+    L: { w: 0.58, make: () => [poly([[0,0],[0.58,0],[0.58,T],[T,T],[T,1],[0,1]])] },
+    C: { w: 0.87, make: () => [arc(0.5, 0.5 - T, 0.75, Math.PI * 2 - 0.75)] },
+    G: { w: 1.0, make: () => [arc(0.5, 0.5 - T, 0.75, Math.PI * 2), rect(0.52, 0.4, 1, 0.6)] }
+  };
+
+  const word = 'IEEE GLEC';
+  const gap = 0.16 * S, space = 0.5 * S;
+  let totalW = 0;
+  const chars = [...word];
+  chars.forEach((ch, i) => { totalW += ch === ' ' ? space : glyphs[ch].w * S; if (i < chars.length - 1 && ch !== ' ' && chars[i + 1] !== ' ') totalW += gap; });
+
+  const letterMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.05 });
+  const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -22, 0) });
+  world.allowSleep = true;
+  world.solver.iterations = 12;
+  world.defaultContactMaterial.friction = 0.5;
+  world.defaultContactMaterial.restitution = 0.05;
+
+  const letters = [];
+  let x = -totalW / 2;
+  chars.forEach((ch, i) => {
+    if (ch === ' ') { x += space; return; }
+    const g = glyphs[ch];
+    const geo = new THREE.ExtrudeGeometry(g.make(), { depth: 0.34, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.018, bevelSegments: 2, curveSegments: 28 });
+    geo.scale(S, S, S);
+    geo.computeBoundingBox();
+    const size = new THREE.Vector3();
+    geo.boundingBox.getSize(size);
+    geo.center();
+    const mesh = new THREE.Mesh(geo, letterMat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    const home = new CANNON.Vec3(x + g.w * S / 2, size.y / 2 + 0.002, 0);
+    const body = new CANNON.Body({ mass: 1, shape: new CANNON.Box(new CANNON.Vec3(size.x / 2, size.y / 2, size.z / 2)), position: home.clone() });
+    body.sleepSpeedLimit = 0.15;
+    body.sleepTimeLimit = 0.6;
+    body.angularDamping = 0.08;
+    world.addBody(body);
+    mesh.userData.i = letters.length;
+    scene.add(mesh);
+    letters.push({ mesh, body, home, last: -1 });
+    x += g.w * S;
+    if (i < chars.length - 1 && chars[i + 1] !== ' ') x += gap;
+  });
+
+  const R = 9.5;
+  const platMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
+  const plat = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.5, 120), platMat);
+  plat.position.y = -0.25;
+  plat.receiveShadow = true;
+  scene.add(plat);
+  world.addBody(new CANNON.Body({ mass: 0, shape: new CANNON.Cylinder(R, R, 0.5, 48), position: new CANNON.Vec3(0, -0.25, 0) }));
+
+  const ringMat = new THREE.LineDashedMaterial({ dashSize: 0.08, gapSize: 0.2, transparent: true, opacity: 0.8 });
+  [3.4, 6.2, 8.8].forEach(r => {
+    const pts = [];
+    for (let k = 0; k < 200; k++) { const a = k / 200 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, 0.006, Math.sin(a) * r)); }
+    const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), ringMat);
+    line.computeLineDistances();
+    scene.add(line);
+  });
+
+  const N = touchOnly ? 1800 : 4200;
+  const base = new Float32Array(N * 3), pos = new Float32Array(N * 3);
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  for (let k = 0; k < N; k++) {
+    const px = (Math.random() * 2 - 1) * 11, pz = -3.2 + gauss() * 2.6;
+    const band = Math.floor(Math.random() * 6) * 0.17;
+    const py = 3.5 + band + 0.45 * Math.sin(px * 0.5 + pz * 0.8) + gauss() * 0.06;
+    base.set([px, py, pz], k * 3);
+  }
+  pos.set(base);
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.045, sizeAttenuation: true, transparent: true, depthWrite: false });
+  scene.add(new THREE.Points(pGeo, pMat));
+
+  const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+  const applyTheme = () => {
+    const d = isDark();
+    const bg = new THREE.Color(d ? 0x0d0f12 : 0xeef1f4);
+    scene.background = bg;
+    scene.fog = new THREE.Fog(bg, 20, 44);
+    letterMat.color.set(d ? 0xe9ecef : 0x00629b);
+    platMat.color.set(d ? 0x17191d : 0xdde3e9);
+    ringMat.color.set(d ? 0x3d434b : 0x9eaab7);
+    pMat.color.set(d ? 0xffffff : 0x00629b);
+    pMat.opacity = d ? 0.85 : 0.6;
+    hemi.groundColor.set(d ? 0x222428 : 0x9aa4ae);
+  };
+  applyTheme();
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+  const fit = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const need = (totalW / 2 * 1.18) / (half * camera.aspect);
+    const dist = Math.max(13, need);
+    const dir = new THREE.Vector3(0, 0.34, 1).normalize();
+    camera.position.copy(target).addScaledVector(dir, dist);
+    camera.lookAt(target);
+    camera.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(fit);
+  ro.observe(stage);
+  fit();
+
+  const clock = new THREE.Clock();
+  let now = 0;
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const meshes = letters.map(l => l.mesh);
+  const right = new THREE.Vector3();
+  const up3 = new THREE.Vector3(0, 1, 0);
+  const plane = new THREE.Plane();
+  const planeHit = new THREE.Vector3();
+  const camDir = new THREE.Vector3();
+  const hand = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC });
+  hand.collisionFilterGroup = 0;
+  hand.collisionFilterMask = 0;
+  world.addBody(hand);
+  let drag = null;
+
+  const castAt = e => {
+    const r = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+  };
+  const pick = e => { castAt(e); return ray.intersectObjects(meshes)[0] || null; };
+
+  const knock = (hit, sideways, power) => {
+    const L = letters[hit.object.userData.i];
+    if (now - L.last < 0.35) return;
+    L.last = now;
+    const d = ray.ray.direction;
+    const fwd = new THREE.Vector3(d.x, 0, d.z);
+    if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1);
+    fwd.normalize();
+    right.crossVectors(fwd, up3).normalize();
+    fwd.addScaledVector(right, sideways * 1.3).normalize();
+    const s = (4.5 + Math.random() * 1.5) * power;
+    const b = L.body;
+    b.wakeUp();
+    b.applyImpulse(new CANNON.Vec3(fwd.x * s, 1.2 * power, fwd.z * s), new CANNON.Vec3(hit.point.x - b.position.x, hit.point.y - b.position.y, hit.point.z - b.position.z));
+  };
+
+  const moveHand = e => {
+    castAt(e);
+    if (!ray.ray.intersectPlane(plane, planeHit)) return;
+    hand.position.set(planeHit.x, Math.max(0.2, planeHit.y), planeHit.z);
+  };
+
+  canvas.addEventListener('pointerdown', e => {
+    if (drag) return;
+    const hit = pick(e);
+    if (!hit) return;
+    const L = letters[hit.object.userData.i];
+    const b = L.body;
+    if (b.type !== CANNON.Body.DYNAMIC) return;
+    const p = new CANNON.Vec3(hit.point.x, hit.point.y, hit.point.z);
+    hand.position.copy(p);
+    camera.getWorldDirection(camDir);
+    plane.setFromNormalAndCoplanarPoint(camDir.negate(), hit.point);
+    const c = new CANNON.PointToPointConstraint(b, b.pointToLocalFrame(p), hand, new CANNON.Vec3(0, 0, 0));
+    world.addConstraint(c);
+    b.wakeUp();
+    b.angularDamping = 0.5;
+    drag = { L, c, id: e.pointerId, x: e.clientX, y: e.clientY, t: now, hit };
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    canvas.style.cursor = 'grabbing';
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (drag) { if (e.pointerId === drag.id) moveHand(e); return; }
+    if (e.pointerType === 'touch') return;
+    const hit = pick(e);
+    canvas.style.cursor = hit ? 'grab' : '';
+    const speed = Math.hypot(e.movementX, e.movementY);
+    if (hit && speed > 6) knock(hit, Math.max(-1, Math.min(1, e.movementX / 14)), Math.max(0.7, Math.min(1.6, speed / 14)));
+  });
+
+  const release = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    world.removeConstraint(drag.c);
+    drag.L.body.angularDamping = 0.08;
+    const tap = now - drag.t < 0.25 && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6;
+    const hit = drag.hit;
+    drag = null;
+    canvas.style.cursor = '';
+    if (tap && e.type === 'pointerup') { castAt(e); knock(hit, 0, 1); }
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('pointerleave', () => { if (!drag) canvas.style.cursor = ''; });
+  canvas.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && pick(t)) e.preventDefault(); }, { passive: false });
+
+  const resetAll = () => {
+    if (drag) { world.removeConstraint(drag.c); drag = null; }
+    for (const L of letters) {
+      const b = L.body;
+      b.type = CANNON.Body.DYNAMIC;
+      b.position.copy(L.home);
+      b.quaternion.set(0, 0, 0, 1);
+      b.velocity.set(0, 0, 0);
+      b.angularVelocity.set(0, 0, 0);
+      b.angularDamping = 0.08;
+      b.wakeUp();
+    }
+  };
+  addEventListener('pageshow', e => { if (e.persisted) resetAll(); });
+
+  const loop = () => {
+    const dt = Math.min(clock.getDelta(), 1 / 20);
+    now += dt;
+    world.step(1 / 60, dt, 3);
+    for (const L of letters) {
+      const b = L.body;
+      if (b.position.y < -30 && b.type === CANNON.Body.DYNAMIC) { b.type = CANNON.Body.STATIC; b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); }
+      L.mesh.position.copy(b.position);
+      L.mesh.quaternion.copy(b.quaternion);
+    }
+    if (!reduce()) {
+      const t = now;
+      for (let k = 0; k < N; k++) {
+        const bx = base[k * 3], bz = base[k * 3 + 2];
+        pos[k * 3] = bx + Math.sin(t * 0.15 + bz) * 0.25;
+        pos[k * 3 + 1] = base[k * 3 + 1] + 0.16 * Math.sin(t * 0.7 + bx * 0.5 + bz * 0.9);
+      }
+      pGeo.attributes.position.needsUpdate = true;
+    }
+    renderer.render(scene, camera);
+  };
+
+  const io = new IntersectionObserver(entries => {
+    const on = entries[0].isIntersecting;
+    if (on) clock.getDelta();
+    renderer.setAnimationLoop(on ? loop : null);
+  });
+  io.observe(stage);
+}
+}
+</script>
+</body>

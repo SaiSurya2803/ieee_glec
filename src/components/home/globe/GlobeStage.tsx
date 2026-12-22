@@ -3,6 +3,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import type { COBEOptions, Globe } from 'cobe';
 import { useTheme } from '@/components/providers/ThemeProvider';
+import { watchScene } from '../scene-turn';
 import {
   JOURNEY_START,
   START_VIEW,
@@ -105,7 +106,8 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
     const fewerMarkers = window.matchMedia('(max-width: 767px)').matches;
     let globe: Globe | null = null;
     let cancelled = false;
-    let onScreen = true;
+    /** False when off-screen, or when the 3D letters below are the ones rendering. */
+    let hasTurn = false;
     let frame = 0;
     let lastFrame = 0;
     let awake = false;
@@ -148,7 +150,7 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
 
     const draw = (now: number) => {
       frame = 0;
-      if (!globe || !onScreen || document.hidden || size === 0) {
+      if (!globe || !hasTurn || document.hidden || size === 0) {
         awake = false;
         return;
       }
@@ -212,16 +214,15 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
       setReady(false);
       if (rebuilds < MAX_REBUILDS) setRebuilds(rebuilds + 1);
     };
-    const screenObserver = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
-      if (onScreen) requestDraw();
+    const stopWatching = watchScene('globe', host, (active) => {
+      hasTurn = active;
+      if (active) requestDraw();
     });
     const sizeObserver = new ResizeObserver(() => {
       size = host.clientWidth;
       resized = true;
       requestDraw();
     });
-    screenObserver.observe(host);
     sizeObserver.observe(host);
     document.addEventListener('visibilitychange', onVisibilityChange);
     canvas.addEventListener('webglcontextlost', onContextLost);
@@ -255,7 +256,7 @@ export function GlobeStage({ ref, campus, still, onUnsupported }: GlobeStageProp
       cancelLoad();
       if (frame) window.cancelAnimationFrame(frame);
       requestDrawRef.current = () => {};
-      screenObserver.disconnect();
+      stopWatching();
       sizeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('webglcontextlost', onContextLost);

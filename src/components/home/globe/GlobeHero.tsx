@@ -145,7 +145,7 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
 
   const leave = () => {
     setPlaying(false);
-    scrollTo('#branch', { duration: 1.2 });
+    scrollTo('#letters', { duration: 1.2 });
   };
 
   const handlePrimary = () => {
@@ -169,7 +169,7 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
   };
 
   let primaryLabel = site.journey.prompt;
-  if (still || (stop === lastStop && !playing)) primaryLabel = 'Explore the branch';
+  if (still || (stop === lastStop && !playing)) primaryLabel = 'Keep exploring';
   else if (playing) primaryLabel = 'Pause';
   else if (started) primaryLabel = 'Continue the journey';
 

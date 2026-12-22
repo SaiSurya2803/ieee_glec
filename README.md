@@ -84,6 +84,13 @@ Add `draft: true` to the frontmatter to hide an unfinished article from the live
 - **Timing, views and country markers:** `src/components/home/globe/journey.ts`. Colours for each theme are in `palette.ts` beside it.
 - **Still images:** `public/images/globe/` holds the globe's first frame for each theme. It shows while the globe loads, and in its place for visitors who prefer reduced motion or have no WebGL. If you change the colours or the starting view, replace these too.
 
+## Home Page 3D Letters
+
+- **Club font:** convert the font with [facetype.js](https://gero3.github.io/facetype.js/) and save it as `public/fonts/club-font.typeface.json`. Then restart the dev server, or rebuild. Until that file exists, the letters use `placeholder-bold.typeface.json`, a [PLACEHOLDER] font (Helvetiker Bold, free to use).
+- **Feel and colours:** swipe speed, throw strength, gravity, particle counts and theme colours are all in `src/components/home/letters/tuning.ts`.
+- **One scene at a time:** `src/components/home/scene-turn.ts` lets only the globe or the letters render, whichever fills more of the screen.
+- **Original prototype:** `reference/falling-letters-demo.html`. The site does not use it.
+
 ## Events and Photo Galleries
 
 Every entry in `content/events.json` gets its own page at `/events/<id>`. Keep an `id` the same once its link has been shared.
