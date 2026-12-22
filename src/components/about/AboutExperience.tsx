@@ -108,12 +108,7 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
         const trigger = ScrollTrigger.create({
           trigger: pinnedWrapRef.current,
           start: 'top top',
-          end: `+=${Math.max(1, total) * 85}%`,
-          pin: true,
-          pinType: 'fixed',
-          invalidateOnRefresh: true,
-          scrub: 0.4,
-          anticipatePin: 1,
+          end: 'bottom bottom',
           onUpdate: (self) => {
             const rawIdx = Math.max(0, Math.min(total - 1, Math.floor(self.progress * total)));
             setActiveMemberIdx(rawIdx);
@@ -245,112 +240,114 @@ export function AboutExperience({ site, members }: AboutExperienceProps) {
       {isDesktopPin ? (
         <div
           ref={pinnedWrapRef}
-          className="relative h-dvh w-full overflow-hidden border-t border-[var(--line)] bg-[var(--bg)]"
+          style={{ height: `${100 + members.length * 85}vh` }}
         >
-          {/* Ambient progress line along top of stage */}
-          <div className="absolute inset-x-0 top-[var(--header-h)] h-[2px] bg-[var(--line)]">
-            <div
-              className="h-full bg-[var(--accent)] transition-[width] duration-300"
-              style={{
-                width: `${((activeMemberIdx + 1) / Math.max(1, members.length)) * 100}%`,
-              }}
-            />
-          </div>
+          <div className="sticky top-0 h-dvh w-full overflow-hidden border-t border-[var(--line)] bg-[var(--bg)]">
+            {/* Ambient progress line along top of stage */}
+            <div className="absolute inset-x-0 top-[var(--header-h)] h-[2px] bg-[var(--line)]">
+              <div
+                className="h-full bg-[var(--accent)] transition-[width] duration-300"
+                style={{
+                  width: `${((activeMemberIdx + 1) / Math.max(1, members.length)) * 100}%`,
+                }}
+              />
+            </div>
 
-          <div className="container-page has-side-rail relative flex h-full items-center pt-[var(--header-h)]">
-            {members.map((member, idx) => {
-              const isActive = idx === activeMemberIdx;
-              const isPast = idx < activeMemberIdx;
-              return (
-                <article
-                  key={member.id}
-                  id={`member-${member.id}`}
-                  // Hides the other members from the keyboard and screen readers too.
-                  inert={!isActive}
-                  className="pointer-events-none absolute inset-x-[var(--gutter)] top-[calc(var(--header-h)+28px)] bottom-10 grid grid-cols-12 items-center gap-10 xl:right-[calc(var(--gutter)+var(--rail-space))]"
-                  style={{
-                    opacity: isActive ? 1 : 0,
-                    transform: isActive
-                      ? 'translate3d(0, 0, 0)'
-                      : isPast
-                        ? 'translate3d(0, -34px, 0)'
-                        : 'translate3d(0, 34px, 0)',
-                    transition:
-                      'opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
-                    pointerEvents: isActive ? 'auto' : 'none',
-                  }}
-                >
-                  {/* Member Portrait */}
-                  <div className="col-span-5 flex h-full max-h-[68svh] items-center justify-center">
-                    <div
-                      className="relative aspect-[4/5] w-full max-w-[400px] overflow-hidden border border-[var(--line)] bg-[var(--surface)]"
-                      style={{
-                        clipPath: isActive ? 'inset(0% 0% 0% 0%)' : 'inset(8% 0% 8% 0%)',
-                        transition: 'clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
-                      }}
-                    >
-                      <Image
-                        src={member.photo}
-                        width={800}
-                        height={1000}
-                        sizes="400px"
-                        alt={`Portrait of ${member.name}, ${member.role}`}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Member Details */}
-                  <div className="col-span-7 flex flex-col justify-center">
-                    <div className="flex items-center gap-3 font-meta text-[var(--accent-text)]">
-                      <span className="tabular-nums">
-                        {String(idx + 2).padStart(2, '0')} / {String(members.length + 1).padStart(2, '0')}
-                      </span>
-                      <span className="text-[var(--faint)]">·</span>
-                      <span className="uppercase">{member.role}</span>
+            <div className="container-page has-side-rail relative flex h-full items-center pt-[var(--header-h)]">
+              {members.map((member, idx) => {
+                const isActive = idx === activeMemberIdx;
+                const isPast = idx < activeMemberIdx;
+                return (
+                  <article
+                    key={member.id}
+                    id={`member-${member.id}`}
+                    // Hides the other members from the keyboard and screen readers too.
+                    inert={!isActive}
+                    className="pointer-events-none absolute left-[var(--gutter)] top-[calc(var(--header-h)+28px)] bottom-10 grid grid-cols-12 items-center gap-10 right-[calc(var(--gutter)+var(--rail-space))]"
+                    style={{
+                      opacity: isActive ? 1 : 0,
+                      transform: isActive
+                        ? 'translate3d(0, 0, 0)'
+                        : isPast
+                          ? 'translate3d(0, -34px, 0)'
+                          : 'translate3d(0, 34px, 0)',
+                      transition:
+                        'opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
+                      pointerEvents: isActive ? 'auto' : 'none',
+                    }}
+                  >
+                    {/* Member Portrait */}
+                    <div className="col-span-5 flex h-full max-h-[68svh] items-center justify-center">
+                      <div
+                        className="relative aspect-[4/5] w-full max-w-[400px] overflow-hidden border border-[var(--line)] bg-[var(--surface)]"
+                        style={{
+                          clipPath: isActive ? 'inset(0% 0% 0% 0%)' : 'inset(8% 0% 8% 0%)',
+                          transition: 'clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                      >
+                        <Image
+                          src={member.photo}
+                          width={800}
+                          height={1000}
+                          sizes="400px"
+                          alt={`Portrait of ${member.name}, ${member.role}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
                     </div>
 
-                    <h2 className="font-display mt-4 text-[clamp(2.6rem,5.2vw,5rem)] uppercase text-[var(--ink)]">
-                      {member.name}
-                    </h2>
-
-                    <p className="font-meta mt-3 text-[var(--dim)]">
-                      {member.department} · {member.year}
-                    </p>
-
-                    <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--ink)] opacity-90">
-                      {member.bio}
-                    </p>
-
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {member.focus.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-sm border border-[var(--line)] px-2.5 py-1 font-meta text-[11px] text-[var(--dim)]"
-                        >
-                          {tag}
+                    {/* Member Details */}
+                    <div className="col-span-7 flex flex-col justify-center">
+                      <div className="flex items-center gap-3 font-meta text-[var(--accent-text)]">
+                        <span className="tabular-nums">
+                          {String(idx + 2).padStart(2, '0')} / {String(members.length + 1).padStart(2, '0')}
                         </span>
-                      ))}
-                    </div>
+                        <span className="text-[var(--faint)]">·</span>
+                        <span className="uppercase">{member.role}</span>
+                      </div>
 
-                    <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-7">
-                      {member.links.map((link) => (
-                        <a
-                          key={link.label}
-                          href={link.href}
-                          target={link.href.startsWith('http') ? '_blank' : undefined}
-                          rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
-                          className="font-meta editorial-link inline-flex items-center gap-2 text-[var(--ink)] hover:text-[var(--accent-text)]"
-                        >
-                          <SocialGlyph platform={link.platform} className="h-3.5 w-3.5" />
-                          <span>{link.label}</span>
-                        </a>
-                      ))}
+                      <h2 className="font-display mt-4 text-[clamp(2.6rem,5.2vw,5rem)] uppercase text-[var(--ink)]">
+                        {member.name}
+                      </h2>
+
+                      <p className="font-meta mt-3 text-[var(--dim)]">
+                        {member.department} · {member.year}
+                      </p>
+
+                      <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--ink)] opacity-90">
+                        {member.bio}
+                      </p>
+
+                      <div className="mt-6 flex flex-wrap gap-2">
+                        {member.focus.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-sm border border-[var(--line)] px-2.5 py-1 font-meta text-[11px] text-[var(--dim)]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-7">
+                        {member.links.map((link) => (
+                          <a
+                            key={link.label}
+                            href={link.href}
+                            target={link.href.startsWith('http') ? '_blank' : undefined}
+                            rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
+                            className="font-meta editorial-link inline-flex items-center gap-2 text-[var(--ink)] hover:text-[var(--accent-text)]"
+                          >
+                            <SocialGlyph platform={link.platform} className="h-3.5 w-3.5" />
+                            <span>{link.label}</span>
+                          </a>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </div>
       ) : (

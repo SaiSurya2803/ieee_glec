@@ -21,6 +21,8 @@ export interface LettersSceneProps {
   active: boolean;
   /** A new value stands the letters back up. */
   round: number;
+  /** Width of the section list, which covers the right edge of wide screens. */
+  railWidth: number;
   onReady: () => void;
   /** The device drew the first frames too slowly. */
   onSlow: () => void;
@@ -31,16 +33,9 @@ const LOOK_AT = new Vector3(0, 1.1, 0);
 const LOOK_FROM = new Vector3(0, 0.34, 1).normalize();
 const NEAREST_CAMERA = 13;
 
-/** The section rail covers the right edge of wide screens. See .has-side-rail in globals.css. */
-function railWidth(): number {
-  if (!window.matchMedia('(min-width: 1280px)').matches) return 0;
-  const space = getComputedStyle(document.documentElement).getPropertyValue('--rail-space');
-  return Number.parseFloat(space) || 0;
-}
-
 type StageProps = Omit<LettersSceneProps, 'round' | 'onSlow'> & { small: boolean };
 
-function Stage({ lettersRef, fontUrl, theme, active, small, onReady }: StageProps) {
+function Stage({ lettersRef, fontUrl, theme, active, small, railWidth, onReady }: StageProps) {
   const font = useFont(fontUrl);
   const word = useMemo(() => layoutWord(font), [font]);
   const camera = useThree((state) => state.camera);
@@ -48,19 +43,18 @@ function Stage({ lettersRef, fontUrl, theme, active, small, onReady }: StageProp
   const invalidate = useThree((state) => state.invalidate);
   const colors = COLORS[theme];
 
-  // Step back until the whole word fits across the screen, beside the rail.
-  const rail = railWidth();
+  // Step back until the whole word fits across the screen, beside the section list.
   const half = Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2));
-  const distance = Math.max(NEAREST_CAMERA, ((word.width / 2) * 1.18) / (half * ((width - rail) / height)));
+  const distance = Math.max(NEAREST_CAMERA, ((word.width / 2) * 1.18) / (half * ((width - railWidth) / height)));
 
   useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
     camera.position.copy(LOOK_AT).addScaledVector(LOOK_FROM, distance);
     camera.lookAt(LOOK_AT);
-    // Centre the word in the space the rail leaves free. This also updates the projection.
-    camera.setViewOffset(width, height, rail / 2, 0, width, height);
+    // Centre the word in the space the section list leaves free. This also updates the projection.
+    camera.setViewOffset(width, height, railWidth / 2, 0, width, height);
     invalidate();
-  }, [camera, distance, width, height, rail, invalidate]);
+  }, [camera, distance, width, height, railWidth, invalidate]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(onReady);

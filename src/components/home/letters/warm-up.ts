@@ -3,7 +3,7 @@ const LONGEST_WAIT_MS = 2000;
 /**
  * Starts the browser's graphics process from a worker. The first WebGL context has to wait for it,
  * which would freeze the page for up to half a second. Always resolves, because this only saves
- * time: without it the globe still works.
+ * time: without it the letters still work.
  */
 export function warmUpGraphics(): Promise<void> {
   return new Promise((resolve) => {

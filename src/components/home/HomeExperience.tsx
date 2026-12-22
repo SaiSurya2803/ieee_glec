@@ -8,14 +8,12 @@ import { ArrowRight } from 'lucide-react';
 import type { BranchEvent, SiteConfig } from '@/lib/types';
 import { societyLabel } from '@/components/events/event-labels';
 import { GlobeHero } from '@/components/home/globe/GlobeHero';
-import { LettersSection } from '@/components/home/letters/LettersSection';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { StatValue } from '@/components/ui/StatValue';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 
 const HOME_RAIL: RailItem[] = [
   { id: 'hero', label: 'Journey', sublabel: 'New York → GLEC' },
-  { id: 'letters', label: 'Letters', sublabel: 'IEEE GLEC' },
   { id: 'branch', label: 'Branch', sublabel: 'Mission' },
   { id: 'next-events', label: 'Events', sublabel: 'Coming up' },
   { id: 'enter', label: 'Enter', sublabel: 'About →' },
@@ -93,13 +91,10 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
     <div ref={rootRef} className="relative">
       <ProgressRail items={HOME_RAIL} ariaLabel="Home sections" />
 
-      {/* SCENE 01 — Globe journey from New York to GLEC */}
+      {/* SCENE 01 — Globe journey from New York to GLEC, which ends in the 3D letters */}
       <GlobeHero site={site} />
 
-      {/* SCENE 02 — 3D letters to knock over and throw */}
-      <LettersSection />
-
-      {/* SCENE 03 — Branch Overview & Chapter Index */}
+      {/* SCENE 02 — Branch Overview & Chapter Index */}
       <section
         id="branch"
         aria-labelledby="branch-heading"
@@ -108,7 +103,7 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
         <div className="container-page has-side-rail">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="home-reveal lg:col-span-5">
-              <p className="font-meta text-[var(--accent-text)] uppercase">03 / Student Branch</p>
+              <p className="font-meta text-[var(--accent-text)] uppercase">02 / Student Branch</p>
               <h2
                 id="branch-heading"
                 className="font-display mt-4 text-[clamp(2.4rem,5.4vw,4.75rem)] text-[var(--ink)]"
@@ -118,22 +113,6 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
               <p className="mt-6 max-w-md text-base leading-relaxed text-[var(--dim)]">
                 {site.missionBody}
               </p>
-
-              {/* Official unaltered IEEE Logo mark displayed with generous clear space on light backing */}
-              <div className="mt-10 inline-flex flex-wrap items-center gap-4 border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
-                <span className="inline-flex items-center bg-[#ffffff] px-4 py-2.5">
-                  <img
-                    src="/brand/ieee-logo.svg"
-                    alt="Official IEEE Logo"
-                    width={116}
-                    height={65}
-                    className="h-9 w-auto"
-                  />
-                </span>
-                <span className="font-meta pr-2 text-[11px] text-[var(--dim)]">
-                  Official mark · Clear space preserved
-                </span>
-              </div>
             </div>
 
             <div className="lg:col-span-7 lg:pl-10">
@@ -184,7 +163,7 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
         </div>
       </section>
 
-      {/* SCENE 04 — Next upcoming events */}
+      {/* SCENE 03 — Next upcoming events */}
       <section
         id="next-events"
         aria-labelledby="next-events-heading"
@@ -193,7 +172,7 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
         <div className="container-page has-side-rail">
           <div className="home-reveal flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="font-meta text-[var(--accent-text)] uppercase">04 / Coming up</p>
+              <p className="font-meta text-[var(--accent-text)] uppercase">03 / Coming up</p>
               <h2
                 id="next-events-heading"
                 className="font-display mt-3 text-[clamp(2.4rem,5.4vw,4.75rem)] uppercase text-[var(--ink)]"
@@ -250,7 +229,7 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
         </div>
       </section>
 
-      {/* SCENE 05 — Smooth Handoff into About */}
+      {/* SCENE 04 — Smooth Handoff into About */}
       <section
         id="enter"
         aria-labelledby="enter-heading"
@@ -259,7 +238,7 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
         <div className="container-page has-side-rail">
           <div className="home-reveal flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
             <div>
-              <p className="font-meta text-[var(--accent-text)] uppercase">05 / Continue</p>
+              <p className="font-meta text-[var(--accent-text)] uppercase">04 / Continue</p>
               <h2
                 id="enter-heading"
                 className="font-display mt-3 text-[clamp(2.8rem,7vw,6.2rem)] uppercase text-[var(--ink)]"

@@ -4,7 +4,8 @@ import { Archivo, JetBrains_Mono } from 'next/font/google';
 import { getSiteConfig } from '@/lib/content';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LenisProvider } from '@/components/providers/LenisProvider';
-import { GLOBE_PRELOAD_SCRIPT, SCENE_SUPPORT_SCRIPT } from '@/components/home/scene-support-script';
+import { SCENE_SUPPORT_SCRIPT } from '@/components/home/scene-support-script';
+import { SIDE_BARS_SCRIPT } from './side-bars-script';
 import { Sidebar } from './Sidebar';
 import { MobileNav } from './MobileNav';
 import { Footer } from './Footer';
@@ -39,7 +40,7 @@ export function SiteDocument({ children }: { children: ReactNode }) {
       className={`${archivo.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + SCENE_SUPPORT_SCRIPT + GLOBE_PRELOAD_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + SIDE_BARS_SCRIPT + SCENE_SUPPORT_SCRIPT }} />
       </head>
       <body className="flex min-h-dvh flex-col pl-[var(--sidebar-w)]">
         <a

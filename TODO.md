@@ -10,9 +10,9 @@ Never write passwords, API keys or other secrets in this file.
 - [ ] **Contact email:** replace the sample address in **Site settings → Contact email**. The contact form sends its messages there.
 - [ ] **Contact form:** make a Resend and a Cloudflare Turnstile account and add their keys. Follow [Contact Form](README.md#contact-form) in the README.
 - [ ] **Site address:** choose the domain name and set `NEXT_PUBLIC_SITE_URL` in Vercel.
-- [ ] **Club logo:** replace the logos and the tab icons in `public/brand/`. See [Club Logo and Tab Icon](README.md#club-logo-and-tab-icon).
+- [x] **Club logo:** the logos and the tab icons are in `public/brand/`. See [Club Logo and Tab Icon](README.md#club-logo-and-tab-icon).
 - [ ] **Social links:** add the club's real Instagram and LinkedIn addresses in **Site settings**.
-- [ ] **Campus:** add the exact address and coordinates in **Site settings**.
+- [x] **Campus:** the address and position come from the college's listing on Google Maps. Change them in **Site settings**.
 - [ ] **Real content:** replace every `[PLACEHOLDER]` text and sample picture for events, articles, team members, societies, FAQs and the branch numbers. [PLACEHOLDERS.md](PLACEHOLDERS.md) lists every one.
 - [ ] **Membership page text:** the benefits and joining steps are in `content/membership.json`, not in the panel.
 - [ ] **Hosting:** push `main` to GitHub and import the repository in Vercel. If the repository is private, read [Vercel Plan and Private Repositories](README.md#vercel-plan-and-private-repositories) first.
