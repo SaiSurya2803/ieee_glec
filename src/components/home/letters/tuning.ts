@@ -4,24 +4,24 @@
 
 export const WORD = 'IEEE X GLEC';
 
-export const LETTER_HEIGHT = 1.48;
-export const LETTER_DEPTH = 0.42;
-export const LETTER_GAP = 0.38;
-export const WORD_GAP = 0.96;
+export const LETTER_HEIGHT = 1.62;
+export const LETTER_DEPTH = 0.58;
+export const LETTER_GAP = 0.28;
+export const WORD_GAP = 0.8;
 /** A wide font is made smaller so that the word still fits along the front of the disc. */
-export const MAX_WORD_WIDTH = 12.2;
+export const MAX_WORD_WIDTH = 13.15;
 export const BEVEL_THICKNESS = 0.032;
 export const BEVEL_SIZE = 0.026;
 
 export const PLATFORM_RADIUS = 9.4;
 export const PLATFORM_THICKNESS = 0.7;
 export const RING_RADII = [3.4, 6.8];
-/** Concentric radius matching the circular front rim of the disc (WORD_Z === WORD_RADIUS centres the arc on the disc). */
-export const WORD_RADIUS = 7.95;
-/** How far forward the centre of the word stands on the disc. */
-export const WORD_Z = 7.95;
-/** Follow the circular rim cleanly so every letter faces neatly outward along the arc. */
-export const TURN_SHARE = 1.0;
+/** Concentric radius hugging the front lip of the circular disc cleanly like monument lettering. */
+export const WORD_RADIUS = 8.7;
+/** How far forward the centre of the word stands on the disc (matches WORD_RADIUS to stay concentric). */
+export const WORD_Z = 8.7;
+/** Angle share matching the sweeping front rim while keeping outer letters crisp and thick. */
+export const TURN_SHARE = 0.78;
 
 /** The 3D lotus emblem standing behind the letters. */
 export const LOTUS_Z = -1.7;
