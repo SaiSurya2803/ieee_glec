@@ -55,7 +55,7 @@
 @media (min-width: 80rem) {
   :root,
   :root[data-menu="off"] {
-    --header-h: 76px;
+    --header-h: 82px;
     --sidebar-w: 0px;
   }
 }
@@ -182,6 +182,14 @@ html {
 :root[data-theme="light"] .theme-dark-only,
 :root:not([data-theme="light"]) .theme-light-only {
   display: none;
+}
+
+.glec-wordmark {
+  color: #f1efe9;
+}
+
+:root[data-theme="light"] .glec-wordmark {
+  color: #a71727;
 }
 
 html.lenis,
