@@ -184,11 +184,14 @@ html {
   display: none;
 }
 
+/* Silver on the dark theme, the college's maroon on the light one. */
 .glec-wordmark {
-  color: #ffffff;
+  background: linear-gradient(#eceff3, #a9b1bc) text;
+  color: transparent;
 }
 
 :root[data-theme="light"] .glec-wordmark {
+  background: none;
   color: #991120;
 }
 

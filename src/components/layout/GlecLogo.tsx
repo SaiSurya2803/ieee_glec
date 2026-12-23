@@ -32,10 +32,10 @@ export function GlecLogo({ variant = 'seal', className = '' }: GlecLogoProps) {
       ))}
       {variant === 'full' && (
         <span className="glec-wordmark flex flex-col text-left leading-none">
-          <span className="whitespace-nowrap text-[19.5px] font-black leading-[1.06] tracking-[-0.02em]">
+          <span className="whitespace-nowrap text-[19.5px] font-bold leading-[1.06] tracking-[-0.02em]">
             Gokaraju Lailavathi
           </span>
-          <span className="mt-0.5 whitespace-nowrap text-[15.5px] font-extrabold leading-[1.08] tracking-[-0.01em]">
+          <span className="mt-0.5 whitespace-nowrap text-[15.5px] font-semibold leading-[1.08] tracking-[-0.01em]">
             Engineering College
           </span>
         </span>
