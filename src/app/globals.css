@@ -185,11 +185,11 @@ html {
 }
 
 .glec-wordmark {
-  color: #f1efe9;
+  color: #ffffff;
 }
 
 :root[data-theme="light"] .glec-wordmark {
-  color: #a71727;
+  color: #991120;
 }
 
 html.lenis,

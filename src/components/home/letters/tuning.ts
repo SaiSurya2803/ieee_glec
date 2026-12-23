@@ -2,26 +2,26 @@
  * How the 3D letters look and feel. Distances are in scene units: a letter is 1.6 tall.
  */
 
-export const WORD = 'IEEE x GLEC';
+export const WORD = 'IEEE X GLEC';
 
 export const LETTER_HEIGHT = 1.48;
 export const LETTER_DEPTH = 0.42;
-export const LETTER_GAP = 0.34;
-export const WORD_GAP = 0.92;
+export const LETTER_GAP = 0.38;
+export const WORD_GAP = 0.96;
 /** A wide font is made smaller so that the word still fits along the front of the disc. */
-export const MAX_WORD_WIDTH = 12.6;
+export const MAX_WORD_WIDTH = 12.2;
 export const BEVEL_THICKNESS = 0.032;
 export const BEVEL_SIZE = 0.026;
 
 export const PLATFORM_RADIUS = 9.4;
 export const PLATFORM_THICKNESS = 0.7;
 export const RING_RADII = [3.4, 6.8];
-/** Radius of the gentle front arc that the letters stand along. */
-export const WORD_RADIUS = 13.5;
+/** Concentric radius matching the circular front rim of the disc (WORD_Z === WORD_RADIUS centres the arc on the disc). */
+export const WORD_RADIUS = 7.95;
 /** How far forward the centre of the word stands on the disc. */
-export const WORD_Z = 6.9;
-/** How much the letters turn with the edge: 0 keeps them all facing forwards, 1 follows it fully. */
-export const TURN_SHARE = 0.32;
+export const WORD_Z = 7.95;
+/** Follow the circular rim cleanly so every letter faces neatly outward along the arc. */
+export const TURN_SHARE = 1.0;
 
 /** The 3D lotus emblem standing behind the letters. */
 export const LOTUS_Z = -1.7;
