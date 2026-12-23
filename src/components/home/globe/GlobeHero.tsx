@@ -23,6 +23,8 @@ gsap.registerPlugin(ScrollTrigger);
 const JOURNEY_SCREENS = 9;
 /** How long the button takes to play the whole journey. */
 const PLAY_SECONDS = 26;
+/** Pause after opening the site before the globe journey auto-starts. */
+const AUTO_START_MS = 2000;
 /** Scroll past several stops quickly and only the one you settle on is announced. */
 const ANNOUNCE_DELAY_MS = 350;
 /** The 3D letters load once the page has stood still this long, so that nobody sees it stutter. */
@@ -53,6 +55,7 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<GlobeStageHandle | null>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
+  const autoStartTimerRef = useRef<number | undefined>(undefined);
   const { reducedMotion: still, scrollTo, stopScroll } = useLenisScroll();
 
   const [started, setStarted] = useState(false);
@@ -130,15 +133,65 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
     };
   }, [still, loadLetters]);
 
-  // Anything the visitor does to scroll takes over from the automatic journey.
+  const cancelAutoStart = useCallback(() => {
+    if (autoStartTimerRef.current !== undefined) {
+      window.clearTimeout(autoStartTimerRef.current);
+      autoStartTimerRef.current = undefined;
+    }
+  }, []);
+
+  // Start the journey automatically 2 seconds after opening the home page.
+  // Any manual scroll, touch, key press, or click hands control straight to the visitor from that point.
+  useEffect(() => {
+    if (still || window.location.hash || window.scrollY > 4) return;
+
+    const cancel = () => cancelAutoStart();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(event.key)) cancel();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!controlsRef.current?.contains(event.target as Node)) cancel();
+    };
+
+    autoStartTimerRef.current = window.setTimeout(() => {
+      autoStartTimerRef.current = undefined;
+      if (document.hidden) return;
+      const trigger = triggerRef.current;
+      if (!trigger || trigger.progress >= LETTERS_FROM) return;
+      setPlaying(true);
+      scrollTo(trigger.end, {
+        duration: Math.max(1.5, PLAY_SECONDS * (1 - trigger.progress)),
+        easing: playEasing,
+        onComplete: () => setPlaying(false),
+      });
+    }, AUTO_START_MS);
+
+    window.addEventListener('wheel', cancel, { passive: true });
+    window.addEventListener('touchstart', cancel, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      cancelAutoStart();
+      window.removeEventListener('wheel', cancel);
+      window.removeEventListener('touchstart', cancel);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [still, scrollTo, cancelAutoStart]);
+
+  // Anything the visitor does to scroll takes over from the automatic journey right from that point.
   useEffect(() => {
     if (!playing) return;
     const cancel = () => {
       stopScroll();
       setPlaying(false);
     };
-    // Lenis already continues from here when the wheel turns.
+    // Lenis already continues smoothly from the current position when the wheel turns.
     const onWheel = () => setPlaying(false);
+    const onTouchStart = (event: TouchEvent) => {
+      if (!controlsRef.current?.contains(event.target as Node)) cancel();
+    };
     const onPointerDown = (event: PointerEvent) => {
       if (!controlsRef.current?.contains(event.target as Node)) cancel();
     };
@@ -146,10 +199,12 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
       if (SCROLL_KEYS.has(event.key)) cancel();
     };
     window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
@@ -164,11 +219,13 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
   }, [stop, stops]);
 
   const leave = useCallback(() => {
+    cancelAutoStart();
     setPlaying(false);
     scrollTo('#branch', { duration: 1.2 });
-  }, [scrollTo]);
+  }, [cancelAutoStart, scrollTo]);
 
   const skip = () => {
+    cancelAutoStart();
     const trigger = triggerRef.current;
     setPlaying(false);
     setLoadLetters(true);
@@ -176,6 +233,7 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
   };
 
   const handlePrimary = () => {
+    cancelAutoStart();
     const trigger = triggerRef.current;
     if (still || !trigger || (arrived && !playing)) {
       leave();
