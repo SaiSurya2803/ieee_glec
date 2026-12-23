@@ -20,5 +20,5 @@
   <rect x="0" y="0" width="800" height="6" fill="#029fdc" />
   <text x="64" y="88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" letter-spacing="4" fill="#4ea5db">06</text>
   <text x="736" y="88" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" letter-spacing="3" fill="rgba(236,233,227,0.55)">IEEE GLEC</text>
-  <text x="400" y="472" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="128" font-weight="700" letter-spacing="-2" fill="#ece9e3">A</text>
+  <text x="400" y="472" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="128" font-weight="700" letter-spacing="-2" fill="#ece9e3">VA</text>
 </svg>
