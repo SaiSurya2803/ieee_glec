@@ -195,6 +195,18 @@ html {
   color: #991120;
 }
 
+.senior-badge {
+  color: #e8c67c;
+  border-color: rgba(212, 168, 79, 0.45);
+  background-color: rgba(212, 168, 79, 0.11);
+}
+
+:root[data-theme="light"] .senior-badge {
+  color: #825b0d;
+  border-color: rgba(166, 124, 34, 0.45);
+  background-color: rgba(212, 168, 79, 0.16);
+}
+
 html.lenis,
 html.lenis body {
   height: auto;
