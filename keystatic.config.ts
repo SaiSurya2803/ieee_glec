@@ -253,7 +253,6 @@ export default config({
           itemLabel: (props) => props.value || 'New interest',
         }),
         ieeeMemberId: optionalText('IEEE Member ID', 'Shown at the bottom-left of the portrait card.'),
-        phone: optionalText('Phone number', 'Used for the call icon, e.g. +919876543210.'),
         email: optionalText('Email address', 'Used for the email icon.'),
         linkedin: fields.url({ label: 'LinkedIn profile', description: 'Used for the LinkedIn icon.' }),
         links: links('Links'),

@@ -57,7 +57,6 @@ export interface Member {
   bio: string;
   focus: string[];
   ieeeMemberId?: string;
-  phone?: string;
   email?: string;
   linkedin?: string;
   links: SocialLink[];

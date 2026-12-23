@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, ArrowUpRight, Mail, Phone } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
 import type { Member, SiteConfig, Society } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { SocialGlyph } from '@/components/ui/SocialGlyph';
@@ -62,8 +62,6 @@ function PortraitIconButton({
 }
 
 function MemberCard({ member, index }: { member: Member; index: number }) {
-  const phone = member.phone?.trim() || '';
-  const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
   const email =
     member.email?.trim() ||
     member.links
@@ -98,7 +96,7 @@ function MemberCard({ member, index }: { member: Member; index: number }) {
           className="h-full w-full object-cover"
         />
 
-        {/* Bottom portrait strip: role, group & IEEE ID on the left, Call / Email / LinkedIn icons on the right */}
+        {/* Bottom portrait strip: role, group & IEEE ID on the left, Email / LinkedIn icons on the right */}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b0d11] via-[#0b0d11]/92 to-transparent px-3.5 pb-3 pt-6">
           <div className="border-t border-[#ece9e3]/16 pt-2.5">
             <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#ece9e3]/90">
@@ -115,9 +113,6 @@ function MemberCard({ member, index }: { member: Member; index: number }) {
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5">
-                <PortraitIconButton href={phoneHref} label={`Call ${member.name}`}>
-                  <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                </PortraitIconButton>
                 <PortraitIconButton href={emailHref} label={`Email ${member.name}`}>
                   <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 </PortraitIconButton>
