@@ -422,33 +422,27 @@ export function SocietiesExperience({ societies }: { societies: Society[] }) {
       >
         <ChapterLiveCanvas variant="hub" />
         <div className="container-page has-side-rail relative z-10 w-full">
-          <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
-            <div>
-              <p className="font-meta text-[var(--accent-text)] uppercase">
-                {`01 / ${
-                  affinityGroups.length > 0
-                    ? `Societies & ${affinityGroups.length === 1 ? 'Affinity Group' : 'Affinity Groups'}`
-                    : 'Technical Societies'
-                }`}
-              </p>
-              <PageTitle className="font-display mt-1.5 max-w-5xl text-[clamp(1.75rem,2.8vw,2.45rem)] leading-[1.04] text-[var(--ink)]">
-                {technicalSocieties.length > 0 && affinityGroups.length > 0
-                  ? `${countWord(technicalSocieties.length)} ${
-                      technicalSocieties.length === 1 ? 'society' : 'societies'
-                    }, ${countWord(affinityGroups.length).toLowerCase()} ${
-                      affinityGroups.length === 1 ? 'affinity group' : 'affinity groups'
-                    }.`
-                  : `${countWord(societies.length)} ${
-                      societies.length === 1 ? 'chapter' : 'chapters'
-                    }, one branch.`}
-              </PageTitle>
-              <p className="mt-1.5 max-w-2xl text-[13.5px] leading-snug text-[var(--dim)] md:text-sm">
-                Select any chapter below to open its dedicated page right here.
-              </p>
-            </div>
-
-            <p className="font-meta shrink-0 text-[11px] uppercase text-[var(--faint)]">
-              Click a chapter to enter →
+          <div>
+            <p className="font-meta text-[var(--accent-text)] uppercase">
+              {`01 / ${
+                affinityGroups.length > 0
+                  ? `Societies & ${affinityGroups.length === 1 ? 'Affinity Group' : 'Affinity Groups'}`
+                  : 'Technical Societies'
+              }`}
+            </p>
+            <PageTitle className="font-display mt-1.5 max-w-5xl text-[clamp(1.75rem,2.8vw,2.45rem)] leading-[1.04] text-[var(--ink)]">
+              {technicalSocieties.length > 0 && affinityGroups.length > 0
+                ? `${countWord(technicalSocieties.length)} ${
+                    technicalSocieties.length === 1 ? 'society' : 'societies'
+                  }, ${countWord(affinityGroups.length).toLowerCase()} ${
+                    affinityGroups.length === 1 ? 'affinity group' : 'affinity groups'
+                  }.`
+                : `${countWord(societies.length)} ${
+                    societies.length === 1 ? 'chapter' : 'chapters'
+                  }, one branch.`}
+            </PageTitle>
+            <p className="mt-1.5 max-w-2xl text-[13.5px] leading-snug text-[var(--dim)] md:text-sm">
+              Select any chapter below to open its dedicated page right here.
             </p>
           </div>
 
