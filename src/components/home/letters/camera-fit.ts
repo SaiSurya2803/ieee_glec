@@ -1,5 +1,13 @@
 import type { WordLayout } from './layout';
-import { CAMERA_TILT, FIELD_OF_VIEW, LETTER_HEIGHT, PLATFORM_RADIUS, PLATFORM_THICKNESS } from './tuning';
+import {
+  CAMERA_TILT,
+  FIELD_OF_VIEW,
+  LETTER_HEIGHT,
+  LOTUS_TOP_Y,
+  LOTUS_Z,
+  PLATFORM_RADIUS,
+  PLATFORM_THICKNESS,
+} from './tuning';
 
 /** The part of the screen that the disc and the letters can use, in pixels. */
 export interface Room {
@@ -44,7 +52,11 @@ export function fitCamera(word: WordLayout, height: number, room: Room): CameraF
   }
 
   const spare = () => {
-    const top = Math.max(rise(LETTER_HEIGHT, word.radius, distance), rise(0, -PLATFORM_RADIUS, distance));
+    const top = Math.max(
+      rise(LOTUS_TOP_Y, LOTUS_Z, distance),
+      rise(LETTER_HEIGHT, word.radius, distance),
+      rise(0, -PLATFORM_RADIUS, distance),
+    );
     return room.bottom - room.top - (top - rise(-PLATFORM_THICKNESS, PLATFORM_RADIUS, distance));
   };
   while (spare() < 0 && distance < 100) distance *= 1.02;

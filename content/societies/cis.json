@@ -3,32 +3,25 @@
   "acronym": "CIS",
   "category": "Technical Society",
   "order": 2,
-  "tagline": "[PLACEHOLDER] One-line summary of the CIS chapter.",
-  "description": "[PLACEHOLDER] Short description of the IEEE Computational Intelligence Society chapter at GLEC.",
+  "tagline": "Exploring neural networks, evolutionary computation, fuzzy systems, and machine intelligence.",
+  "description": "The IEEE Computational Intelligence Society (CIS) advances nature-inspired computational paradigms including neural networks, fuzzy systems, evolutionary computation, and intelligent data analytics. At GLEC, CIS brings together students interested in AI research, applied machine learning, and intelligent systems.",
   "chair": {
-    "name": "[PLACEHOLDER] CIS Chair",
+    "name": "",
     "role": "Chapter Chair"
   },
-  "coordinators": [
-    {
-      "name": "[PLACEHOLDER] CIS Coordinator 1",
-      "role": "Coordinator"
-    },
-    {
-      "name": "[PLACEHOLDER] CIS Coordinator 2",
-      "role": "Coordinator"
-    }
-  ],
+  "coordinators": [],
   "activities": [
-    "[PLACEHOLDER] CIS activity 1",
-    "[PLACEHOLDER] CIS activity 2",
-    "[PLACEHOLDER] CIS activity 3"
+    "Artificial intelligence and machine learning study sessions",
+    "Neural networks, evolutionary computation, and fuzzy systems talks",
+    "Research paper discussions and project collaborations",
+    "Guidance on IEEE CIS student publications and competitions"
   ],
-  "meetingCadence": "[PLACEHOLDER] Meeting day · time",
-  "contactEmail": "cis.glec@example.edu",
+  "meetingCadence": "To be announced",
+  "contactEmail": "",
   "url": "https://cis.ieee.org/",
+  "joinUrl": "https://www.ieee.org/membership-catalog/index.html",
   "stats": {
-    "members": "[PLACEHOLDER]",
-    "eventsPerYear": "[PLACEHOLDER]"
+    "members": "",
+    "eventsPerYear": ""
   }
 }

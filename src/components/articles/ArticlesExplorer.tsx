@@ -44,10 +44,10 @@ export function ArticlesExplorer({ articles }: { articles: ArticleSummary[] }) {
       <section id="articles-top" className="py-16 md:py-24">
         <div className="container-page has-side-rail">
           <p className="font-meta text-[var(--accent-text)] uppercase">01 / Articles</p>
-          <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.2vw,7rem)] uppercase text-[var(--ink)]">
-            Lab notes & write-ups.
+          <PageTitle className="font-display mt-3.5 max-w-3xl text-[clamp(2.2rem,4.4vw,3.75rem)] leading-[1.03] text-[var(--ink)]">
+            Lab notes &amp; write-ups.
           </PageTitle>
-          <p className="mt-5 max-w-2xl text-base text-[var(--dim)] md:text-lg">
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--dim)] md:text-base">
             Technical essays, workshop write-ups and lab notes by IEEE x GLEC members.
           </p>
 
@@ -106,15 +106,17 @@ export function ArticlesExplorer({ articles }: { articles: ArticleSummary[] }) {
       <section id="articles-grid" className="border-t border-[var(--line)] py-16 md:py-24">
         <div className="container-page has-side-rail">
           {filtered.length === 0 ? (
-            <p className="border border-dashed border-[var(--line)] p-12 text-center font-meta text-[var(--dim)]">
-              No articles match your search or tag filter.
+            <p className="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)]/45 p-12 text-center font-meta text-[var(--dim)]">
+              {articles.length === 0
+                ? 'No published articles yet. Technical write-ups and event recaps will appear here.'
+                : 'No articles match your search or tag filter.'}
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((article) => (
                 <article
                   key={article.slug}
-                  className="group flex flex-col border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent-text)]"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-text)]/60"
                 >
                   <Link href={`/articles/${article.slug}`} className="flex h-full flex-col">
                     <div className="overflow-hidden border-b border-[var(--line)] bg-[var(--bg)]">
@@ -132,7 +134,7 @@ export function ArticlesExplorer({ articles }: { articles: ArticleSummary[] }) {
                         <time dateTime={article.date}>{article.date}</time>
                         <span>{article.readingTime}</span>
                       </div>
-                      <h2 className="font-display mt-3 text-2xl uppercase leading-[0.95] text-[var(--ink)] transition-colors group-hover:text-[var(--accent-text)]">
+                      <h2 className="font-display mt-3 text-xl leading-snug text-[var(--ink)] transition-colors group-hover:text-[var(--accent-text)]">
                         {article.title}
                       </h2>
                       <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[var(--dim)]">

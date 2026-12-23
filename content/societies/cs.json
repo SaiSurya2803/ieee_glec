@@ -3,33 +3,25 @@
   "acronym": "CS",
   "category": "Technical Society",
   "order": 1,
-  "tagline": "Systems, algorithms, open source, and human-centered software.",
-  "description": "[PLACEHOLDER] The IEEE Computer Society chapter at GLEC hosts engineering clinics, paper-reading circles, and full-stack build sprints focused on durable software fundamentals rather than fleeting hype.",
+  "tagline": "Advancing computing theory, software engineering, systems, and technology innovation.",
+  "description": "The IEEE Computer Society (CS) connects students with computing professionals worldwide across software engineering, computer systems, cybersecurity, cloud computing, and emerging technologies. As a Technical Society chapter at GLEC, CS hosts technical sessions, collaborative coding activities, and peer learning.",
   "chair": {
-    "name": "[PLACEHOLDER] Tanvi Kulkarni",
+    "name": "",
     "role": "Chapter Chair"
   },
-  "coordinators": [
-    {
-      "name": "[PLACEHOLDER] Dev Patel",
-      "role": "Systems Coordinator"
-    },
-    {
-      "name": "[PLACEHOLDER] Ishita Bose",
-      "role": "Open-Source Lead"
-    }
-  ],
+  "coordinators": [],
   "activities": [
-    "Bi-weekly systems & algorithms reading group",
-    "Annual 24-hour software hackathon track",
-    "Open-source maintainer onboarding nights",
-    "Mock technical interviews & code reviews"
+    "Software engineering, systems, and algorithms sessions",
+    "Technical workshops and collaborative coding sprints",
+    "Open-source development and peer code reviews",
+    "IEEE Computer Society digital resources and scholarship awareness"
   ],
-  "meetingCadence": "[PLACEHOLDER] Alternate Thursdays · 16:30",
-  "contactEmail": "cs.glec@example.edu",
+  "meetingCadence": "To be announced",
+  "contactEmail": "",
   "url": "https://www.computer.org/",
+  "joinUrl": "https://www.computer.org/membership/join",
   "stats": {
-    "members": "[PLACEHOLDER]",
-    "eventsPerYear": "[PLACEHOLDER]"
+    "members": "",
+    "eventsPerYear": ""
   }
 }

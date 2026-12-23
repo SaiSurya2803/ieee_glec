@@ -1,40 +1,40 @@
 {
-  "name": "IEEE x GLEC",
+  "name": "IEEE GLEC Student Branch",
   "shortName": "IEEE x GLEC",
-  "tagline": "[PLACEHOLDER] Student Branch · Engineering, research, and community at GLEC.",
-  "email": "ieee.glec@example.edu",
+  "tagline": "Official IEEE Student Branch at Gokaraju Lailavathi Engineering College, Hyderabad.",
+  "email": "ieeeglec@gmail.com",
+  "phone": "+91 91107 58806",
   "socials": [
     {
-      "label": "Instagram",
-      "href": "https://www.instagram.com/",
-      "platform": "instagram"
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/company/glec-ieee-student-branch/",
+      "platform": "linkedin"
     },
     {
-      "label": "LinkedIn",
-      "href": "https://www.linkedin.com/",
-      "platform": "linkedin"
+      "label": "Instagram",
+      "href": "https://www.instagram.com/ieee_glec?fqnt=azVteXNydXNmOG82",
+      "platform": "instagram"
     }
   ],
   "stats": {
     "members": {
       "label": "Active members",
-      "value": "[PLACEHOLDER]",
+      "value": "70",
       "suffix": "+"
     },
     "events": {
-      "label": "Events held",
-      "value": "[PLACEHOLDER]"
+      "label": "Events held"
     },
     "years": {
       "label": "Years active"
     }
   },
-  "location": "Nizampet Road, Kukatpally, Bachupally, Hyderabad, Telangana 500118",
+  "location": "Gokaraju Lailavathi Engineering College, Nizampet Road, Bachupally, Kukatpally, Hyderabad, Telangana 500090",
   "campusLat": 17.5210817,
   "campusLng": 78.3657296,
   "foundedYear": 2025,
   "missionHeadline": "Advancing technology for humanity — starting on our campus.",
-  "missionBody": "[PLACEHOLDER] IEEE x GLEC is a student-led technical chapter bringing together engineers, designers, and researchers across computing, computational intelligence, robotics, and inclusive STEM leadership. Replace this copy in /content/site.json with your official Student Branch mission statement.",
+  "missionBody": "The IEEE Student Branch at Gokaraju Lailavathi Engineering College (GLEC) connects students with IEEE's global network of engineers, researchers, and technical standards. Through three Technical Societies (CS, CIS, RAS) and the Women in Engineering (WIE) Affinity Group, the branch fosters technical learning, collaborative projects, and professional leadership.",
   "journey": {
     "prompt": "Start in New York",
     "stops": [

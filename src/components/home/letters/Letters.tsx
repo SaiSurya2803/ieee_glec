@@ -27,6 +27,7 @@ import {
   HOLD_MS,
   HOLD_PIXELS,
   LETTER_DEPTH,
+  LINEAR_DAMPING,
   MAX_SPEED,
   MAX_SPIN,
   PLATFORM_RADIUS,
@@ -127,9 +128,15 @@ export function Letters({
       body.setRotation({ x: upright.x, y: upright.y, z: upright.z, w: upright.w }, true);
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      if (above === 0) body.sleep();
     },
     [word],
   );
+
+  // Start every letter asleep so none jitter before the visitor interacts.
+  useEffect(() => {
+    bodies.current.forEach((body) => body?.sleep());
+  }, [word]);
 
   const endDemo = useCallback(() => {
     if (demoRef.current === null) return;
@@ -436,7 +443,9 @@ export function Letters({
       colliders={false}
       position={position}
       rotation={[0, turn, 0]}
+      linearDamping={LINEAR_DAMPING}
       angularDamping={SPIN_DAMPING}
+      canSleep
       ccd
     >
       <CuboidCollider args={half} mass={1} friction={FRICTION} restitution={BOUNCE} />

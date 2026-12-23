@@ -1,27 +1,20 @@
 {
-  "name": "[PLACEHOLDER] Ananya Iyer",
+  "name": "Sruthi K.",
   "role": "Treasurer",
-  "tenure": "2025–26",
+  "tenure": "2026–27",
   "order": 4,
   "photo": "/images/members/treasurer/photo.svg",
-  "department": "Information Technology",
-  "year": "Third Year",
-  "bio": "[PLACEHOLDER] Oversees chapter budgeting, sponsorship proposals, and transparent grant allocation.",
+  "department": "Executive Committee",
+  "year": "2026–27",
+  "bio": "Oversees branch finances, annual budgeting, event allocations, and transparent financial reporting for IEEE GLEC.",
   "focus": [
-    "Budget Planning",
-    "Sponsorships",
-    "Data Analytics"
+    "Financial Planning",
+    "Budgeting",
+    "Compliance"
   ],
-  "links": [
-    {
-      "label": "LinkedIn",
-      "href": "https://www.linkedin.com/",
-      "platform": "linkedin"
-    },
-    {
-      "label": "Email",
-      "href": "mailto:treasurer.glec@example.edu",
-      "platform": "email"
-    }
-  ]
+  "ieeeMemberId": "102781398",
+  "phone": "",
+  "email": "",
+  "linkedin": "",
+  "links": []
 }

@@ -2,7 +2,8 @@
 
 ## Branch facts
 - IEEE Student Branch at Gokaraju Lailavathi Engineering College (GLEC), Nizampet, Hyderabad, Telangana, India. Established 2025.
-- Societies: CS (Computer Society), CIS (Computational Intelligence Society), RAS (Robotics and Automation Society), WIE (Women in Engineering).
+- Technical Societies (3): CS (Computer Society), CIS (Computational Intelligence Society), RAS (Robotics and Automation Society).
+- Affinity Group (1): WIE (Women in Engineering).
 - IEEE began in New York, USA; now in 190+ countries.
 - Brand accent: IEEE blue #00629B. Dark bg #0d0f12, light bg #eef1f4.
 

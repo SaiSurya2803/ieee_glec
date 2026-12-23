@@ -1,28 +1,28 @@
 {
-  "headline": "Build alongside engineers who ship.",
-  "intro": "[PLACEHOLDER] Joining IEEE connects you to global standards, research publications, and technical communities — while joining IEEE x GLEC anchors that network in hands-on campus chapters, mentors, and labs.",
+  "headline": "Advancing technology, together at GLEC.",
+  "intro": "IEEE Student Membership connects Gokaraju Lailavathi Engineering College (GLEC) students to over 420,000 IEEE members and 3,000+ Student Branches worldwide — offering technical publications, discounted conferences, career resources, and access to our Technical Societies (CS, CIS, RAS) and WIE Affinity Group.",
   "officialJoinUrl": "https://www.ieee.org/membership/join/index.html",
-  "branchFormNote": "Sign up with the branch through our Google Form. Joining IEEE itself is a separate step on the IEEE website.",
+  "branchFormNote": "First complete your official IEEE Student Membership on ieee.org, then register with the GLEC Student Branch to join chapter updates, teams, and events.",
   "benefits": [
     {
       "number": "01",
-      "title": "Global research & standards access",
-      "detail": "[PLACEHOLDER] Read IEEE Xplore summaries, Spectrum magazines, and conference digests that anchor your capstone and thesis work."
+      "title": "IEEE Xplore & technical publications",
+      "detail": "Stay current with complimentary digital access to IEEE Spectrum and IEEE Potentials magazines, along with member discounts on research papers, journals, and standards in IEEE Xplore."
     },
     {
       "number": "02",
-      "title": "Hands-on labs & hardware kits",
-      "detail": "[PLACEHOLDER] Priority seats at workshops, lab benches, and hackathon hardware checkouts across all four branch chapters."
+      "title": "Global network & IEEE Collabratec",
+      "detail": "Connect with over 420,000 engineers, scientists, and researchers across 3,000+ Student Branches worldwide, and collaborate online through IEEE Collabratec."
     },
     {
       "number": "03",
-      "title": "Mentorship that actually lasts",
-      "detail": "[PLACEHOLDER] Direct pairings with senior students, faculty advisors, and IEEE alumni working in systems, energy, and silicon."
+      "title": "Conferences, competitions & discounts",
+      "detail": "Receive discounted member registration for IEEE-sponsored conferences and workshops, and compete in global challenges including IEEEXtreme."
     },
     {
       "number": "04",
-      "title": "Leadership & publishing credentials",
-      "detail": "[PLACEHOLDER] Run chapter initiatives, review technical articles, and build a verifiable record in IEEE vTools and Collabratec."
+      "title": "Scholarships, grants & leadership",
+      "detail": "Qualify for IEEE student scholarships, fellowships, and travel grants, gain leadership experience inside the GLEC Student Branch, and join IEEE Women in Engineering (WIE) free as a student member."
     }
   ],
   "tiers": [
@@ -30,13 +30,14 @@
       "id": "student",
       "name": "Student Member",
       "audience": "Undergraduate students",
-      "priceNote": "[PLACEHOLDER] Check ieee.org for current regional student rate",
+      "priceNote": "Regional student dues · Check ieee.org for current India rates",
       "highlight": true,
       "features": [
-        "Full access to IEEE x GLEC chapters & labs",
-        "Discounted hackathon & conference registration",
-        "IEEE Spectrum & IEEE Collabratec access",
-        "Eligible for student leadership & scholarships"
+        "Open to undergraduates enrolled at least 50% time in an IEEE-designated STEM field",
+        "Digital access to IEEE Spectrum and IEEE Potentials magazines",
+        "Discounts on IEEE Xplore papers, conferences, and technical society add-ons",
+        "Free IEEE Women in Engineering (WIE) affinity group membership",
+        "Full participation in GLEC Student Branch workshops, competitions, and leadership"
       ],
       "ctaLabel": "Join as Student",
       "ctaUrl": "https://www.ieee.org/membership/join/index.html"
@@ -45,28 +46,29 @@
       "id": "graduate",
       "name": "Graduate Student",
       "audience": "Master's & PhD researchers",
-      "priceNote": "[PLACEHOLDER] Check ieee.org for current graduate rate",
+      "priceNote": "Regional graduate dues · Check ieee.org for current rates",
       "highlight": false,
       "features": [
-        "All Student Member benefits plus thesis circles",
-        "Reduced society add-on fees for research tracks",
-        "Opportunity to mentor undergraduate teams",
-        "Conference travel grant & paper review eligibility"
+        "Open to graduate students enrolled at least 50% time in an IEEE-designated field",
+        "Combined Student and Graduate Student eligibility up to 8 years",
+        "Discounted technical society add-ons and conference registration",
+        "Free IEEE Women in Engineering (WIE) affinity group membership",
+        "Eligible for research grants, paper awards, and branch mentorship"
       ],
-      "ctaLabel": "Join as Graduate",
+      "ctaLabel": "Join as Graduate Student",
       "ctaUrl": "https://www.ieee.org/membership/join/index.html"
     },
     {
       "id": "professional",
       "name": "Professional",
       "audience": "Faculty, alumni & industry engineers",
-      "priceNote": "[PLACEHOLDER] Standard annual rate on ieee.org",
+      "priceNote": "Standard regional annual dues on ieee.org",
       "highlight": false,
       "features": [
-        "Full IEEE voting & chapter advisory privileges",
-        "Serve as IEEE x GLEC mentor, judge, or speaker",
-        "Full professional networking via Collabratec",
-        "IEEE Standards & continuing education access"
+        "Full IEEE voting privileges and regional section participation",
+        "Mentor GLEC Student Branch teams, judges, and project showcases",
+        "Global professional collaboration via IEEE Collabratec",
+        "Access to IEEE Standards, continuing education, and society communities"
       ],
       "ctaLabel": "Join as Professional",
       "ctaUrl": "https://www.ieee.org/membership/join/index.html"
@@ -75,23 +77,28 @@
   "steps": [
     {
       "step": "01",
-      "title": "Create your IEEE account",
-      "description": "[PLACEHOLDER] Register on ieee.org using your institutional email address to qualify for student verification."
+      "title": "Open the official IEEE Join portal",
+      "description": "Visit ieee.org/membership/join, choose Student Member (or Graduate Student Member), and create a new IEEE Account or sign in with an existing one."
     },
     {
       "step": "02",
-      "title": "Select Student Branch & societies",
-      "description": "[PLACEHOLDER] Choose the GLEC Student Branch code during checkout and optionally add CS, CIS, RAS, or WIE."
+      "title": "Enter your GLEC academic details",
+      "description": "Fill in your contact details and education profile — select Gokaraju Lailavathi Engineering College (Hyderabad, Telangana, India), your degree program, and expected graduation date."
     },
     {
       "step": "03",
-      "title": "Share your member ID with us",
-      "description": "[PLACEHOLDER] Submit the branch onboarding form below so coordinators can add you to chapter channels and lab schedules."
+      "title": "Add Technical Societies & WIE",
+      "description": "During checkout or later through the IEEE Membership Catalog (myIEEE), add our branch Technical Societies — Computer Society (CS), Computational Intelligence Society (CIS), or Robotics and Automation Society (RAS) — at discounted student rates. Add IEEE Women in Engineering (WIE) under Special Interest Groups at no extra cost."
     },
     {
       "step": "04",
-      "title": "Attend your first open session",
-      "description": "[PLACEHOLDER] Drop into any weekly chapter meeting or reading group — bring a question, a project, or just curiosity."
+      "title": "Complete payment & receive your Member ID",
+      "description": "Pay your regional membership dues online (IEEE membership runs 1 January – 31 December; applications between 16 August and 28 February cover the full upcoming year, and 1 March – 15 August qualify for half-year dues). Once processed, you receive your official IEEE Member Number immediately."
+    },
+    {
+      "step": "05",
+      "title": "Connect with the GLEC Student Branch",
+      "description": "Share your IEEE Member Number with the GLEC Student Branch Executive Committee or Membership Development Lead (or via the branch onboarding form once open) to join chapter announcements and activities."
     }
   ]
 }

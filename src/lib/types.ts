@@ -36,6 +36,7 @@ export interface SiteConfig {
   campusLat: number;
   campusLng: number;
   email: string;
+  phone?: string;
   officialJoinUrl: string;
   /** The club's Google Form for joining. Missing until there is one. */
   joinFormUrl?: string;
@@ -55,6 +56,10 @@ export interface Member {
   photo: string;
   bio: string;
   focus: string[];
+  ieeeMemberId?: string;
+  phone?: string;
+  email?: string;
+  linkedin?: string;
   links: SocialLink[];
 }
 
@@ -132,6 +137,7 @@ export interface Society {
   meetingCadence: string;
   contactEmail: string;
   url: string;
+  joinUrl?: string;
   stats: {
     members: StatNumber;
     eventsPerYear: StatNumber;

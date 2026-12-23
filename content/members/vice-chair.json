@@ -1,27 +1,20 @@
 {
-  "name": "[PLACEHOLDER] Meera Krishnan",
+  "name": "Bheema Sai Surya",
   "role": "Vice Chair",
-  "tenure": "2025–26",
+  "tenure": "2026–27",
   "order": 2,
   "photo": "/images/members/vice-chair/photo.svg",
-  "department": "Electronics & Communication",
-  "year": "Final Year",
-  "bio": "[PLACEHOLDER] Coordinates chapter operations, industry partnerships, and student mentorship programs.",
+  "department": "Executive Committee",
+  "year": "2026–27",
+  "bio": "Supports the Chair in directing branch operations, coordinating across societies and leads, and driving collaborative student initiatives.",
   "focus": [
-    "Embedded DSP",
-    "Mentorship",
-    "Event Operations"
+    "Operations",
+    "Cross-Chapter Coordination",
+    "Strategy"
   ],
-  "links": [
-    {
-      "label": "LinkedIn",
-      "href": "https://www.linkedin.com/",
-      "platform": "linkedin"
-    },
-    {
-      "label": "Email",
-      "href": "mailto:vicechair.glec@example.edu",
-      "platform": "email"
-    }
-  ]
+  "ieeeMemberId": "102747533",
+  "phone": "",
+  "email": "",
+  "linkedin": "",
+  "links": []
 }

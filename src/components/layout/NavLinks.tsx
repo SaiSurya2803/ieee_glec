@@ -12,10 +12,10 @@ const COLUMN = {
 };
 
 const ROW = {
-  list: 'flex h-full items-center gap-2',
-  link: 'relative flex min-h-11 items-center px-4 text-[17px] transition-colors after:absolute after:inset-x-4 after:bottom-1 after:h-0.5 after:origin-left after:bg-[var(--accent-text)] after:transition-transform after:duration-300',
+  list: 'flex h-full items-center gap-0.5',
+  link: 'relative flex min-h-11 items-center whitespace-nowrap px-2.5 text-[14.5px] tracking-[-0.005em] transition-colors after:absolute after:inset-x-2.5 after:bottom-1 after:h-0.5 after:origin-left after:bg-[var(--accent-text)] after:transition-transform after:duration-300',
   active: 'font-medium text-[var(--accent-text)] after:scale-x-100',
-  other: 'text-[var(--ink)] after:scale-x-0 hover:after:scale-x-100',
+  other: 'text-[var(--ink)]/85 hover:text-[var(--ink)] after:scale-x-0 hover:after:scale-x-100',
 };
 
 interface NavLinksProps {

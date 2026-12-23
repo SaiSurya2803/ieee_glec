@@ -39,10 +39,23 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   };
 }
 
-function societyName(code: EventSociety): string {
-  if (code === 'All') return 'All societies';
-  const society = getSocieties().find(({ acronym }) => acronym === code);
-  return society ? `${society.name} (${code})` : code;
+function getSocietyFact(code: EventSociety): { label: string; value: string } {
+  const societies = getSocieties();
+  if (code === 'All') {
+    const affinity = societies
+      .filter(({ category }) => category === 'Affinity Group')
+      .map(({ acronym }) => acronym);
+    return {
+      label: 'Organised by',
+      value: affinity.length > 0 ? `All societies & ${affinity.join(', ')}` : 'All societies',
+    };
+  }
+  const society = societies.find(({ acronym }) => acronym === code);
+  if (!society) return { label: 'Society', value: code };
+  return {
+    label: society.category === 'Affinity Group' ? 'Affinity Group' : 'Society',
+    value: `${society.name} (${code})`,
+  };
 }
 
 export default async function EventPage({ params }: EventPageProps) {
@@ -55,6 +68,8 @@ export default async function EventPage({ params }: EventPageProps) {
   const hasSpeakers = event.speakers.length > 0;
   const gallery = isUpcoming ? [] : await getEventGallery(event);
   const hasGallery = gallery.length > 0;
+
+  const societyFact = getSocietyFact(event.society);
 
   const railItems: RailItem[] = [
     { id: 'event-header', label: 'Overview', sublabel: event.displayDate },
@@ -81,10 +96,10 @@ export default async function EventPage({ params }: EventPageProps) {
           <p className="mt-8 font-meta text-[11px] uppercase text-[var(--accent-text)]">
             {event.status} · {event.type}
           </p>
-          <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(2.4rem,5.8vw,4.8rem)] uppercase leading-[0.92] text-[var(--ink)] [overflow-wrap:anywhere]">
+          <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(2.1rem,4.2vw,3.6rem)] leading-[1.03] text-[var(--ink)] [overflow-wrap:anywhere]">
             {event.title}
           </PageTitle>
-          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-[var(--dim)]">{event.summary}</p>
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-[var(--dim)] md:text-lg">{event.summary}</p>
 
           <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             {/* Holds 16:9 until the poster loads, then takes the poster's own shape. */}
@@ -110,8 +125,8 @@ export default async function EventPage({ params }: EventPageProps) {
                 <Fact icon={MapPin} label="Venue">
                   {event.venue}
                 </Fact>
-                <Fact icon={UsersRound} label="Society">
-                  {societyName(event.society)}
+                <Fact icon={UsersRound} label={societyFact.label}>
+                  {societyFact.value}
                 </Fact>
                 {event.seats && (
                   <Fact icon={Users} label="Capacity">

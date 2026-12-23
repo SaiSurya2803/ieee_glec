@@ -5,7 +5,7 @@ import { SocietiesExperience } from '@/components/societies/SocietiesExperience'
 export const metadata: Metadata = {
   title: 'Societies',
   description:
-    'Active IEEE Technical Societies and Affinity Groups at the IEEE x GLEC Student Branch.',
+    'The three IEEE Technical Societies (CS, CIS, RAS) and the WIE Affinity Group at the IEEE x GLEC Student Branch.',
 };
 
 export default function SocietiesPage() {

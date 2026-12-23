@@ -14,8 +14,8 @@ export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: `${site.name} — IEEE Student Branch`,
-      template: `%s · ${site.name}`,
+      default: `${site.shortName} — IEEE Student Branch`,
+      template: `%s · ${site.shortName}`,
     },
     description: site.tagline,
     icons: SITE_ICONS,

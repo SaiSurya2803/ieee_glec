@@ -168,7 +168,7 @@ export function ProgressRail({
       <aside
         ref={railRef}
         aria-label={ariaLabel}
-        className="side-rail fixed right-[var(--gutter)] top-1/2 z-30 hidden w-[148px] -translate-y-1/2 flex-col xl:flex"
+        className="side-rail fixed bottom-4 right-[var(--gutter)] top-[calc(var(--header-h)+1rem)] z-30 hidden w-[148px] flex-col justify-center xl:flex"
       >
         <button
           ref={hideRef}
@@ -177,20 +177,20 @@ export function ProgressRail({
             toggleSideBar('rail');
             showRef.current?.focus({ preventScroll: true });
           }}
-          className="tap-area mb-5 inline-flex items-center gap-2 self-start font-meta text-[11px] text-[var(--dim)] transition-colors hover:text-[var(--ink)]"
+          className="tap-area mb-4 inline-flex shrink-0 items-center gap-2 self-start font-meta text-[11px] text-[var(--dim)] transition-colors hover:text-[var(--ink)]"
         >
           <PanelRightClose className="h-4 w-4" aria-hidden="true" />
           <span>Hide list</span>
         </button>
-        <div className="relative pl-4">
+        <div className="relative min-h-0 overflow-y-auto pl-5">
           {/* Hairline background track */}
           <span
-            className="absolute bottom-1 left-[3px] top-1 w-px bg-[var(--line)]"
+            className="absolute bottom-1 left-[7px] top-1 w-px bg-[var(--line)]"
             aria-hidden="true"
           />
           {/* Dynamic progress fill */}
           <span
-            className="absolute left-[3px] top-1 w-px origin-top bg-[var(--accent)] transition-transform duration-300"
+            className="absolute left-[7px] top-1 w-px origin-top bg-[var(--accent)] transition-transform duration-300"
             style={{
               height: 'calc(100% - 8px)',
               transform: `scaleY(${items.length > 1 ? Math.max(scrollPct, activeIdx / (items.length - 1)) : 1})`,

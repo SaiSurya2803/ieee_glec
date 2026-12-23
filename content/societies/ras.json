@@ -1,35 +1,27 @@
 {
-  "name": "Robotics & Automation Society",
+  "name": "Robotics and Automation Society",
   "acronym": "RAS",
   "category": "Technical Society",
   "order": 3,
-  "tagline": "Mechanics, embedded control, perception, and autonomous motion.",
-  "description": "[PLACEHOLDER] From soldering first PCBs to tuning ROS 2 navigation stacks, RAS gives students shared bench access, structured build cohorts, and competition mentorship.",
+  "tagline": "Bridging robotics theory, embedded systems, control engineering, and automation.",
+  "description": "The IEEE Robotics and Automation Society (RAS) fosters both theoretical and applied engineering across robotics, embedded control, perception, and industrial automation. At GLEC, RAS encourages hands-on hardware prototyping, team robotics challenges, and interdisciplinary collaboration.",
   "chair": {
-    "name": "[PLACEHOLDER] Siddharth Rao",
+    "name": "",
     "role": "Chapter Chair"
   },
-  "coordinators": [
-    {
-      "name": "[PLACEHOLDER] Nandini Gupta",
-      "role": "Hardware Bench Lead"
-    },
-    {
-      "name": "[PLACEHOLDER] Pranav Shah",
-      "role": "Perception Lead"
-    }
-  ],
+  "coordinators": [],
   "activities": [
-    "ROS 2 & Gazebo autonomous navigation bootcamps",
-    "Intro to KiCad PCB layout & fabrication",
-    "Line-follower & micromouse build sprints",
-    "Weekend open-bench prototyping hours"
+    "Robotics, embedded systems, and sensor integration sessions",
+    "Automation and control fundamentals workshops",
+    "Hands-on prototyping and team competition preparation",
+    "IEEE RAS technical community and publication resources"
   ],
-  "meetingCadence": "[PLACEHOLDER] Every Wednesday · 17:00",
-  "contactEmail": "ras.glec@example.edu",
+  "meetingCadence": "To be announced",
+  "contactEmail": "",
   "url": "https://www.ieee-ras.org/",
+  "joinUrl": "https://www.ieee-ras.org/membership",
   "stats": {
-    "members": "[PLACEHOLDER]",
-    "eventsPerYear": "[PLACEHOLDER]"
+    "members": "",
+    "eventsPerYear": ""
   }
 }

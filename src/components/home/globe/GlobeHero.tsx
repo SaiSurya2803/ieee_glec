@@ -205,7 +205,7 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
         IEEE Student Branch · Est. {site.foundedYear}
       </p>
       <PageTitle className="font-display whitespace-nowrap text-[length:var(--globe-title)] uppercase leading-[0.86] tracking-[-0.03em] text-[var(--ink)]">
-        {site.name}
+        {site.shortName}
       </PageTitle>
       <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--dim)] md:text-lg">
         {site.tagline}
@@ -316,7 +316,7 @@ export function GlobeHero({ site }: { site: SiteConfig }) {
                     {caption && (
                       <p className="text-[15px] text-[var(--accent-text)] md:text-base">{place}</p>
                     )}
-                    <p className="font-display mt-1.5 text-[clamp(2.1rem,min(6vw,9svh),4.6rem)] uppercase text-[var(--ink)]">
+                    <p className="font-display mt-1.5 text-[clamp(1.85rem,min(4.8vw,7.5svh),3.5rem)] uppercase text-[var(--ink)]">
                       {caption || place}
                     </p>
                   </li>

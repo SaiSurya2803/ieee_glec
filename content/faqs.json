@@ -1,20 +1,24 @@
 {
   "items": [
     {
-      "question": "Do I need prior coding or hardware experience to join?",
-      "answer": "[PLACEHOLDER] No. First-year students from every engineering branch are welcome. Most workshops assume zero prior setup and walk through tooling from scratch."
+      "question": "Who is eligible for IEEE Student Membership?",
+      "answer": "Undergraduate and graduate students carrying at least 50% of a normal full-time academic program in an IEEE-designated field (such as electrical engineering, computer science, electronics, information technology, and related STEM disciplines) qualify. Student and Graduate Student grades can be held for a combined maximum of eight years."
     },
     {
-      "question": "Can I join non-CS chapters like RAS or CIS if I study Computer Science?",
-      "answer": "[PLACEHOLDER] Yes. Chapter participation is open across departments — interdisciplinary teams are encouraged on every branch project."
+      "question": "When should I apply and how do IEEE dues work?",
+      "answer": "IEEE membership follows the calendar year from 1 January to 31 December, with graduated regional dues based on country. Applications submitted between 16 August and 28 February cover the full upcoming year, while applications between 1 March and 15 August qualify for half-year dues. Check ieee.org/membership/join for the current India rate."
     },
     {
-      "question": "How often does the branch meet during the semester?",
-      "answer": "[PLACEHOLDER] Individual chapters meet weekly or bi-weekly, with branch-wide talks and hackathons scheduled once or twice per month outside exam weeks."
+      "question": "Is IEEE Women in Engineering (WIE) free for students?",
+      "answer": "Yes. IEEE Women in Engineering (WIE) membership is free for active IEEE Student and Graduate Student members. Select it under Special Interest Groups in the IEEE Membership Catalog when joining or from your myIEEE account."
     },
     {
-      "question": "Can I attend an event before buying an official IEEE membership?",
-      "answer": "[PLACEHOLDER] Selected open talks and orientation nights are open to all campus students. Official membership unlocks discounted fees, hardware checkouts, and officer roles."
+      "question": "How do I join CS, CIS, or RAS alongside my IEEE Student Membership?",
+      "answer": "Technical societies are optional add-ons to a base IEEE membership, offered to students at discounted rates. You can add Computer Society (CS), Computational Intelligence Society (CIS), or Robotics and Automation Society (RAS) during checkout on ieee.org/membership/join or anytime later via the IEEE Membership Catalog."
+    },
+    {
+      "question": "How do I affiliate with the IEEE GLEC Student Branch?",
+      "answer": "Select Gokaraju Lailavathi Engineering College as your institution while registering on ieee.org, then share your IEEE Member Number with the branch Executive Committee or Membership Development Lead so you can be added to official branch and chapter communications."
     }
   ]
 }

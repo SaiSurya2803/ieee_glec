@@ -6,7 +6,7 @@ import { HomeExperience } from '@/components/home/HomeExperience';
 export function generateMetadata(): Metadata {
   const site = getSiteConfig();
   return {
-    title: `${site.name} — IEEE Student Branch`,
+    title: `${site.shortName} — IEEE Student Branch`,
     description: site.tagline,
   };
 }

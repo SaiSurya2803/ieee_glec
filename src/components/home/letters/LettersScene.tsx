@@ -9,6 +9,7 @@ import type { Theme } from '@/components/providers/ThemeProvider';
 import { fitCamera, type Room } from './camera-fit';
 import { layoutWord } from './layout';
 import { Letters, type LettersHandle } from './Letters';
+import { LotusEmblem } from './LotusEmblem';
 import { Particles } from './Particles';
 import { Platform } from './Platform';
 import { makeReflections } from './silver';
@@ -90,7 +91,7 @@ function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, room, active, sm
         shadow-mapSize={[shadowSize, shadowSize]}
         shadow-bias={-0.0004}
       >
-        <orthographicCamera attach="shadow-camera" args={[-13, 13, 13, -13, 1, 40]} />
+        <orthographicCamera attach="shadow-camera" args={[-13, 13, 14, -13, 1, 42]} />
       </directionalLight>
       <directionalLight position={[6, 5, -7]} intensity={0.6} />
 
@@ -100,6 +101,7 @@ function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, room, active, sm
         ringColor={colors.ring}
         rimColor={colors.rim}
       />
+      <LotusEmblem colors={colors.lotus} active={active} />
       <Letters
         ref={lettersRef}
         areaRef={areaRef}
@@ -108,7 +110,7 @@ function Stage({ lettersRef, areaRef, ghostRef, fontUrl, theme, room, active, sm
         word={word}
         color={colors.letter}
         active={active}
-        demo={active}
+        demo={false}
       />
       <Particles
         shift={waveShift}
@@ -158,7 +160,15 @@ export default function LettersScene({ onSlow, ...stage }: LettersSceneProps) {
         />
       )}
       <Suspense fallback={null}>
-        <Physics gravity={[0, GRAVITY, 0]} paused={!active}>
+        <Physics
+          gravity={[0, GRAVITY, 0]}
+          paused={!active}
+          timeStep={1 / 60}
+          numSolverIterations={12}
+          numInternalPgsIterations={4}
+          allowedLinearError={0.002}
+          contactNaturalFrequency={20}
+        >
           <Stage {...stage} small={small} />
         </Physics>
       </Suspense>

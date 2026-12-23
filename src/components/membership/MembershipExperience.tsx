@@ -5,10 +5,11 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
-import type { FaqItem, MembershipContent } from '@/lib/types';
+import type { FaqItem, MembershipContent, Society } from '@/lib/types';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 import { PageTitle } from '@/components/ui/PageTitle';
+import { IeeeLogoField } from './IeeeLogoField';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +17,7 @@ const MEMBERSHIP_RAIL: RailItem[] = [
   { id: 'why-join', label: 'Why Join', sublabel: 'Benefits' },
   { id: 'tiers', label: 'Tiers', sublabel: 'Compare' },
   { id: 'how-to-join', label: 'How to Join', sublabel: 'Steps' },
+  { id: 'societies-join', label: 'Chapters', sublabel: 'CS · CIS · RAS · WIE' },
   { id: 'faq', label: 'FAQ', sublabel: 'Answers' },
   { id: 'branch-form', label: 'Apply', sublabel: 'Branch' },
 ];
@@ -23,10 +25,12 @@ const MEMBERSHIP_RAIL: RailItem[] = [
 export function MembershipExperience({
   data,
   faqs,
+  societies,
   joinFormUrl,
 }: {
   data: MembershipContent;
   faqs: FaqItem[];
+  societies: Society[];
   /** The club's Google Form, once there is one. */
   joinFormUrl?: string;
 }) {
@@ -78,48 +82,71 @@ export function MembershipExperience({
     <div ref={rootRef} className="relative pt-[var(--header-h)]">
       <ProgressRail items={MEMBERSHIP_RAIL} ariaLabel="Membership sections" />
 
-      {/* SECTION 01 — Why Join (Benefits in large type) */}
-      <section id="why-join" className="py-16 md:py-24">
-        <div className="container-page has-side-rail">
-          <p className="font-meta text-[var(--accent-text)] uppercase">01 / Membership</p>
-          <PageTitle className="font-display mt-4 max-w-4xl text-[clamp(3rem,8.4vw,7.4rem)] uppercase text-[var(--ink)]">
-            {data.headline}
-          </PageTitle>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--dim)] md:text-xl">
-            {data.intro}
-          </p>
+      {/* SECTION 01 — Why Join (Hero + Interactive Official IEEE Logo + Benefits) */}
+      <section id="why-join">
+        <div className="relative overflow-hidden py-10 md:py-14">
+          <div className="container-page has-side-rail relative z-10">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Left column: Headline, Intro & CTAs */}
+            <div className="lg:col-span-7">
+              <p className="font-meta text-[var(--accent-text)] uppercase">01 / Membership</p>
+              <PageTitle className="font-display mt-3.5 text-[clamp(2.2rem,4.2vw,3.65rem)] leading-[1.03] text-[var(--ink)]">
+                {data.headline}
+              </PageTitle>
+              <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[var(--dim)] md:text-base">
+                {data.intro}
+              </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <a
-              href={data.officialJoinUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
-            >
-              <span>Join IEEE</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href="#branch-form"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-6 py-3.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
-            >
-              <span>Join our branch</span>
-            </a>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <a
+                  href={data.officialJoinUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
+                >
+                  <span>Join IEEE (Student Member)</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="#societies-join"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-6 py-3.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
+                >
+                  <span>Join CS, CIS, RAS &amp; WIE</span>
+                </a>
+                <a
+                  href="https://www.ieee.org/membership/students/index.html"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 font-meta editorial-link text-[11px] text-[var(--accent-text)]"
+                >
+                  <span>IEEE Student Guide</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Right column: Open interactive official IEEE logo particle sculpture */}
+            <div className="lg:col-span-5">
+              <IeeeLogoField />
+            </div>
           </div>
+          </div>
+        </div>
 
-          <div className="mt-20 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+        <div className="container-page has-side-rail pb-14">
+          <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
             {data.benefits.map((benefit) => (
               <div
                 key={benefit.number}
-                className="mem-reveal grid grid-cols-1 gap-4 py-10 md:grid-cols-12 md:items-baseline"
+                className="mem-reveal grid grid-cols-1 gap-4 py-8 md:grid-cols-12 md:items-baseline"
               >
                 <span className="font-meta text-[var(--accent-text)] tabular-nums md:col-span-2">
                   {benefit.number}
                 </span>
-                <h2 className="font-display text-[clamp(2rem,4.5vw,3.8rem)] uppercase text-[var(--ink)] md:col-span-6">
+                <h2 className="font-display text-[clamp(1.45rem,2.5vw,2.15rem)] text-[var(--ink)] md:col-span-6">
                   {benefit.title}
                 </h2>
-                <p className="text-sm leading-relaxed text-[var(--dim)] md:col-span-4 md:text-base">
+                <p className="text-[14.5px] leading-relaxed text-[var(--dim)] md:col-span-4 md:text-[15px]">
                   {benefit.detail}
                 </p>
               </div>
@@ -138,19 +165,19 @@ export function MembershipExperience({
           <p className="font-meta text-[var(--accent-text)] uppercase">02 / Comparison</p>
           <h2
             id="tiers-heading"
-            className="font-display mt-3 text-[clamp(2.4rem,5.6vw,4.8rem)] uppercase text-[var(--ink)]"
+            className="font-display mt-3 text-[clamp(1.85rem,3.3vw,2.75rem)] text-[var(--ink)]"
           >
             Membership tiers
           </h2>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
             {data.tiers.map((tier) => (
               <article
                 key={tier.id}
-                className={`mem-reveal flex flex-col justify-between border p-7 ${
+                className={`mem-reveal flex flex-col justify-between rounded-2xl border p-7 transition-colors duration-300 ${
                   tier.highlight
-                    ? 'border-[var(--accent)] bg-[var(--bg)]'
-                    : 'border-[var(--line)] bg-[var(--surface)]'
+                    ? 'border-[var(--accent)] bg-[var(--bg)] shadow-[0_12px_40px_rgba(0,98,155,0.14)]'
+                    : 'border-[var(--line)] bg-[var(--surface)]/80 hover:border-[var(--accent-text)]/40'
                 }`}
               >
                 <div>
@@ -164,7 +191,7 @@ export function MembershipExperience({
                       </span>
                     )}
                   </div>
-                  <h3 className="font-display mt-4 text-3xl uppercase text-[var(--ink)]">
+                  <h3 className="font-display mt-4 text-2xl text-[var(--ink)]">
                     {tier.name}
                   </h3>
                   <p className="font-meta mt-2 text-[11px] text-[var(--accent-text)]">
@@ -213,12 +240,12 @@ export function MembershipExperience({
           <p className="font-meta text-[var(--accent-text)] uppercase">03 / Onboarding</p>
           <h2
             id="steps-heading"
-            className="font-display mt-3 text-[clamp(2.4rem,5.6vw,4.8rem)] uppercase text-[var(--ink)]"
+            className="font-display mt-3 text-[clamp(1.85rem,3.3vw,2.75rem)] text-[var(--ink)]"
           >
             How to join
           </h2>
 
-          <div className="timeline-steps-wrap relative mt-14 pl-9 md:pl-14">
+          <div className="timeline-steps-wrap relative mt-12 pl-9 md:pl-14">
             <span
               className="absolute bottom-2 left-[11px] top-2 w-px bg-[var(--line)] md:left-[15px]"
               aria-hidden="true"
@@ -228,7 +255,7 @@ export function MembershipExperience({
               aria-hidden="true"
             />
 
-            <ol className="space-y-12">
+            <ol className="space-y-10">
               {data.steps.map((item) => (
                 <li key={item.step} className="mem-reveal relative">
                   <span
@@ -240,10 +267,10 @@ export function MembershipExperience({
                   <p className="font-meta text-[var(--accent-text)] tabular-nums">
                     STEP {item.step}
                   </p>
-                  <h3 className="font-display mt-2 text-3xl uppercase text-[var(--ink)] md:text-4xl">
+                  <h3 className="font-display mt-1.5 text-xl text-[var(--ink)] md:text-2xl">
                     {item.title}
                   </h3>
-                  <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--dim)]">
+                  <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-[var(--dim)]">
                     {item.description}
                   </p>
                 </li>
@@ -253,7 +280,90 @@ export function MembershipExperience({
         </div>
       </section>
 
-      {/* SECTION 04 — FAQ Accordion */}
+      {/* SECTION 04 — Official Links for Societies & WIE */}
+      <section
+        id="societies-join"
+        aria-labelledby="societies-join-heading"
+        className="dotted-stage border-t border-[var(--line)] py-20 md:py-28"
+      >
+        <div className="container-page has-side-rail">
+          <p className="font-meta text-[var(--accent-text)] uppercase">
+            04 / Societies &amp; Affinity Group
+          </p>
+          <h2
+            id="societies-join-heading"
+            className="font-display mt-3 text-[clamp(1.85rem,3.3vw,2.75rem)] text-[var(--ink)]"
+          >
+            Join our chapters
+          </h2>
+          <p className="mt-3.5 max-w-2xl text-[15px] leading-relaxed text-[var(--dim)]">
+            After selecting your IEEE Student Membership, add any of our three Technical Societies
+            at discounted student rates — and add IEEE Women in Engineering (WIE) at no extra cost.
+          </p>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {societies.map((soc) => (
+              <article
+                key={soc.id}
+                className="mem-reveal flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--bg)]/85 p-7 transition-colors duration-300 hover:border-[var(--accent-text)]/45"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-meta text-[11px] uppercase text-[var(--dim)]">
+                      {soc.category}
+                    </span>
+                    {soc.acronym === 'WIE' && (
+                      <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 font-meta text-[10px] uppercase text-white">
+                        Free for students
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-display mt-3.5 text-xl text-[var(--ink)] md:text-2xl">
+                    {soc.acronym} — {soc.name}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{soc.tagline}</p>
+                </div>
+
+                <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-5">
+                  <a
+                    href={soc.joinUrl ?? soc.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
+                  >
+                    <span>Join {soc.acronym}</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={soc.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 font-meta editorial-link text-[11px] text-[var(--accent-text)]"
+                  >
+                    <span>Official {soc.acronym} site</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <p className="mt-8 font-meta text-[11px] text-[var(--dim)]">
+            Already an IEEE member? Add or manage societies anytime via the{' '}
+            <a
+              href="https://www.ieee.org/membership-catalog/index.html"
+              target="_blank"
+              rel="noreferrer"
+              className="editorial-link text-[var(--accent-text)]"
+            >
+              IEEE Membership Catalog
+            </a>
+            .
+          </p>
+        </div>
+      </section>
+
+      {/* SECTION 05 — FAQ Accordion */}
       <section
         id="faq"
         aria-labelledby="faq-heading"
@@ -262,10 +372,10 @@ export function MembershipExperience({
         <div className="container-page has-side-rail">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <p className="font-meta text-[var(--accent-text)] uppercase">04 / FAQ</p>
+              <p className="font-meta text-[var(--accent-text)] uppercase">05 / FAQ</p>
               <h2
                 id="faq-heading"
-                className="font-display mt-3 text-[clamp(2.4rem,5vw,4rem)] uppercase text-[var(--ink)]"
+                className="font-display mt-3 text-[clamp(1.85rem,3vw,2.5rem)] text-[var(--ink)]"
               >
                 Common questions
               </h2>
@@ -305,7 +415,7 @@ export function MembershipExperience({
         </div>
       </section>
 
-      {/* SECTION 05 — Join Our Branch Form */}
+      {/* SECTION 06 — Join Our Branch Form */}
       <section
         id="branch-form"
         aria-labelledby="form-heading"
@@ -314,10 +424,10 @@ export function MembershipExperience({
         <div className="container-page has-side-rail">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="font-meta text-[var(--accent-text)] uppercase">05 / Connect</p>
+              <p className="font-meta text-[var(--accent-text)] uppercase">06 / Connect</p>
               <h2
                 id="form-heading"
-                className="font-display mt-3 text-[clamp(2.4rem,5.2vw,4.4rem)] uppercase text-[var(--ink)]"
+                className="font-display mt-3 text-[clamp(1.85rem,3.1vw,2.65rem)] text-[var(--ink)]"
               >
                 Join our branch
               </h2>
@@ -335,7 +445,7 @@ export function MembershipExperience({
               </a>
             </div>
 
-            <div className="flex flex-col items-start justify-center gap-5 border border-[var(--line)] bg-[var(--bg)] p-6 md:p-10 lg:col-span-7">
+            <div className="flex flex-col items-start justify-center gap-5 rounded-2xl border border-[var(--line)] bg-[var(--bg)]/90 p-7 md:p-10 lg:col-span-7">
               {joinFormUrl ? (
                 <>
                   <p className="text-base text-[var(--dim)] md:text-lg">

@@ -65,8 +65,8 @@ Sample content is marked `[PLACEHOLDER]`. [PLACEHOLDERS.md](PLACEHOLDERS.md) lis
 | :--- | :--- |
 | `content/site.json` | Branch name, tagline, globe journey captions (`journey`), mission copy, founded year, stats, campus address and coordinates (`campusLat`, `campusLng`), email, socials |
 | `content/members/*.json` | One file for each committee member, with a `tenure` such as `2025–26`. `/about` shows the latest tenure, sorted by `order`; keep the files of earlier teams |
-| `content/events/*.json` | One file for each event: `date` (`YYYY-MM-DD`), `type`, `society` (a file name from `content/societies`, or left out for all societies), poster, schedule, speakers, gallery and `registerUrl` |
-| `content/societies/*.json` | One file for each society on `/societies`, sorted by `order` |
+| `content/events/*.json` | One file for each event: `date` (`YYYY-MM-DD`), `type`, `society` (a file name from `content/societies`, or left out for all societies and WIE), poster, schedule, speakers, gallery and `registerUrl` |
+| `content/societies/*.json` | One file for each technical society or affinity group on `/societies`, sorted by `order` |
 | `content/membership.json` | Benefits, comparison tiers, step-by-step onboarding timeline, and official IEEE join URL. Not in the admin panel |
 | `content/faqs.json` | FAQ questions and answers on `/membership` |
 | `content/articles/*.mdx` | Articles index & reader pages with frontmatter (`title`, `date`, `author`, `authorRole`, `cover`, `tags`, `excerpt`, `draft`) |
@@ -235,7 +235,7 @@ GitHub decides, not the website. Anyone can open the sign-in page, but GitHub re
 
 ### Club Logo and Tab Icon
 
-The logo was traced from the club's own picture, with the letter shapes unchanged. The fine lines inside the petals are left out, because they blur at this size. The colours are the website's own black, off-white, grey and blues, in place of the navy and pink of the picture.
+The logo uses the club's full-colour artwork (with the petal patterns, vertical divider, and navy/blue/cyan/pink palette) on a transparent background. The dark-theme version lightens the dark navy lettering, divider, and top-left petal so everything stays legible on the dark background.
 
 To change it, replace these files and keep the names. Each one has a `-dark` version for the dark theme and a `-light` version for the light theme:
 

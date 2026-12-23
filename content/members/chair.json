@@ -1,32 +1,20 @@
 {
-  "name": "[PLACEHOLDER] Aarav Nair",
+  "name": "Likhitha",
   "role": "Chair",
-  "tenure": "2025–26",
+  "tenure": "2026–27",
   "order": 1,
   "photo": "/images/members/chair/photo.svg",
-  "department": "Computer Science & Engineering",
-  "year": "Final Year",
-  "bio": "[PLACEHOLDER] Leads branch strategy, faculty liaison, and flagship cross-society technical initiatives.",
+  "department": "Executive Committee",
+  "year": "2026–27",
+  "bio": "Leads the IEEE GLEC Student Branch, guiding strategy, governance, faculty coordination, and branch-wide technical initiatives.",
   "focus": [
-    "Distributed Systems",
-    "Branch Governance",
-    "Open Source"
+    "Branch Leadership",
+    "Governance",
+    "Faculty Liaison"
   ],
-  "links": [
-    {
-      "label": "LinkedIn",
-      "href": "https://www.linkedin.com/",
-      "platform": "linkedin"
-    },
-    {
-      "label": "GitHub",
-      "href": "https://github.com/",
-      "platform": "github"
-    },
-    {
-      "label": "Email",
-      "href": "mailto:chair.glec@example.edu",
-      "platform": "email"
-    }
-  ]
+  "ieeeMemberId": "102768260",
+  "phone": "",
+  "email": "",
+  "linkedin": "",
+  "links": []
 }

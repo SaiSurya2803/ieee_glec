@@ -110,11 +110,11 @@ export default async function ArticleDetailPage({
               <span>{article.readingTime}</span>
             </div>
 
-            <PageTitle className="font-display mt-4 text-[clamp(2.4rem,5.8vw,4.8rem)] uppercase leading-[0.92] text-[var(--ink)]">
+            <PageTitle className="font-display mt-4 text-[clamp(2.1rem,4.2vw,3.6rem)] leading-[1.03] text-[var(--ink)]">
               {article.title}
             </PageTitle>
 
-            <p className="mt-5 text-lg leading-relaxed text-[var(--dim)]">{article.excerpt}</p>
+            <p className="mt-4 text-base leading-relaxed text-[var(--dim)] md:text-lg">{article.excerpt}</p>
 
             <div className="mt-6 flex flex-wrap gap-2">
               {article.tags.map((tag) => (

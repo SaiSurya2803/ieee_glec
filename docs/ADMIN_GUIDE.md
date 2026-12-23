@@ -22,7 +22,7 @@ A few things work the same everywhere:
 
 1. Open **Events** and press **Add**.
 2. Fill in the title, date, time and venue, and choose the type.
-3. Choose the **Society** that runs it. Leave it empty if all societies run it together.
+3. Choose the **Society** or affinity group that runs it. Leave it empty if all societies and WIE run it together.
 4. Under **Poster**, press **Choose file**. Then write a **Poster description** for people who cannot see the picture, for example "Blue poster with a robot arm and the workshop date".
 5. Write the **Summary**, one or two sentences for the events list.
 6. Under **Full description**, press **Add** once for each paragraph.
@@ -86,7 +86,7 @@ They appear on the Membership page.
 
 ## Societies and Site Settings
 
-**Societies** works like the team list. The **Acronym** is also the filter on the Events page. Before you delete a society, open its events and choose another one. Otherwise they are shown as run by all societies.
+**Societies** works like the team list and holds both technical societies and affinity groups (set the **Category** field accordingly). The **Acronym** is also the filter on the Events page. Before you delete an entry, open its events and choose another one. Otherwise they are shown as run by all societies and WIE.
 
 **Site settings** holds the contact email, social links, branch numbers, campus address and the words on the home page globe.
 

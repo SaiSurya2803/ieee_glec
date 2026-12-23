@@ -10,6 +10,7 @@ import {
   WORD,
   WORD_GAP,
   WORD_RADIUS,
+  WORD_Z,
 } from './tuning';
 
 type Font = ReturnType<typeof useFont>;
@@ -73,7 +74,7 @@ export function layoutWord(font: Font): WordLayout {
       const height = (box.top - box.bottom) * fontSize + 2 * BEVEL_SIZE;
       letters.push({
         character,
-        position: [x + width / 2, height / 2 + 0.002, 0],
+        position: [x + width / 2, height / 2 + 0.001, 0],
         turn: 0,
         half: [width / 2, height / 2, LETTER_DEPTH / 2 + BEVEL_THICKNESS],
         offset: [
@@ -85,15 +86,15 @@ export function layoutWord(font: Font): WordLayout {
       x += width;
       previous = character;
     }
-    // Centres the line, which so far runs from 0 to x, and moves each letter back to the edge.
+    // Centres the line along a gentle front arc using arc length so adjacent letters never crowd.
     for (const letter of letters) {
       const across = letter.position[0] - x / 2;
-      const angle = Math.asin(across / WORD_RADIUS);
+      const angle = across / WORD_RADIUS;
       letter.turn = angle * TURN_SHARE;
-      letter.position[0] = across;
-      letter.position[2] = Math.cos(angle) * WORD_RADIUS;
+      letter.position[0] = Math.sin(angle) * WORD_RADIUS;
+      letter.position[2] = WORD_Z - WORD_RADIUS + Math.cos(angle) * WORD_RADIUS;
     }
-    return { letters, fontSize, width: x, radius: WORD_RADIUS };
+    return { letters, fontSize, width: x, radius: WORD_Z };
   };
 
   const word = place(tallSize);

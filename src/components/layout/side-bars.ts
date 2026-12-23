@@ -19,14 +19,15 @@ function subscribe(listener: () => void): () => void {
 }
 
 function isOpen(bar: SideBar): boolean {
-  return document.documentElement.getAttribute(`data-${bar}`) !== 'off';
+  const value = document.documentElement.getAttribute(`data-${bar}`);
+  return bar === 'rail' ? value === 'on' : value !== 'off';
 }
 
 export function useSideBarOpen(bar: SideBar): boolean {
   return useSyncExternalStore(
     subscribe,
     () => isOpen(bar),
-    () => true,
+    () => bar !== 'rail',
   );
 }
 
@@ -35,11 +36,21 @@ export function toggleSideBar(bar: SideBar) {
   const open = !isOpen(bar);
   // Only while a bar moves, or resizing the window would animate the whole page too.
   root.setAttribute('data-bars-moving', '');
-  if (open) root.removeAttribute(`data-${bar}`);
-  else root.setAttribute(`data-${bar}`, 'off');
+  if (bar === 'rail') {
+    if (open) root.setAttribute('data-rail', 'on');
+    else root.removeAttribute('data-rail');
+  } else {
+    if (open) root.removeAttribute('data-menu');
+    else root.setAttribute('data-menu', 'off');
+  }
   try {
-    if (open) window.localStorage.removeItem(SIDE_BAR_KEYS[bar]);
-    else window.localStorage.setItem(SIDE_BAR_KEYS[bar], 'off');
+    if (bar === 'rail') {
+      if (open) window.localStorage.setItem(SIDE_BAR_KEYS.rail, 'on');
+      else window.localStorage.removeItem(SIDE_BAR_KEYS.rail);
+    } else {
+      if (open) window.localStorage.removeItem(SIDE_BAR_KEYS.menu);
+      else window.localStorage.setItem(SIDE_BAR_KEYS.menu, 'off');
+    }
   } catch {
     // Ignore storage failures in restricted browsing modes.
   }

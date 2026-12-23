@@ -10,6 +10,6 @@ export const metadata: Metadata = {
 
 export default function EventsPage() {
   const events = getEvents();
-  const societies = getSocieties().map(({ acronym }) => acronym);
+  const societies = getSocieties().map(({ acronym, category }) => ({ acronym, category }));
   return <EventsExperience events={events} societies={societies} />;
 }

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { useLenisScroll } from '@/components/providers/LenisProvider';
 import { ClubLogo } from './ClubLogo';
+import { GlecLogo } from './GlecLogo';
 import { NavLinks } from './NavLinks';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -99,19 +100,22 @@ export function MobileNav() {
             : 'border-transparent bg-transparent'
         }`}
       >
-        <div className="container-page flex h-full items-center gap-3">
-          <button
-            type="button"
-            onClick={openDrawer}
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            aria-controls="nav-drawer"
-            aria-label="Open navigation menu"
-            className={ICON_BUTTON}
-          >
-            <Menu className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <ClubLogo variant="compact" />
+        <div className="container-page flex h-full items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={openDrawer}
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-controls="nav-drawer"
+              aria-label="Open navigation menu"
+              className={ICON_BUTTON}
+            >
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <ClubLogo variant="compact" />
+          </div>
+          <GlecLogo variant="seal" className="scale-90" />
         </div>
       </header>
 

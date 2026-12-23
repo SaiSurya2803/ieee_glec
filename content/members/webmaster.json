@@ -1,27 +1,20 @@
 {
-  "name": "[PLACEHOLDER] Kabir Verma",
+  "name": "Adithi",
   "role": "Webmaster",
-  "tenure": "2025–26",
-  "order": 7,
+  "tenure": "2026–27",
+  "order": 6,
   "photo": "/images/members/webmaster/photo.svg",
-  "department": "Computer Science & Engineering",
-  "year": "Second Year",
-  "bio": "[PLACEHOLDER] Maintains the branch website, event registration tooling, and open-source starter kits.",
+  "department": "Leads",
+  "year": "2026–27",
+  "bio": "Maintains the official IEEE GLEC Student Branch website, digital publishing workflow, and online resources.",
   "focus": [
-    "Next.js",
-    "Web Performance",
-    "Tooling"
+    "Web Engineering",
+    "Accessibility",
+    "Digital Platforms"
   ],
-  "links": [
-    {
-      "label": "GitHub",
-      "href": "https://github.com/",
-      "platform": "github"
-    },
-    {
-      "label": "Email",
-      "href": "mailto:web.glec@example.edu",
-      "platform": "email"
-    }
-  ]
+  "ieeeMemberId": "102766129",
+  "phone": "",
+  "email": "",
+  "linkedin": "",
+  "links": []
 }

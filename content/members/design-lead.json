@@ -1,27 +1,20 @@
 {
-  "name": "[PLACEHOLDER] Diya Menon",
+  "name": "Chayank",
   "role": "Design Lead",
-  "tenure": "2025–26",
-  "order": 6,
+  "tenure": "2026–27",
+  "order": 13,
   "photo": "/images/members/design-lead/photo.svg",
-  "department": "Human-Centered Engineering",
-  "year": "Second Year",
-  "bio": "[PLACEHOLDER] Shapes visual identity, editorial systems, and accessible web experiences for every chapter event.",
+  "department": "Leads",
+  "year": "2026–27",
+  "bio": "Shapes visual identity, event posters, digital graphics, and cohesive design standards aligned with IEEE brand guidelines.",
   "focus": [
-    "Design Systems",
-    "Editorial Type",
-    "Accessibility"
+    "Visual Identity",
+    "Graphic Design",
+    "IEEE Branding"
   ],
-  "links": [
-    {
-      "label": "Instagram",
-      "href": "https://www.instagram.com/",
-      "platform": "instagram"
-    },
-    {
-      "label": "LinkedIn",
-      "href": "https://www.linkedin.com/",
-      "platform": "linkedin"
-    }
-  ]
+  "ieeeMemberId": "102785641",
+  "phone": "",
+  "email": "",
+  "linkedin": "",
+  "links": []
 }

@@ -15,25 +15,25 @@
 }
 
 :root {
-  /* Default dark base inspired by andreysol.in */
-  --bg: #0c0c0d;
-  --surface: #131416;
-  --surface-elevated: #191b1f;
-  --ink: #ece9e3;
+  /* Deep obsidian dark palette with refined contrast and calmer hairlines */
+  --bg: #090a0d;
+  --surface: #111318;
+  --surface-elevated: #171a22;
+  --ink: #f1efe9;
   /* Both greys keep a contrast of at least 4.5:1, for small text */
-  --dim: rgba(236, 233, 227, 0.68);
-  --faint: rgba(236, 233, 227, 0.54);
-  --line: rgba(236, 233, 227, 0.16);
-  --grid-line: rgba(236, 233, 227, 0.085);
+  --dim: rgba(241, 239, 233, 0.7);
+  --faint: rgba(241, 239, 233, 0.54);
+  --line: rgba(241, 239, 233, 0.11);
+  --grid-line: rgba(241, 239, 233, 0.055);
   --accent: #00629B;
-  --accent-text: #4ea5db;
+  --accent-text: #56b0e6;
   --danger: #ff9a8f;
   --accent-contrast: #ffffff;
-  --pill-bg: #ece9e3;
-  --pill-ink: #0c0c0d;
-  --backdrop: rgba(0, 0, 0, 0.62);
-  --stage-dot: rgba(236, 233, 227, 0.14);
-  --gutter: clamp(16px, 2.2vw, 32px);
+  --pill-bg: #f1efe9;
+  --pill-ink: #090a0d;
+  --backdrop: rgba(0, 0, 0, 0.65);
+  --stage-dot: rgba(241, 239, 233, 0.095);
+  --gutter: clamp(20px, 3.2vw, 48px);
   --header-h: 60px;
   --sidebar-open-w: 232px;
 }
@@ -55,7 +55,7 @@
 @media (min-width: 80rem) {
   :root,
   :root[data-menu="off"] {
-    --header-h: 72px;
+    --header-h: 76px;
     --sidebar-w: 0px;
   }
 }
@@ -67,14 +67,14 @@
   }
 }
 
-/* The section list needs room, so it starts at 1280px */
+/* The section list stays hidden until opened via its button, starting at 1280px */
 @media (min-width: 1280px) {
   :root {
-    --rail-space: 164px;
+    --rail-space: 0px;
   }
 
-  :root[data-rail="off"] {
-    --rail-space: 0px;
+  :root[data-rail="on"] {
+    --rail-space: 164px;
   }
 }
 
@@ -123,10 +123,10 @@
   transform: rotate(180deg);
 }
 
-:root[data-rail="off"] .side-rail {
+:root:not([data-rail="on"]) .side-rail {
   visibility: hidden;
   opacity: 0;
-  transform: translate(24px, -50%);
+  transform: translateX(24px);
 }
 
 /* What is left of the hidden section list: the current section, which opens it again */
@@ -135,28 +135,28 @@
 }
 
 @media (min-width: 1280px) {
-  :root[data-rail="off"] .side-rail-pill {
+  :root:not([data-rail="on"]) .side-rail-pill {
     display: inline-flex;
   }
 }
 
 :root[data-theme="light"] {
-  --bg: #f3f3f0;
-  --surface: #eaeae5;
+  --bg: #f6f6f3;
+  --surface: #eeeee9;
   --surface-elevated: #ffffff;
-  --ink: #0c0c0d;
-  --dim: rgba(12, 12, 13, 0.7);
-  --faint: rgba(12, 12, 13, 0.6);
-  --line: rgba(12, 12, 13, 0.16);
-  --grid-line: rgba(12, 12, 13, 0.075);
+  --ink: #0b0d11;
+  --dim: rgba(11, 13, 17, 0.68);
+  --faint: rgba(11, 13, 17, 0.56);
+  --line: rgba(11, 13, 17, 0.1);
+  --grid-line: rgba(11, 13, 17, 0.055);
   --accent: #00629B;
   --accent-text: #005487;
   --danger: #a81e12;
   --accent-contrast: #ffffff;
-  --pill-bg: #0c0c0d;
-  --pill-ink: #f3f3f0;
-  --backdrop: rgba(12, 12, 13, 0.48);
-  --stage-dot: rgba(12, 12, 13, 0.15);
+  --pill-bg: #0b0d11;
+  --pill-ink: #f6f6f3;
+  --backdrop: rgba(11, 13, 17, 0.48);
+  --stage-dot: rgba(11, 13, 17, 0.1);
 }
 
 @theme inline {
@@ -226,18 +226,18 @@ body {
 
 .font-display {
   font-family: var(--font-archivo), system-ui, sans-serif;
-  font-stretch: 75%;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 0.9;
+  font-stretch: 92%;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.03;
   font-variant-numeric: tabular-nums;
 }
 
 .font-meta {
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
+  font-size: 11px;
+  line-height: 1.45;
+  letter-spacing: 0.06em;
 }
 
 .hairline-t {
@@ -263,7 +263,7 @@ body {
 
 /* Home page globe. The map fills the window, with the text over its lower part. */
 .globe-hero {
-  --globe-title: clamp(3.2rem, min(14.5vw, 21svh), 11rem);
+  --globe-title: clamp(2.5rem, min(11vw, 15svh), 7.2rem);
 }
 
 .globe-stage-live {
@@ -347,7 +347,7 @@ body {
 @media (min-width: 1280px) {
   /* Leaves room for the section list on both sides, because the title is in the middle */
   .globe-hero {
-    --globe-title: clamp(3.2rem, min(10.2vw, 21svh), 11rem);
+    --globe-title: clamp(2.8rem, min(8.6vw, 16svh), 7.5rem);
   }
 
   .hero-text {
@@ -518,7 +518,7 @@ body {
 }
 
 .letters-still-word {
-  font-size: min(23cqw, 17rem);
+  font-size: min(17cqw, 13rem);
   text-align: center;
   white-space: nowrap;
   color: transparent;
@@ -895,6 +895,9 @@ body {
 
 .container-page {
   width: 100%;
+  max-width: 1380px;
+  margin-left: auto;
+  margin-right: auto;
   padding-left: var(--gutter);
   padding-right: var(--gutter);
 }
@@ -904,9 +907,173 @@ body:has(.side-rail) .site-footer {
   padding-right: calc(var(--gutter) + var(--rail-space));
 }
 
-/* The button that brings the section list back takes the same room as the list */
+/* The button that opens the section list takes the same room as the list */
 @media (min-width: 1280px) {
-  :root[data-rail="off"] body:has(.side-rail) .site-footer {
+  :root:not([data-rail="on"]) body:has(.side-rail) .site-footer {
     padding-right: calc(var(--gutter) + 164px);
   }
+}
+
+/* Live background slideshow scoped to the Events page hero */
+@keyframes events-ken-burns {
+  from {
+    transform: scale(1.0);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.events-hero-bg-active {
+  animation: events-ken-burns 6.5s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .events-hero-bg-active {
+    animation: none;
+  }
+}
+
+/* Open radial lotus constellation on the About page hero */
+@keyframes hub-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes hub-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hub-float {
+  animation: hub-float 5.5s ease-in-out infinite;
+}
+
+.hub-orbit-slow {
+  animation: hub-orbit-spin 64s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-float,
+  .hub-orbit-slow {
+    animation: none;
+  }
+}
+
+/* Smooth inbuilt chapter page transitions inside /societies */
+@keyframes chapter-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chapter-enter {
+  animation: chapter-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chapter-portal {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+}
+
+.chapter-portal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    var(--portal-glow, rgba(78, 165, 219, 0.16)),
+    transparent 65%
+  );
+}
+
+.chapter-portal:hover::before {
+  opacity: 1;
+}
+
+/* Signature petal-matched chapter hues tuned for crisp contrast in both dark and light themes */
+.ch-cs {
+  --ch: #5b9cf6;
+  --ch-glow: rgba(91, 156, 246, 0.2);
+}
+.ch-cis {
+  --ch: #22bdf0;
+  --ch-glow: rgba(34, 189, 240, 0.2);
+}
+.ch-ras {
+  --ch: #4ea5db;
+  --ch-glow: rgba(78, 165, 219, 0.2);
+}
+.ch-wie {
+  --ch: #f04e8a;
+  --ch-glow: rgba(240, 78, 138, 0.2);
+}
+
+:root[data-theme="light"] .ch-cs {
+  --ch: #0b3c7d;
+  --ch-glow: rgba(11, 60, 125, 0.14);
+}
+:root[data-theme="light"] .ch-cis {
+  --ch: #0077b6;
+  --ch-glow: rgba(0, 119, 182, 0.14);
+}
+:root[data-theme="light"] .ch-ras {
+  --ch: #005a8d;
+  --ch-glow: rgba(0, 90, 141, 0.14);
+}
+:root[data-theme="light"] .ch-wie {
+  --ch: #c2185b;
+  --ch-glow: rgba(194, 24, 91, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-enter {
+    animation: none;
+  }
+}
+
+.events-hero-scrim {
+  background:
+    linear-gradient(to right, rgba(12, 12, 13, 0.92) 0%, rgba(12, 12, 13, 0.72) 48%, rgba(12, 12, 13, 0.24) 100%),
+    linear-gradient(to top, var(--bg) 0%, rgba(12, 12, 13, 0.2) 32%, transparent 65%);
+}
+
+:root[data-theme="light"] .events-hero-scrim {
+  background:
+    linear-gradient(to right, rgba(243, 243, 240, 0.95) 0%, rgba(243, 243, 240, 0.8) 50%, rgba(243, 243, 240, 0.36) 100%),
+    linear-gradient(to top, var(--bg) 0%, rgba(243, 243, 240, 0.25) 35%, transparent 65%);
+}
+
+/* Soft readability fade for interactive canvas backdrops on Societies, Membership and About */
+.interactive-backdrop-scrim {
+  background:
+    linear-gradient(to right, rgba(12, 12, 13, 0.62) 0%, rgba(12, 12, 13, 0.28) 52%, rgba(12, 12, 13, 0.08) 100%),
+    linear-gradient(to top, var(--bg) 0%, transparent 24%),
+    linear-gradient(to bottom, var(--bg) 0%, transparent 18%);
+}
+
+:root[data-theme="light"] .interactive-backdrop-scrim {
+  background:
+    linear-gradient(to right, rgba(243, 243, 240, 0.68) 0%, rgba(243, 243, 240, 0.32) 52%, rgba(243, 243, 240, 0.08) 100%),
+    linear-gradient(to top, var(--bg) 0%, transparent 24%),
+    linear-gradient(to bottom, var(--bg) 0%, transparent 18%);
 }

@@ -5,9 +5,9 @@ const LOGO_ALT = 'IEEE Student Branch, Gokaraju Lailavathi Engineering College â
 /** The files in public/brand, each with a `-dark` and a `-light` version, and their size here. */
 const VARIANTS = {
   /** Flower, IEEE SB and the college name. */
-  full: { file: 'club-logo', width: 200, height: 53 },
+  full: { file: 'club-logo', width: 186, height: 60 },
   /** Flower and IEEE SB, for the phone header. */
-  compact: { file: 'club-logo-compact', width: 131, height: 36 },
+  compact: { file: 'club-logo-compact', width: 122, height: 36 },
   /** The flower alone. */
   mark: { file: 'club-icon', width: 40, height: 40 },
 };

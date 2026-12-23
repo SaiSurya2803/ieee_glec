@@ -10,15 +10,12 @@ import { collection, config, fields, singleton } from '@keystatic/core';
 const repo = process.env.NEXT_PUBLIC_KEYSTATIC_GITHUB_REPO?.trim();
 
 const required = { isRequired: true, pattern: { regex: /\S/, message: 'This cannot be blank' } };
-const EMAIL = { regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter an address like name@example.com' };
 
 const text = (label: string, description?: string) =>
   fields.text({ label, description, validation: required });
 const optionalText = (label: string, description?: string) => fields.text({ label, description });
 const longText = (label: string, description?: string) =>
   fields.text({ label, description, multiline: true, validation: required });
-const email = (label: string) =>
-  fields.text({ label, validation: { isRequired: true, pattern: EMAIL } });
 const link = (label: string, description?: string) =>
   fields.url({ label, description, validation: { isRequired: true } });
 
@@ -132,7 +129,7 @@ export default config({
         }),
         society: fields.relationship({
           label: 'Society',
-          description: 'Leave empty when all societies run the event together.',
+          description: 'Leave empty when all societies and affinity groups run the event together.',
           collection: 'societies',
         }),
         cover: image('Poster', 'events', 'Also the preview picture when the link is shared.'),
@@ -255,6 +252,10 @@ export default config({
           label: 'Interests',
           itemLabel: (props) => props.value || 'New interest',
         }),
+        ieeeMemberId: optionalText('IEEE Member ID', 'Shown at the bottom-left of the portrait card.'),
+        phone: optionalText('Phone number', 'Used for the call icon, e.g. +919876543210.'),
+        email: optionalText('Email address', 'Used for the email icon.'),
+        linkedin: fields.url({ label: 'LinkedIn profile', description: 'Used for the LinkedIn icon.' }),
         links: links('Links'),
       },
     }),
@@ -279,7 +280,10 @@ export default config({
         order: position('1 comes first on the Societies page.'),
         tagline: text('Tagline'),
         description: longText('Description'),
-        chair: person('Chair'),
+        chair: fields.object(
+          { name: optionalText('Name'), role: text('Role') },
+          { label: 'Chair' },
+        ),
         coordinators: fields.array(person('Coordinator'), {
           label: 'Coordinators',
           itemLabel: (props) => props.fields.name.value || 'New coordinator',
@@ -289,8 +293,9 @@ export default config({
           itemLabel: (props) => props.value || 'New activity',
         }),
         meetingCadence: text('Meetings', 'For example Every Wednesday · 17:00'),
-        contactEmail: email('Contact email'),
+        contactEmail: optionalText('Contact email'),
         url: link('Society website'),
+        joinUrl: fields.url({ label: 'Official join page' }),
         stats: fields.object(
           { members: stat('Members'), eventsPerYear: stat('Events per year') },
           { label: 'Numbers' },
@@ -324,7 +329,8 @@ export default config({
         name: text('Branch name'),
         shortName: text('Short name'),
         tagline: longText('Tagline'),
-        email: email('Contact email'),
+        email: optionalText('Contact email'),
+        phone: optionalText('Contact phone', 'Optional branch phone number'),
         socials: links('Social links'),
         stats: fields.object(
           {

@@ -3,33 +3,25 @@
   "acronym": "WIE",
   "category": "Affinity Group",
   "order": 4,
-  "tagline": "Inclusive technical leadership, mentorship, and visibility in STEM.",
-  "description": "[PLACEHOLDER] IEEE WIE GLEC is an open affinity group dedicated to recruiting, retaining, and advancing women and underrepresented technologists through mentorship, colloquiums, and outreach.",
+  "tagline": "Empowering women in engineering and inspiring inclusive leadership across STEM.",
+  "description": "IEEE Women in Engineering (WIE) is a global network of IEEE members and volunteers dedicated to promoting women engineers and scientists and inspiring students to pursue careers in STEM. WIE membership is free for active IEEE Student and Graduate Student members, and open to everyone who supports its mission.",
   "chair": {
-    "name": "[PLACEHOLDER] Niharika Kapoor",
+    "name": "",
     "role": "Affinity Group Chair"
   },
-  "coordinators": [
-    {
-      "name": "[PLACEHOLDER] Shruti Iyer",
-      "role": "Mentorship Lead"
-    },
-    {
-      "name": "[PLACEHOLDER] Pooja Nair",
-      "role": "School Outreach Lead"
-    }
-  ],
+  "coordinators": [],
   "activities": [
-    "Annual Women in Engineering Research Colloquium",
-    "Cross-year peer & alumni mentorship circles",
-    "Local high-school STEM coding outreach",
-    "Leadership, thesis-writing & fellowship clinics"
+    "Women in STEM leadership talks and mentoring sessions",
+    "Peer support, research, and career-readiness initiatives",
+    "Inclusive technical workshops and community outreach",
+    "Access to global IEEE WIE scholarships, awards, and networks"
   ],
-  "meetingCadence": "[PLACEHOLDER] Second Monday · 16:00",
-  "contactEmail": "wie.glec@example.edu",
+  "meetingCadence": "To be announced",
+  "contactEmail": "",
   "url": "https://wie.ieee.org/",
+  "joinUrl": "https://wie.ieee.org/membership/",
   "stats": {
-    "members": "[PLACEHOLDER]",
-    "eventsPerYear": "[PLACEHOLDER]"
+    "members": "",
+    "eventsPerYear": ""
   }
 }

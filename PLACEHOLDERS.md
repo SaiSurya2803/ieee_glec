@@ -76,7 +76,7 @@ Files: `content/events/` → `gridcraft-hackathon-2027`, `ieee-day-keynote-2025`
 
 ## Societies
 
-Files: `content/societies/` → `cs`, `cis`, `ras` and `wie` (`.json`). In the panel: **Societies**.
+Files: `content/societies/` → technical societies `cs`, `cis`, `ras` and affinity group `wie` (`.json`). In the panel: **Societies**.
 
 | Field | Files | Information needed |
 | :--- | :--- | :--- |
