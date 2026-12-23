@@ -235,7 +235,7 @@ GitHub decides, not the website. Anyone can open the sign-in page, but GitHub re
 
 ### Club Logo and Tab Icon
 
-The logo uses the club's full-colour artwork (with the petal patterns, vertical divider, and navy/blue/cyan/pink palette) on a transparent background. The dark-theme version lightens the dark navy lettering, divider, and top-left petal so everything stays legible on the dark background.
+The logo uses the club's full-colour artwork (with the petal patterns, vertical divider, and navy/blue/cyan/pink palette) on a transparent background. The dark-theme version lightens the dark navy lettering, divider, and top-left petal so everything stays legible on the dark background. In the full logo the college name is thicker than in the artwork, and the lettering is as tall as the flower.
 
 To change it, replace these files and keep the names. Each one has a `-dark` version for the dark theme and a `-light` version for the light theme:
 

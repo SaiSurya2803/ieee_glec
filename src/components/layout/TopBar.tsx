@@ -7,7 +7,7 @@ import { ThemeToggle } from './ThemeToggle';
 export function TopBar() {
   return (
     <header className="site-header fixed inset-x-0 top-0 z-40 hidden h-[var(--header-h)] border-b border-[var(--line)] bg-[var(--bg)]/92 backdrop-blur-md xl:block">
-      <div className="container-page grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <div className="grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-4 px-6">
         <ClubLogo />
         <nav aria-label="Primary">
           <NavLinks row />
