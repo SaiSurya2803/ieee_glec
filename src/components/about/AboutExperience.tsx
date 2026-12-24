@@ -210,7 +210,7 @@ function SpotlightCard({
             alt={`${member.name}, ${member.role}`}
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b0d11] via-[#0b0d11]/92 to-transparent px-4 pb-3.5 pt-8">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b0d11] via-[#0b0d11]/90 to-transparent px-4 pb-3 pt-5">
             <div className="border-t border-[#d4a84f]/30 pt-2.5">
               <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#e8c67c]">
                 {member.role}
