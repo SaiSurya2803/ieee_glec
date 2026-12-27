@@ -1100,3 +1100,27 @@ body:has(.side-rail) .site-footer {
     linear-gradient(to top, var(--bg) 0%, transparent 24%),
     linear-gradient(to bottom, var(--bg) 0%, transparent 18%);
 }
+
+/* Event photo slideshow. Dark in both themes, so that photos of any shape sit well on it. */
+.event-slideshow {
+  --yarl__color_backdrop: #0b0d11;
+  --yarl__thumbnails_container_background_color: #0b0d11;
+  --yarl__thumbnails_thumbnail_background: #0b0d11;
+  --yarl__thumbnails_thumbnail_active_border_color: #4ea5db;
+  --yarl__thumbnails_thumbnail_border_color: transparent;
+  width: 100%;
+  height: clamp(20rem, 68svh, 44rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #0b0d11;
+}
+
+@media (max-width: 640px) {
+  .event-slideshow {
+    height: clamp(18rem, 50svh, 24rem);
+  }
+}
+
+.event-slideshow .yarl__slide_image {
+  cursor: zoom-in;
+}

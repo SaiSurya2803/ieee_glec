@@ -106,8 +106,9 @@ export interface BranchEvent {
   venue: string;
   type: EventType;
   society: EventSociety;
-  cover: string;
-  coverAlt: string;
+  /** Poster. Every page also works without one. */
+  cover?: string;
+  coverAlt?: string;
   summary: string;
   description: string[];
   schedule: EventScheduleItem[];

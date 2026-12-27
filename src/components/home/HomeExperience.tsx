@@ -201,14 +201,16 @@ export function HomeExperience({ site, nextEvents }: HomeExperienceProps) {
                     href={`/events/${event.id}`}
                     className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-text)]/60"
                   >
-                    <Image
-                      src={event.cover}
-                      alt=""
-                      width={1200}
-                      height={675}
-                      sizes="(min-width: 768px) 30vw, 100vw"
-                      className="aspect-video w-full border-b border-[var(--line)] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
+                    {event.cover && (
+                      <Image
+                        src={event.cover}
+                        alt=""
+                        width={1200}
+                        height={675}
+                        sizes="(min-width: 768px) 30vw, 100vw"
+                        className="aspect-video w-full border-b border-[var(--line)] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    )}
                     <div className="flex flex-1 flex-col p-6">
                       <p className="font-meta tabular-nums text-[var(--accent-text)]">
                         <time dateTime={event.date}>{event.displayDate}</time>

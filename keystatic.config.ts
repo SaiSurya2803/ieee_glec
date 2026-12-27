@@ -50,13 +50,18 @@ const nameWithSlug = (label: string, slugDescription: string) =>
     },
   });
 
-const image = (label: string, folder: 'events' | 'members' | 'articles', description?: string) =>
+const image = (
+  label: string,
+  folder: 'events' | 'members' | 'articles',
+  description?: string,
+  isRequired = true,
+) =>
   fields.image({
     label,
     description,
     directory: `public/images/${folder}`,
     publicPath: `/images/${folder}/`,
-    validation: { isRequired: true },
+    validation: { isRequired },
   });
 
 const links = (label: string) =>
@@ -132,8 +137,16 @@ export default config({
           description: 'Leave empty when all societies and affinity groups run the event together.',
           collection: 'societies',
         }),
-        cover: image('Poster', 'events', 'Also the preview picture when the link is shared.'),
-        coverAlt: text('Poster description', 'For people who cannot see it. Say what it shows.'),
+        cover: image(
+          'Poster',
+          'events',
+          'Leave empty for an event page without a poster. Also the preview picture when the link is shared.',
+          false,
+        ),
+        coverAlt: optionalText(
+          'Poster description',
+          'For people who cannot see the poster. Say what it shows.',
+        ),
         summary: longText('Summary', 'One or two sentences for the events list.'),
         description: fields.array(longText('Paragraph'), {
           label: 'Full description',

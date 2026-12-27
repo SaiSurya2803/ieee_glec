@@ -248,16 +248,18 @@ export function EventsExperience({ events, societies }: EventsExperienceProps) {
                     </div>
 
                     <div className="flex items-center justify-between gap-4 md:col-span-2 md:justify-end">
-                      <div className="h-14 w-24 shrink-0 overflow-hidden border border-[var(--line)] bg-[var(--surface)] md:hidden">
-                        <Image
-                          src={ev.cover}
-                          alt=""
-                          width={96}
-                          height={56}
-                          sizes="96px"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
+                      {ev.cover && (
+                        <div className="h-14 w-24 shrink-0 overflow-hidden border border-[var(--line)] bg-[var(--surface)] md:hidden">
+                          <Image
+                            src={ev.cover}
+                            alt=""
+                            width={96}
+                            height={56}
+                            sizes="96px"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      )}
                       <span className="font-meta inline-flex items-center gap-1.5 text-[var(--ink)] group-hover:text-[var(--accent-text)]">
                         <span>View event</span>
                         <ArrowUpRight
@@ -409,7 +411,7 @@ export function EventsExperience({ events, societies }: EventsExperienceProps) {
       {renderGroup('past', 'Past', '03 / Archive', 'No past events yet')}
 
       {/* Floating Desktop Hover Preview Card */}
-      {hoveredEvent && (
+      {hoveredEvent?.event.cover && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed z-30 hidden w-[300px] overflow-hidden border border-[var(--line)] bg-[var(--bg)] shadow-2xl lg:block"

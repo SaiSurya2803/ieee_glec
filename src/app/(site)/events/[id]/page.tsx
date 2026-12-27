@@ -103,19 +103,26 @@ export default async function EventPage({ params }: EventPageProps) {
 
           <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             {/* Holds 16:9 until the poster loads, then takes the poster's own shape. */}
-            <Image
-              src={event.cover}
-              alt={event.coverAlt}
-              width={1200}
-              height={675}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              preload
-              style={{ aspectRatio: 'auto 16 / 9' }}
-              className="max-h-[85svh] w-full border border-[var(--line)] bg-[var(--surface)] object-contain lg:col-span-7"
-            />
+            {event.cover && (
+              <Image
+                src={event.cover}
+                alt={event.coverAlt ?? ''}
+                width={1200}
+                height={675}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                preload
+                style={{ aspectRatio: 'auto 16 / 9' }}
+                className="max-h-[85svh] w-full border border-[var(--line)] bg-[var(--surface)] object-contain lg:col-span-7"
+              />
+            )}
 
-            <div className="lg:col-span-5">
-              <dl className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+            <div className={event.cover ? 'lg:col-span-5' : 'lg:col-span-12'}>
+              {/* Without a poster beside them, the facts share one row on wide screens. */}
+              <dl
+                className={`divide-y divide-[var(--line)] border-y border-[var(--line)] ${
+                  event.cover ? '' : 'md:flex md:gap-10 md:divide-y-0 md:*:flex-1'
+                }`}
+              >
                 <Fact icon={Calendar} label="Date & time">
                   <time dateTime={event.date}>{event.displayDate}</time>
                   <span className="font-meta mt-0.5 block font-normal text-[var(--dim)]">
