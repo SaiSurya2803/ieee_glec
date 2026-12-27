@@ -171,6 +171,18 @@ export default config({
           label: 'Speakers',
           itemLabel: (props) => props.fields.name.value || 'New speaker',
         }),
+        jury: fields.array(
+          fields.object({
+            name: text('Name'),
+            role: text('Role'),
+            about: fields.text({ label: 'About', multiline: true }),
+          }),
+          {
+            label: 'Jury',
+            description: 'For events that are judged. Leave empty otherwise.',
+            itemLabel: (props) => props.fields.name.value || 'New jury member',
+          },
+        ),
         gallery: fields.array(
           fields.object({
             src: image('Photo', 'events', 'Up to about 2000 pixels wide, so that the page loads fast.'),

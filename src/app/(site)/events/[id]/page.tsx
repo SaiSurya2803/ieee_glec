@@ -66,6 +66,8 @@ export default async function EventPage({ params }: EventPageProps) {
   const isUpcoming = event.status === 'upcoming';
   const hasSchedule = event.schedule.length > 0;
   const hasSpeakers = event.speakers.length > 0;
+  const jury = event.jury ?? [];
+  const hasJury = jury.length > 0;
   const gallery = isUpcoming ? [] : await getEventGallery(event);
   const hasGallery = gallery.length > 0;
 
@@ -76,6 +78,7 @@ export default async function EventPage({ params }: EventPageProps) {
     { id: 'event-about', label: 'About' },
     ...(hasSchedule ? [{ id: 'event-schedule', label: 'Schedule' }] : []),
     ...(hasSpeakers ? [{ id: 'event-speakers', label: 'Speakers' }] : []),
+    ...(hasJury ? [{ id: 'event-jury', label: 'Jury' }] : []),
     ...(hasGallery ? [{ id: 'event-gallery', label: 'Gallery' }] : []),
   ];
 
@@ -197,6 +200,22 @@ export default async function EventPage({ params }: EventPageProps) {
               <li key={speaker.name} className="border border-[var(--line)] bg-[var(--surface)] p-5">
                 <h3 className="font-semibold text-[var(--ink)]">{speaker.name}</h3>
                 <p className="font-meta mt-1 text-[var(--dim)]">{speaker.role}</p>
+              </li>
+            ))}
+          </ul>
+        </EventSection>
+      )}
+
+      {hasJury && (
+        <EventSection id="event-jury" title="Jury">
+          <ul className="grid max-w-4xl grid-cols-1 gap-4">
+            {jury.map((juror) => (
+              <li key={juror.name} className="border border-[var(--line)] bg-[var(--surface)] p-5 md:p-6">
+                <h3 className="text-lg font-semibold text-[var(--ink)]">{juror.name}</h3>
+                <p className="font-meta mt-1 text-[var(--dim)]">{juror.role}</p>
+                {juror.about && (
+                  <p className="mt-3 leading-relaxed text-[var(--dim)]">{juror.about}</p>
+                )}
               </li>
             ))}
           </ul>

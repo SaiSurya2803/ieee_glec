@@ -84,6 +84,10 @@ export interface EventSpeaker {
   role: string;
 }
 
+export interface EventJuror extends EventSpeaker {
+  about?: string;
+}
+
 export interface GalleryPhoto {
   src: string;
   alt: string;
@@ -113,6 +117,7 @@ export interface BranchEvent {
   description: string[];
   schedule: EventScheduleItem[];
   speakers: EventSpeaker[];
+  jury?: EventJuror[];
   gallery: GalleryPhoto[];
   registerUrl?: string;
   seats?: string;

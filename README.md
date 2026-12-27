@@ -65,7 +65,7 @@ Sample content is marked `[PLACEHOLDER]`. [PLACEHOLDERS.md](PLACEHOLDERS.md) lis
 | :--- | :--- |
 | `content/site.json` | Branch name, tagline, globe journey captions (`journey`), mission copy, founded year, stats, campus address and coordinates (`campusLat`, `campusLng`), email, socials |
 | `content/members/*.json` | One file for each committee member, with a `tenure` such as `2025–26`. `/about` shows the latest tenure, sorted by `order`; keep the files of earlier teams |
-| `content/events/*.json` | One file for each event: `date` (`YYYY-MM-DD`), `type`, `society` (a file name from `content/societies`, or left out for all societies and WIE), poster, schedule, speakers, gallery and `registerUrl` |
+| `content/events/*.json` | One file for each event: `date` (`YYYY-MM-DD`), `type`, `society` (a file name from `content/societies`, or left out for all societies and WIE), optional poster, schedule, speakers, jury, gallery and `registerUrl` |
 | `content/societies/*.json` | One file for each technical society or affinity group on `/societies`, sorted by `order` |
 | `content/membership.json` | Benefits, comparison tiers, step-by-step onboarding timeline, and official IEEE join URL. Not in the admin panel |
 | `content/faqs.json` | FAQ questions and answers on `/membership` |
