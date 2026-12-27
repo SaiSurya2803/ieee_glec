@@ -16,5 +16,26 @@
       "role": "Working professional, 27+ years of industry experience"
     }
   ],
-  "gallery": []
+  "gallery": [
+    {
+      "src": "/images/events/agile-software-development-workshop/gallery/0/src.jpg",
+      "alt": "Six people standing beside a garlanded picture and lit brass lamps at the start of the workshop"
+    },
+    {
+      "src": "/images/events/agile-software-development-workshop/gallery/1/src.jpg",
+      "alt": "The speaker holding a microphone beside the workshop title slide on the projector screen"
+    },
+    {
+      "src": "/images/events/agile-software-development-workshop/gallery/2/src.jpg",
+      "alt": "The speaker talking to students seated around tables in the seminar hall"
+    },
+    {
+      "src": "/images/events/agile-software-development-workshop/gallery/3/src.jpg",
+      "alt": "Students listening at group tables in the seminar hall"
+    },
+    {
+      "src": "/images/events/agile-software-development-workshop/gallery/4/src.jpg",
+      "alt": "Group photo of the workshop participants under the Gokaraju Lailavathi Engineering College sign"
+    }
+  ]
 }
