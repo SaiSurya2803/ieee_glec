@@ -19,5 +19,22 @@
       "about": "Alongside his role as dean, he mentors students, helping them with their projects and with writing research papers on them. He has more than 60 research publications."
     }
   ],
-  "gallery": []
+  "gallery": [
+    {
+      "src": "/images/events/dhi-2026/gallery/0/src.jpg",
+      "alt": "A speaker with a microphone addressing students and guests seated in the hall"
+    },
+    {
+      "src": "/images/events/dhi-2026/gallery/1/src.jpg",
+      "alt": "A speaker with a microphone in front of the DHI title slide on the projector screen"
+    },
+    {
+      "src": "/images/events/dhi-2026/gallery/2/src.jpg",
+      "alt": "A guest wearing a ceremonial shawl being presented with a potted plant, with another person standing alongside"
+    },
+    {
+      "src": "/images/events/dhi-2026/gallery/3/src.jpg",
+      "alt": "Group photo of thirteen people from the DHI event, nine standing and four kneeling in front"
+    }
+  ]
 }
