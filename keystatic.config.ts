@@ -134,7 +134,7 @@ export default config({
         }),
         society: fields.relationship({
           label: 'Society',
-          description: 'Leave empty when all societies and affinity groups run the event together.',
+          description: 'Leave empty when the whole Student Branch runs the event.',
           collection: 'societies',
         }),
         cover: image(

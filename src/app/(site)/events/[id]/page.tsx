@@ -8,6 +8,7 @@ import { getEventById, getEventGallery, getEvents, getSiteConfig, getSocieties }
 import type { EventSociety } from '@/lib/types';
 import { ShareLinks } from '@/components/articles/ShareLinks';
 import { EventGallery } from '@/components/events/EventGallery';
+import { WHOLE_BRANCH } from '@/components/events/event-labels';
 import { ProgressRail, type RailItem } from '@/components/layout/ProgressRail';
 import { PageTitle } from '@/components/ui/PageTitle';
 
@@ -40,17 +41,8 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
 }
 
 function getSocietyFact(code: EventSociety): { label: string; value: string } {
-  const societies = getSocieties();
-  if (code === 'All') {
-    const affinity = societies
-      .filter(({ category }) => category === 'Affinity Group')
-      .map(({ acronym }) => acronym);
-    return {
-      label: 'Organised by',
-      value: affinity.length > 0 ? `All societies & ${affinity.join(', ')}` : 'All societies',
-    };
-  }
-  const society = societies.find(({ acronym }) => acronym === code);
+  if (code === 'All') return { label: 'Organised by', value: WHOLE_BRANCH };
+  const society = getSocieties().find(({ acronym }) => acronym === code);
   if (!society) return { label: 'Society', value: code };
   return {
     label: society.category === 'Affinity Group' ? 'Affinity Group' : 'Society',
